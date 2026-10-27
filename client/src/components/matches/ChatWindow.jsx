@@ -274,7 +274,8 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
   const candidate = match?.candidate;
   const remainingDays = match?.remainingDays ?? Math.floor((match?.remainingHours || 168) / 24);
   const remainingHours = (match?.remainingHours || 168) % 24;
-  const isUrgent = remainingDays === 0 && remainingHours <= 12;
+  const isExpired = (match?.remainingDays === 0 && match?.remainingHours === 0) || (remainingDays === 0 && remainingHours === 0);
+  const isUrgent = !isExpired && remainingDays === 0 && remainingHours <= 12;
   const overallSync = candidate?.compatibility?.overall || 94;
 
   return (
@@ -432,8 +433,8 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              backgroundColor: isUrgent ? 'var(--burg-tint)' : 'var(--tint)',
-              color: isUrgent ? 'var(--burg)' : 'var(--tag-text)',
+              backgroundColor: isExpired ? 'rgba(0,0,0,0.06)' : isUrgent ? 'var(--burg-tint)' : 'var(--tint)',
+              color: isExpired ? 'var(--muted)' : isUrgent ? 'var(--burg)' : 'var(--tag-text)',
               padding: '5px 10px',
               borderRadius: 'var(--r-pill)',
               fontSize: '0.72rem',
@@ -441,10 +442,10 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               whiteSpace: 'nowrap',
               flexShrink: 0,
             }}
-            title="1-week intentional window: no everyday distraction of checking your phone"
+            title={isExpired ? "1-week intentional window closed. Use +24h grace to reopen" : "1-week intentional window: no everyday distraction of checking your phone"}
           >
             <Clock size={12} />
-            <span>{remainingDays > 0 ? `${remainingDays}d ${remainingHours}h` : `${remainingHours}h`}</span>
+            <span>{isExpired ? 'Window Closed' : remainingDays > 0 ? `${remainingDays}d ${remainingHours}h` : `${remainingHours}h`}</span>
           </div>
 
           {/* 24h Grace Extension */}
@@ -639,7 +640,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               )}
 
               {/* Message Content: Date Invite, Voice Note, or Standard Bubble */}
-              {msg.type === 'date_invite' || msg.invite ? (
+              {(msg.type === 'date_invite' || (msg.invite && msg.invite.activityTitle)) ? (
                 <DateInviteBubble
                   invite={msg.invite}
                   candidateName={candidate?.name}

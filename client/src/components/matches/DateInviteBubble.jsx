@@ -8,7 +8,7 @@ export default function DateInviteBubble({
   onReschedule,
   candidateName = 'Your Match'
 }) {
-  if (!invite) return null;
+  if (!invite || !invite.activityTitle) return null;
 
   const isConfirmed = invite.status === 'confirmed';
 

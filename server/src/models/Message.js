@@ -11,22 +11,15 @@ const messageSchema = new mongoose.Schema({
   duration: { type: Number },
   waveform: [{ type: Number }],
   transcript: { type: String },
-  // Date Invite properties
+  // Date Invite properties (only set when type === 'date_invite')
   invite: {
-    activityTitle: { type: String },
-    venueName: { type: String },
-    venueAddress: { type: String },
-    dateTime: { type: String },
-    note: { type: String },
-    status: { type: String, enum: ['pending', 'accepted', 'declined', 'confirmed'], default: 'pending' }
+    type: mongoose.Schema.Types.Mixed,
+    default: null
   },
   // Date Activity consensus payload (for system messages)
   activity: {
-    id: { type: String },
-    title: { type: String },
-    tag: { type: String },
-    icon: { type: String },
-    description: { type: String }
+    type: mongoose.Schema.Types.Mixed,
+    default: null
   },
   // Reactions map: { "❤️": ["user", "candidate"] }
   reactions: {

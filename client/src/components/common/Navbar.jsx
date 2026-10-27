@@ -1,11 +1,11 @@
 import React from 'react';
 import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Compass } from 'lucide-react';
 
-export default function Navbar({ 
-  activeTab, 
-  setActiveTab, 
-  mode, 
-  onToggleMode, 
+export default function Navbar({
+  activeTab,
+  setActiveTab,
+  mode,
+  onToggleMode,
   unreadMatchesCount = 0,
   user,
   onOpenAuth,

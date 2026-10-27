@@ -316,7 +316,7 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
                           marginTop: '2px',
                         }}
                       >
-                        {match.lastMessage?.type === 'date_invite'
+                        {match.lastMessage?.type === 'date_invite' && match.lastMessage?.invite?.activityTitle
                           ? `📅 Date: ${match.lastMessage.invite?.venueName || 'Venue'} (${match.lastMessage.invite?.dateTime || ''})`
                           : (match.lastMessage?.text || `Matched via ${match.source}`)}
                       </div>
