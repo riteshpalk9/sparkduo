@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>SparkDuo — Less Cataloging. More Chemistry. | Intentional 2-Choice Dating</title>
+  <meta name="description" content="Tired of infinite swiping and ghosting? SparkDuo pairs you with exactly two curated, highly compatible matches every 48 hours with transparent trait math and in-person date planning.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#D45D43">
+
+  <!-- Tailwind CSS & FontAwesome -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Google Fonts: Fraunces (Display) + Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- SparkDuo Design System -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Shared Tailwind Configuration -->
+  <script src="js/tailwind.config.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-rose-500 selection:text-white overflow-x-hidden">
+
+  <!-- Subtle Radial Gradient Backgrounds -->
+  <div class="fixed inset-0 pointer-events-none z-0">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-gradient-to-br from-rose-600/20 via-amber-500/10 to-transparent rounded-full blur-3xl"></div>
+    <div class="absolute top-[40%] -right-40 w-[600px] h-[600px] bg-rose-900/15 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-10 -left-40 w-[600px] h-[600px] bg-amber-600/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- ==============================================
+       NAVIGATION BAR
+       ============================================== -->
+  <nav class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 transition-all">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="landing.html" class="flex items-center space-x-2.5 group">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white shadow-md font-black text-base group-hover:scale-105 transition-transform">
+          ⚡
+        </div>
+        <div class="flex flex-col">
+          <span class="text-lg font-black tracking-tight bg-gradient-to-r from-spark-gradient1 via-rose-400 to-amber-400 bg-clip-text text-transparent">
+            SparkDuo
+          </span>
+          <span class="text-[9px] font-extrabold text-slate-400 -mt-1 tracking-wider uppercase">Intentional Dating</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center space-x-8 text-xs font-bold text-slate-300">
+        <a href="#science" class="hover:text-white transition-colors">The N=2 Science</a>
+        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+        <a href="#comparison" class="hover:text-white transition-colors">Tired of Swiping?</a>
+        <a href="#interactive-simulator" class="hover:text-rose-400 transition-colors flex items-center space-x-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+          <span>Try Simulator</span>
+        </a>
+      </div>
+
+      <!-- Action CTAs -->
+      <div class="flex items-center space-x-3">
+        <button onclick="openAuthModal('signin')" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 transition-colors">
+          Sign In
+        </button>
+        <a href="index.html" class="px-4 py-2 rounded-xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 hover:opacity-95 text-white text-xs font-black shadow-md shadow-rose-950/50 hover:scale-[1.02] transition-all flex items-center space-x-1.5">
+          <span>Launch Web App</span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ==============================================
+       HERO SECTION
+       ============================================== -->
+  <section class="relative z-10 pt-16 pb-20 md:pt-24 md:pb-28">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Left Column: Copy & Value Proposition -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          
+          <!-- Badge -->
+          <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-rose-500/30 text-rose-300 text-xs font-bold mb-6 shadow-inner">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            <span>The Anti-Burnout Dating App • Exactly 2 Matches Every 48h</span>
+          </div>
+
+          <!-- Main Headline -->
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.08] text-white">
+            Less Cataloging. <br class="hidden sm:inline">
+            <span class="bg-gradient-to-r from-spark-gradient1 via-rose-400 to-amber-400 bg-clip-text text-transparent">
+              More Chemistry.
+            </span>
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="mt-6 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+            Endless swiping triggers chronic decision fatigue and ghosting. SparkDuo replaces the catalog with <span class="text-white font-semibold">strictly two curated, highly compatible matches</span> at a time ($N=2$), supported by transparent trait mathematics, a 48-hour spark clock, and in-person date planning.
+          </p>
+
+          <!-- Primary CTAs Row -->
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <a href="index.html" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-sm font-extrabold shadow-glow-lg hover:scale-105 transition-all text-center flex items-center justify-center space-x-2">
+              <span>Try SparkDuo Free</span>
+              <i class="fa-solid fa-bolt text-xs"></i>
+            </a>
+
+            <button onclick="openAuthModal('signup')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-850 text-slate-200 border border-slate-700/80 text-sm font-bold shadow-md hover:border-slate-600 transition-all text-center flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-user-plus text-xs text-rose-400"></i>
+              <span>Create Account</span>
+            </button>
+          </div>
+
+          <!-- Key Metrics / Trust Signals -->
+          <div class="mt-10 pt-8 border-t border-slate-800/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">
+            <div>
+              <div class="text-2xl font-black text-white">N = 2</div>
+              <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Optimal Choice Cap</div>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-amber-400">48 Hours</div>
+              <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Active Decay Clock</div>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-rose-400">82%</div>
+              <div class="text-[11px] font-semibold text-slate-400 mt-0.5">First-Chat Velocity</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Interactive Floating App Mockup Preview -->
+        <div class="lg:col-span-5 flex justify-center relative">
+          
+          <!-- Outer Phone Frame Mockup -->
+          <div class="relative w-full max-w-[340px] bg-slate-900 rounded-[38px] p-2.5 shadow-2xl border-4 border-slate-800 shadow-glow-lg">
+            
+            <!-- App Screen Container -->
+            <div class="bg-slate-50 rounded-[30px] overflow-hidden text-slate-800 flex flex-col h-[520px]">
+              
+              <!-- App Top Notch / Bar -->
+              <div class="bg-white/95 px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center space-x-1.5">
+                  <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white text-[10px] font-black">⚡</div>
+                  <span class="text-xs font-black bg-gradient-to-r from-spark-gradient1 to-amber-500 bg-clip-text text-transparent">SparkDuo</span>
+                </div>
+                <div class="flex items-center space-x-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-200">
+                  <i class="fa-solid fa-brain text-[9px]"></i>
+                  <span>85% Calibrated</span>
+                </div>
+              </div>
+
+              <!-- Match Showcase Card (Maya) -->
+              <div class="p-3 flex-1 flex flex-col justify-between overflow-hidden">
+                
+                <div class="relative w-full h-[320px] rounded-2xl overflow-hidden shadow-card">
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80" alt="Maya Lin" class="w-full h-full object-cover">
+                  <div class="absolute inset-0 card-gradient-overlay"></div>
+
+                  <!-- Live 48h Countdown Badge -->
+                  <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/90 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[10px] font-extrabold flex items-center space-x-1 shadow-timer">
+                    <span>⏳</span>
+                    <span>47h 58m remaining</span>
+                  </div>
+
+                  <!-- Score Pill -->
+                  <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-[10px] font-black shadow-glow flex items-center space-x-1">
+                    <span>⚡ 94% MATCH</span>
+                  </div>
+
+                  <!-- Name and Details -->
+                  <div class="absolute bottom-3 left-3 right-3 text-white">
+                    <div class="flex items-center space-x-1.5">
+                      <h3 class="text-base font-extrabold">Maya Lin, 26</h3>
+                      <i class="fa-solid fa-circle-check text-sky-400 text-xs"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-200">Architectural Designer & Ceramicist</p>
+                    <div class="flex items-center gap-1 mt-1.5">
+                      <span class="px-2 py-0.5 rounded-md bg-white/20 text-[9px] font-semibold text-white">Creative Minimalist</span>
+                      <span class="px-2 py-0.5 rounded-md bg-white/20 text-[9px] font-semibold text-white">Direct Communication</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Button Preview -->
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                  <div class="py-2 rounded-xl bg-slate-100 text-slate-700 text-[10px] font-bold text-center flex items-center justify-center space-x-1">
+                    <i class="fa-solid fa-chart-simple text-rose-500 text-[9px]"></i>
+                    <span>View Trait Math</span>
+                  </div>
+                  <div class="py-2 rounded-xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-[10px] font-bold text-center flex items-center justify-center space-x-1">
+                    <i class="fa-solid fa-message text-[9px]"></i>
+                    <span>Chat (48h Clock)</span>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Bottom Mini Tab Bar -->
+              <div class="bg-white px-4 py-2 border-t border-slate-100 flex items-center justify-around text-slate-400 text-xs">
+                <span class="text-slate-400"><i class="fa-solid fa-layer-group"></i></span>
+                <span class="text-rose-500 font-bold"><i class="fa-solid fa-bolt"></i></span>
+                <span class="text-slate-400"><i class="fa-solid fa-message"></i></span>
+                <span class="text-slate-400"><i class="fa-solid fa-user"></i></span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Floating Decorative Badge 1 -->
+          <div class="hidden sm:flex absolute -bottom-4 -left-6 bg-slate-900/90 backdrop-blur-xl border border-slate-700 p-3 rounded-2xl shadow-xl items-center space-x-2.5 animate-pulse-glow">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-bold">
+              ☕
+            </div>
+            <div class="text-left">
+              <div class="text-[11px] font-extrabold text-white">In-Person Date Consensus</div>
+              <div class="text-[10px] text-slate-400">Both voted #1: Quiet Pour-Over Stroll</div>
+            </div>
+          </div>
+
+          <!-- Floating Decorative Badge 2 -->
+          <div class="hidden sm:flex absolute -top-4 -right-6 bg-slate-900/90 backdrop-blur-xl border border-slate-700 p-2.5 rounded-2xl shadow-xl items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[10px] font-bold text-slate-200">Zero Ghosting: 48h Decay Urgency</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==============================================
+       INTERACTIVE TASTE SIMULATOR WIDGET
+       ============================================== -->
+  <section id="interactive-simulator" class="relative z-10 py-16 bg-slate-900/80 border-y border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold mb-3">
+        <span>⚡ Interactive Live Demonstration</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+        Test the SparkDuo Matching Engine in 10 Seconds
+      </h2>
+      <p class="mt-2 text-sm text-slate-300 max-w-xl mx-auto">
+        Select your typical weekend rhythm below to watch how our 5-dimension engine scores compatibility and synthesizes an authentic Chemistry Thesis.
+      </p>
+
+      <!-- Selector Cards -->
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+        
+        <button onclick="simulateMatch('slow')" id="simBtn-slow" class="sim-opt-btn p-3.5 rounded-2xl bg-slate-800/90 border-2 border-rose-500 text-left transition-all hover:bg-slate-800">
+          <div class="text-xl mb-1">☕</div>
+          <div class="text-xs font-bold text-white">Slow Morning Explorer</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Vinyl records, pour-overs & creative stillness</div>
+        </button>
+
+        <button onclick="simulateMatch('nature')" id="simBtn-nature" class="sim-opt-btn p-3.5 rounded-2xl bg-slate-800/50 border-2 border-slate-700 text-left transition-all hover:bg-slate-800">
+          <div class="text-xl mb-1">🧗</div>
+          <div class="text-xs font-bold text-white">Active Trail Runner</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Forest runs, bouldering & outdoor vitality</div>
+        </button>
+
+        <button onclick="simulateMatch('jazz')" id="simBtn-jazz" class="sim-opt-btn p-3.5 rounded-2xl bg-slate-800/50 border-2 border-slate-700 text-left transition-all hover:bg-slate-800">
+          <div class="text-xl mb-1">🎷</div>
+          <div class="text-xs font-bold text-white">Night Cultural Explorer</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Indie galleries, live jazz & late dinners</div>
+        </button>
+
+      </div>
+
+      <!-- Result Card -->
+      <div id="simResultCard" class="mt-8 bg-slate-950 rounded-3xl p-5 border border-slate-800 max-w-2xl mx-auto text-left shadow-xl animate-fade-in">
+        
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div class="flex items-center space-x-3">
+            <img id="simMatchPhoto" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Match" class="w-12 h-12 rounded-full object-cover border-2 border-rose-500">
+            <div>
+              <h4 id="simMatchName" class="text-sm font-extrabold text-white">Maya Lin, 26</h4>
+              <p id="simMatchProf" class="text-xs text-slate-400">Architect & Ceramicist</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="simMatchScore" class="text-2xl font-black bg-gradient-to-r from-spark-gradient1 to-amber-400 bg-clip-text text-transparent">95%</div>
+            <div class="text-[9px] font-bold text-slate-500 uppercase">Predicted Chemistry</div>
+          </div>
+        </div>
+
+        <div class="mt-3 p-3 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="text-[10px] font-bold text-rose-400 uppercase tracking-wider mb-1 flex items-center space-x-1">
+            <span>⚡</span>
+            <span>Algorithmic Chemistry Thesis</span>
+          </div>
+          <p id="simMatchThesis" class="text-xs text-slate-300 leading-relaxed">
+            You and Maya both strongly value creative autonomy over rigid corporate conventions. Interpersonally, you rely on direct, same-day vulnerability rather than passive avoidance. Your daily energy rhythms sync seamlessly on unhurried, intentional weekend mornings.
+          </p>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between pt-2">
+          <div class="text-[11px] text-amber-400 font-semibold flex items-center space-x-1">
+            <span>⏳</span>
+            <span>48h Clock starts upon introduction</span>
+          </div>
+          <a href="index.html" class="px-4 py-2 rounded-xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-xs font-bold hover:opacity-95 transition-all">
+            Open Full App Experience →
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==============================================
+       THE PROBLEM VS. SPARKDUO (Comparison Matrix)
+       ============================================== -->
+  <section id="comparison" class="relative z-10 py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          Why Daters Are Burning Out on Swipe Apps
+        </h2>
+        <p class="mt-3 text-base text-slate-300">
+          Mainstream dating apps are engineered for engagement loops and ad revenue, not real-world relationships. Here is how SparkDuo flips the script:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        
+        <!-- Legacy Swipe Apps -->
+        <div class="bg-slate-900/60 rounded-3xl p-6 border border-rose-900/40 relative">
+          <div class="flex items-center space-x-2 text-rose-400 font-extrabold text-sm mb-4">
+            <i class="fa-solid fa-circle-xmark"></i>
+            <span>Mainstream Swipe Apps (Tinder/Bumble/Hinge)</span>
+          </div>
+          
+          <ul class="space-y-4 text-xs text-slate-300">
+            <li class="flex items-start space-x-2.5">
+              <span class="text-rose-400 font-bold">✕</span>
+              <div>
+                <strong class="text-white block mb-0.5">Endless Choice Fatigue:</strong>
+                Flipping through 200+ profiles leads to hyper-critical filtering where real human beings are treated like catalog commodities.
+              </div>
+            </li>
+
+            <li class="flex items-start space-x-2.5">
+              <span class="text-rose-400 font-bold">✕</span>
+              <div>
+                <strong class="text-white block mb-0.5">Match Hoarding & Ghosting:</strong>
+                With zero expiration or scarcity, users accumulate 80+ dormant matches they never message. Over 70% of matches never speak.
+              </div>
+            </li>
+
+            <li class="flex items-start space-x-2.5">
+              <span class="text-rose-400 font-bold">✕</span>
+              <div>
+                <strong class="text-white block mb-0.5">Opaque Black-Box Algorithms:</strong>
+                Platforms hide why two profiles are paired, actively withholding top matches behind paywalls and boost fees.
+              </div>
+            </li>
+
+            <li class="flex items-start space-x-2.5">
+              <span class="text-rose-400 font-bold">✕</span>
+              <div>
+                <strong class="text-white block mb-0.5">The "Hey" Conversation Rut:</strong>
+                Zero context causes dull greetings that die after two exchanges. Moving to an actual in-person date rarely happens.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- The SparkDuo Way -->
+        <div class="bg-gradient-to-b from-slate-900 to-slate-900/90 rounded-3xl p-6 border-2 border-rose-500/60 shadow-glow-lg relative">
+          <div class="flex items-center space-x-2 text-emerald-400 font-extrabold text-sm mb-4">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>The SparkDuo Intentional Model</span>
+          </div>
+
+          <ul class="space-y-4 text-xs text-slate-300">
+            <li class="flex items-start space-x-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <div>
+                <strong class="text-white block mb-0.5">The N=2 Choice Architecture:</strong>
+                Capping delivery to exactly 2 matches per 48 hours eliminates decision anxiety and motivates daters to invest genuine attention.
+              </div>
+            </li>
+
+            <li class="flex items-start space-x-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <div>
+                <strong class="text-white block mb-0.5">48-Hour Decay Clock:</strong>
+                Active countdown timer nudges users to break the ice before the pair cycles out. Zero match hoarding, high conversation velocity.
+              </div>
+            </li>
+
+            <li class="flex items-start space-x-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <div>
+                <strong class="text-white block mb-0.5">100% Transparent Trait Mathematics:</strong>
+                Slide open the Trait Math Drawer to inspect the 5 weighted dimensions and read the narrative Chemistry Thesis behind the match.
+              </div>
+            </li>
+
+            <li class="flex items-start space-x-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <div>
+                <strong class="text-white block mb-0.5">In-Person Date Priority Ranking:</strong>
+                Both daters rank 3 contextual date activities directly in chat. Our consensus algorithm identifies your shared favorite plan.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==============================================
+       HOW IT WORKS (3 Simple Steps)
+       ============================================== -->
+  <section id="how-it-works" class="relative z-10 py-20 bg-slate-900/50 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          How SparkDuo Works in 3 Steps
+        </h2>
+        <p class="mt-3 text-base text-slate-300">
+          A progressive dating journey that balances low sign-up friction with deep psychological alignment.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Step 1 -->
+        <div class="bg-slate-900 rounded-3xl p-6 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl font-black mb-5 border border-rose-500/30">
+              01
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-2">90s Progressive Profiling</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              No 50-question fatigue. Complete 3 baseline anchor questions at sign-up (weekend rhythm, conflict resolution, life anchor). As you swipe in the classic deck, our Taste Calibration Meter learns your subconscious attraction cues.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center text-[11px] font-bold text-amber-400 space-x-1.5">
+            <span>🧠</span>
+            <span>Tiers 1 & 2 Active Profiling</span>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-slate-900 rounded-3xl p-6 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl font-black mb-5 border border-amber-500/30">
+              02
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-2">The 48-Hour Duo Drop</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Every 48 hours, the algorithm curates your top 2 compatible matches ($N=2$). Inspect the transparent Trait Math breakdown, read the Chemistry Thesis, and start talking using contextual AI icebreakers before the countdown expires.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center text-[11px] font-bold text-rose-400 space-x-1.5">
+            <span>⏳</span>
+            <span>Zero Match Hoarding</span>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-slate-900 rounded-3xl p-6 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl font-black mb-5 border border-emerald-500/30">
+              03
+            </div>
+            <h3 class="text-base font-extrabold text-white mb-2">In-Person Date Consensus</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Bridge the chat-to-meetup gap without the awkward *"so what do you want to do?"* debate. Both daters prioritize 3 tailored date ideas (artisan coffee, bouldering, vinyl lounge) to automatically book the mutually loved spot.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center text-[11px] font-bold text-emerald-400 space-x-1.5">
+            <span>☕</span>
+            <span>Real World Connection</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==============================================
+       THE SCIENCE OF N=2 (Psychology Breakdown)
+       ============================================== -->
+  <section id="science" class="relative z-10 py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-rose-950/40 rounded-3xl p-8 md:p-12 border border-slate-800 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <div class="lg:col-span-8">
+            <span class="text-xs font-black uppercase tracking-wider text-rose-400 bg-rose-500/10 border border-rose-500/30 px-3 py-1 rounded-full">
+              Behavioral Economics & The Paradox of Choice
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-4">
+              Why Exactly Two Options ($N=2$)?
+            </h2>
+            <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+              Psychologist Barry Schwartz demonstrated that as choice set sizes expand, three destructive phenomenons occur: cognitive overload, escalation of expectations, and post-decision regret.
+            </p>
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+                <div class="text-base font-black text-slate-400 mb-1">N = 1</div>
+                <div class="font-bold text-white mb-1">Feels Coercive</div>
+                <p class="text-[11px] text-slate-400">A single match removes personal agency and contrast. Users feel forced into an arranged pairing.</p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/40 shadow-glow">
+                <div class="text-base font-black text-rose-400 mb-1">N = 2</div>
+                <div class="font-bold text-white mb-1">Cognitive Sweet Spot</div>
+                <p class="text-[11px] text-slate-300">Provides contrast and empowerment without overwhelming your social battery. Users focus deeply.</p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800">
+                <div class="text-base font-black text-slate-400 mb-1">N ≥ 3</div>
+                <div class="font-bold text-white mb-1">Reintroduces Paralysis</div>
+                <p class="text-[11px] text-slate-400">Triggers catalog shopping, superficial screening, and the constant fear of settling.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 text-center lg:text-right">
+            <div class="inline-block p-6 rounded-3xl bg-slate-950 border border-slate-800 text-left">
+              <i class="fa-solid fa-quote-left text-2xl text-rose-500 mb-2"></i>
+              <p class="text-xs text-slate-300 italic leading-relaxed">
+                "Learning to choose is hard. Learning to choose well is harder. And learning to choose well in a world of unlimited possibilities is harder still."
+              </p>
+              <div class="mt-3 text-xs font-bold text-white">— Barry Schwartz</div>
+              <div class="text-[10px] text-slate-500">The Paradox of Choice</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==============================================
+       CALL TO ACTION BANNER
+       ============================================== -->
+  <section class="relative z-10 py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="bg-gradient-to-r from-spark-gradient1 via-rose-500 to-amber-500 rounded-3xl p-8 sm:p-12 text-white shadow-glow-lg">
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight">
+          Ready for Intentional Dating?
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-white/90 max-w-xl mx-auto">
+          Trade hours of mind-numbing swiping for two curated introductions every 48 hours. Try the web app immediately with zero download required.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href="index.html" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-900 text-white text-sm font-extrabold shadow-xl hover:scale-105 transition-all flex items-center justify-center space-x-2">
+            <span>Launch Web App Now</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+          <button onclick="openAuthModal('signup')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white border border-white/30 text-sm font-bold transition-all">
+            Create Free Account
+          </button>
+        </div>
+
+        <div class="mt-6 text-[11px] text-white/80 font-medium flex items-center justify-center space-x-4">
+          <span>✓ Works on any phone/browser</span>
+          <span>✓ Installable as PWA</span>
+          <span>✓ 100% Free Demo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================
+       FOOTER
+       ============================================== -->
+  <footer class="relative z-10 bg-slate-950 border-t border-slate-800/80 pt-12 pb-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        
+        <!-- Col 1: Brand Info -->
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center space-x-2 mb-3">
+            <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white text-xs font-black">⚡</div>
+            <span class="text-base font-extrabold text-white">SparkDuo</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">
+            The anti-burnout dating platform designed for intentional 2-choice matchmaking and high-velocity conversation.
+          </p>
+          <div class="text-[11px] text-slate-500">
+            © 2026 SparkDuo Technologies. All rights reserved.
+          </div>
+        </div>
+
+        <!-- Col 2: Product & App -->
+        <div>
+          <h4 class="text-xs font-extrabold text-white uppercase tracking-wider mb-3">Product</h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="index.html" class="hover:text-white transition-colors">Launch Web App</a></li>
+            <li><a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a></li>
+            <li><a href="#science" class="hover:text-white transition-colors">The N=2 Science</a></li>
+            <li><a href="#interactive-simulator" class="hover:text-white transition-colors">Taste Simulator</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Trust & Legal -->
+        <div>
+          <h4 class="text-xs font-extrabold text-white uppercase tracking-wider mb-3">Trust & Legal</h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a></li>
+            <li><a href="terms.html" class="hover:text-white transition-colors">Terms of Service</a></li>
+            <li><a href="safety.html" class="hover:text-white transition-colors">Dating Safety Guidelines</a></li>
+            <li><span class="text-emerald-400 text-[10px] font-semibold">🛡️ Zero Ad Data Selling</span></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Platform Download -->
+        <div>
+          <h4 class="text-xs font-extrabold text-white uppercase tracking-wider mb-3">Availability</h4>
+          <div class="space-y-2 text-xs">
+            <a href="index.html" class="block p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-all">
+              <div class="text-[9px] text-slate-500 uppercase font-bold">Instant Access</div>
+              <div class="text-xs font-bold">Progressive Web App (PWA)</div>
+            </a>
+            <div class="p-2 rounded-xl bg-slate-900/50 border border-slate-800/50 text-slate-500">
+              <div class="text-[9px] uppercase font-bold">Mobile Wrapper</div>
+              <div class="text-xs font-semibold">iOS & Android (Capacitor Ready)</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==============================================
+       AUTHENTICATION / SIGN-UP MODAL (Embedded)
+       ============================================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+    <div class="bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-800 text-slate-100 relative">
+      
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 text-sm">
+        ✕
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white text-lg font-black mx-auto mb-2 shadow-md">
+          ⚡
+        </div>
+        <h3 id="authModalTitle" class="text-base font-extrabold text-white">Join SparkDuo</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Experience intentional 2-choice dating.</p>
+      </div>
+
+      <!-- Quick 1-Tap Guest Demo Entry -->
+      <a href="index.html" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-xs font-bold text-center flex items-center justify-center space-x-2 shadow-md hover:opacity-95 transition-all mb-4">
+        <span>🚀 Explore Live Web App as Guest</span>
+      </a>
+
+      <div class="flex items-center my-3 text-slate-600 text-[10px] uppercase font-bold">
+        <div class="flex-1 border-t border-slate-800"></div>
+        <span class="px-2 text-slate-500">or sign up with phone</span>
+        <div class="flex-1 border-t border-slate-800"></div>
+      </div>
+
+      <!-- Form -->
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">Phone Number:</label>
+          <input type="tel" id="authPhone" required placeholder="+1 (555) 000-0000" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-rose-500">
+        </div>
+
+        <div class="flex items-start space-x-2 pt-1">
+          <input type="checkbox" id="authAgeCheck" required class="mt-0.5 accent-rose-500 rounded">
+          <label for="authAgeCheck" class="text-[10px] text-slate-400 leading-tight">
+            I confirm that I am at least 18 years old and agree to the <a href="terms.html" class="text-rose-400 underline">Terms of Service</a> and <a href="privacy.html" class="text-rose-400 underline">Privacy Policy</a>.
+          </label>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-750 text-white text-xs font-bold transition-colors">
+          Send Verification OTP
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Client-side Interactive Simulator Script -->
+  <script>
+    const SIMULATOR_DATA = {
+      slow: {
+        photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+        name: 'Maya Lin, 26',
+        prof: 'Architectural Designer & Ceramicist',
+        score: '95%',
+        thesis: 'You and Maya both strongly value creative autonomy over rigid corporate conventions. Interpersonally, you rely on direct, same-day vulnerability rather than passive avoidance. Your daily energy rhythms sync seamlessly on unhurried, intentional weekend mornings.'
+      },
+      nature: {
+        photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+        name: 'Liam Vance, 28',
+        prof: 'Indie Game Narrative Designer',
+        score: '92%',
+        thesis: 'You and Liam connect over a mutual passion for physical vitality and curious narrative design. While your conflict styles are complementary (direct conversation paired with calm processing), your shared appetite for active weekend movement predicts outstanding conversational chemistry.'
+      },
+      jazz: {
+        photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+        name: 'Julian Mercer, 29',
+        prof: 'Documentary Filmmaker & Sound Recordist',
+        score: '94%',
+        thesis: 'You and Julian prioritize unscripted night cultural exploration and tactile analog craft. You both favor direct, genuine communication, ensuring immediate conversational momentum with zero awkward guesswork.'
+      }
+    };
+
+    function simulateMatch(type) {
+      // Highlight selected button
+      document.querySelectorAll('.sim-opt-btn').forEach(btn => {
+        btn.classList.remove('border-rose-500', 'bg-slate-800/90');
+        btn.classList.add('border-slate-700', 'bg-slate-800/50');
+      });
+      const activeBtn = document.getElementById(`simBtn-${type}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-slate-700', 'bg-slate-800/50');
+        activeBtn.classList.add('border-rose-500', 'bg-slate-800/90');
+      }
+
+      const data = SIMULATOR_DATA[type] || SIMULATOR_DATA.slow;
+      document.getElementById('simMatchPhoto').src = data.photo;
+      document.getElementById('simMatchName').textContent = data.name;
+      document.getElementById('simMatchProf').textContent = data.prof;
+      document.getElementById('simMatchScore').textContent = data.score;
+      document.getElementById('simMatchThesis').textContent = data.thesis;
+
+      const card = document.getElementById('simResultCard');
+      card.classList.remove('animate-fade-in');
+      void card.offsetWidth; // trigger reflow
+      card.classList.add('animate-fade-in');
+    }
+
+    // Auth modal controls
+    function openAuthModal(mode) {
+      const modal = document.getElementById('authModal');
+      const title = document.getElementById('authModalTitle');
+      if (title) title.textContent = mode === 'signin' ? 'Sign In to SparkDuo' : 'Join SparkDuo';
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      window.location.href = 'onboarding.html';
+    }
+  </script>
+</body>
+</html>

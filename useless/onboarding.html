@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Get Started — SparkDuo Onboarding</title>
+  <meta name="description" content="SparkDuo 90-second onboarding: profile setup, photo upload, and Tier 1 baseline compatibility survey.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#D45D43">
+
+  <!-- Tailwind CSS & Icons -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Google Fonts: Fraunces (Display) + Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- SparkDuo Design System -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Shared Tailwind Configuration -->
+  <script src="js/tailwind.config.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased h-full flex items-center justify-center p-0 md:p-4 select-none overflow-hidden">
+
+  <!-- Mobile Frame Container -->
+  <div class="relative w-full h-full md:max-w-[430px] md:h-[880px] md:max-h-[96vh] bg-slate-900 md:rounded-[40px] shadow-2xl flex flex-col overflow-hidden border-0 md:border-[8px] md:border-slate-800 text-slate-100">
+    
+    <!-- Top System Bar & Progress Header -->
+    <header class="px-5 pt-4 pb-3 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md z-30 shrink-0">
+      <div class="flex items-center justify-between mb-2.5">
+        <button id="btnOnboardBack" onclick="handlePrevStep()" class="text-slate-400 hover:text-white text-xs font-bold flex items-center space-x-1">
+          <i class="fa-solid fa-chevron-left text-[10px]"></i>
+          <span id="backButtonText">Back</span>
+        </button>
+
+        <div class="flex items-center space-x-1.5">
+          <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white text-[10px] font-black">⚡</div>
+          <span class="text-xs font-black bg-gradient-to-r from-spark-gradient1 to-amber-400 bg-clip-text text-transparent">SparkDuo</span>
+        </div>
+
+        <span id="stepCounterText" class="text-[11px] font-extrabold text-rose-400">Step 1 of 4</span>
+      </div>
+
+      <!-- Progress Track -->
+      <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="onboardingProgressBar" class="bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 h-1.5 rounded-full transition-all duration-300" style="width: 25%;"></div>
+      </div>
+    </header>
+
+    <!-- STEP SCREENS VIEWPORT -->
+    <main class="flex-1 overflow-y-auto no-scrollbar p-5 flex flex-col justify-between">
+
+      <!-- ==============================================
+           STEP 1: PHONE AUTH & 18+ AGE GATE
+           ============================================== -->
+      <section id="onboardStep1" class="step-view space-y-4">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-md">Quick Access</span>
+          <h2 class="text-xl font-black text-white mt-2">What is your phone number?</h2>
+          <p class="text-xs text-slate-400 mt-1">We verify every account with an SMS code to ensure 100% human, bot-free dating.</p>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Mobile Number</label>
+            <div class="flex">
+              <span class="inline-flex items-center px-3 rounded-l-2xl border border-r-0 border-slate-700 bg-slate-800 text-slate-400 text-xs font-bold">+1</span>
+              <input type="tel" id="inputPhone" value="(312) 555-0192" placeholder="(555) 000-0000" class="flex-1 px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-r-2xl text-xs text-white focus:outline-none focus:border-rose-500 font-semibold">
+            </div>
+          </div>
+
+          <!-- 18+ Mandatory Checkbox -->
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-start space-x-2.5">
+            <input type="checkbox" id="checkAge" checked class="mt-0.5 accent-rose-500 rounded">
+            <label for="checkAge" class="text-[11px] text-slate-300 leading-tight">
+              I certify that I am at least 18 years old and agree to the <a href="terms.html" target="_blank" class="text-rose-400 underline">Terms of Service</a> and <a href="privacy.html" target="_blank" class="text-rose-400 underline">Privacy Policy</a>.
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           STEP 2: IDENTITY & PROFILE BASICS
+           ============================================== -->
+      <section id="onboardStep2" class="step-view hidden space-y-4">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">Identity</span>
+          <h2 class="text-xl font-black text-white mt-2">Introduce yourself</h2>
+          <p class="text-xs text-slate-400 mt-1">Keep it real and unhurried. This will show on your profile card.</p>
+        </div>
+
+        <div class="space-y-3 pt-1">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">First Name</label>
+            <input type="text" id="inputName" value="Alex Rivera" placeholder="Your first name" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-2xl text-xs text-white focus:outline-none focus:border-rose-500 font-semibold">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Age</label>
+              <input type="number" id="inputAge" value="27" min="18" max="99" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-2xl text-xs text-white focus:outline-none focus:border-rose-500 font-semibold">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Neighborhood</label>
+              <input type="text" id="inputLocation" value="West Loop" placeholder="City or area" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-2xl text-xs text-white focus:outline-none focus:border-rose-500 font-semibold">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Profession or Creative Focus</label>
+            <input type="text" id="inputProfession" value="Sound Designer & Record Collector" placeholder="What keeps you curious?" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-2xl text-xs text-white focus:outline-none focus:border-rose-500 font-semibold">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">A Short Intentional Bio</label>
+            <textarea id="inputBio" rows="2" class="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-2xl text-xs text-white focus:outline-none focus:border-rose-500 leading-relaxed font-normal">Hunting analog synthesizers on weekdays, pour-over coffee & long city walks on Saturday mornings.</textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           STEP 3: PHOTOS & VERIFICATION
+           ============================================== -->
+      <section id="onboardStep3" class="step-view hidden space-y-4">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">Visual Identity</span>
+          <h2 class="text-xl font-black text-white mt-2">Add your photos</h2>
+          <p class="text-xs text-slate-400 mt-1">Upload at least 1 clear photo. We simulate photo verification for safety.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <!-- Main Photo Slot -->
+          <div class="relative h-44 rounded-2xl overflow-hidden border-2 border-rose-500 bg-slate-950 shadow-md">
+            <img id="previewPhotoMain" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80" alt="Main Photo" class="w-full h-full object-cover">
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/90 text-[9px] font-black text-white border border-slate-700">Main Photo</span>
+            <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] shadow-sm">
+              <i class="fa-solid fa-check"></i>
+            </span>
+          </div>
+
+          <!-- Secondary Slots -->
+          <div class="flex flex-col gap-2.5">
+            <div class="h-20 rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 flex items-center justify-center text-slate-500 text-xs font-semibold relative">
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" alt="Photo 2" class="w-full h-full object-cover opacity-80">
+              <span class="absolute bottom-1 right-2 text-[8px] text-white bg-slate-900/80 px-1 rounded">2</span>
+            </div>
+            <div class="h-20 rounded-2xl border-2 border-dashed border-slate-700 hover:border-rose-400 bg-slate-950/50 flex flex-col items-center justify-center text-slate-400 cursor-pointer">
+              <i class="fa-solid fa-plus text-xs text-rose-400"></i>
+              <span class="text-[9px] font-bold mt-0.5">+ Add Photo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-emerald-950/20 border border-emerald-900/50 flex items-center space-x-2 text-emerald-300 text-xs font-semibold">
+          <i class="fa-solid fa-circle-check text-emerald-400"></i>
+          <span>Photo verification active (Simulated badge applied)</span>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           STEP 4: TIER 1 BASELINE COMPATIBILITY SURVEY
+           ============================================== -->
+      <section id="onboardStep4" class="step-view hidden space-y-4">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-spark-gradient1 bg-rose-500/10 px-2 py-0.5 rounded-md">Tier 1 Algorithm Baseline</span>
+          <h2 class="text-xl font-black text-white mt-2">Your 3 Core Anchors</h2>
+          <p class="text-xs text-slate-400 mt-1">Foundational values that eliminate incompatibility before any matches drop.</p>
+        </div>
+
+        <div class="space-y-3 pt-1">
+          
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">1. Weekend Energy Rhythm</label>
+            <select id="onboardWeekend" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-rose-500 font-medium">
+              <option value="slow_morning" selected>☕ Slow mornings, vinyl records & pour-over coffee</option>
+              <option value="active_nature">🧗 Forest runs, bouldering & outdoor movement</option>
+              <option value="social_cultural">🎷 Indie galleries, live music & spontaneous dinners</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">2. Conflict Resolution Philosophy</label>
+            <select id="onboardConflict" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-rose-500 font-medium">
+              <option value="direct_discussion" selected>Direct, same-day vulnerable conversation</option>
+              <option value="space_then_talk">Take 24h calm space to process before talking</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">3. Primary Life Anchor</label>
+            <select id="onboardAnchor" class="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-rose-500 font-medium">
+              <option value="creative_autonomy" selected>Creative autonomy & intellectual curiosity</option>
+              <option value="family_community">Deep rooted family warmth & close inner-circle</option>
+            </select>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           STEP 5: CELEBRATION & DROP TRANSITION
+           ============================================== -->
+      <section id="onboardStep5" class="step-view hidden text-center space-y-5 py-6">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white text-3xl mx-auto shadow-glow animate-pulse-glow">
+          ⚡
+        </div>
+
+        <div>
+          <h2 class="text-2xl font-black text-white">Profile Calibrated!</h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-[280px] mx-auto">
+            Your Tier 1 anchors are saved. Your Smart Duo matching engine is now initialized with Maya Lin and Liam Vance ready.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 text-left max-w-xs mx-auto space-y-1.5 text-xs">
+          <div class="flex items-center justify-between text-slate-300">
+            <span>Taste Calibration</span>
+            <span class="text-amber-400 font-extrabold">85% Initialized</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-300">
+            <span>Duo Active Cycle</span>
+            <span class="text-rose-400 font-extrabold">48-Hour Clock</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-300">
+            <span>Matching Cap</span>
+            <span class="text-white font-extrabold">Exactly 2 Profiles</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Action Bar -->
+      <div class="pt-4 border-t border-slate-800/80 shrink-0">
+        <button id="btnOnboardNext" onclick="handleNextStep()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-xs font-black shadow-glow hover:opacity-95 transition-all flex items-center justify-center space-x-2">
+          <span id="nextBtnText">Continue</span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </button>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Onboarding Controller Script -->
+  <script>
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    function updateStepUI() {
+      // Hide all steps
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`onboardStep${i}`);
+        if (el) el.classList.add('hidden');
+      }
+
+      // Show current step
+      const activeEl = document.getElementById(`onboardStep${currentStep}`);
+      if (activeEl) {
+        activeEl.classList.remove('hidden');
+        activeEl.classList.add('animate-fade-in');
+      }
+
+      // Update progress bar
+      const pct = currentStep === 5 ? 100 : (currentStep / totalSteps) * 100;
+      document.getElementById('onboardingProgressBar').style.width = `${pct}%`;
+
+      // Update counter and back button
+      if (currentStep <= 4) {
+        document.getElementById('stepCounterText').textContent = `Step ${currentStep} of ${totalSteps}`;
+        document.getElementById('backButtonText').textContent = currentStep === 1 ? 'Cancel' : 'Back';
+        document.getElementById('nextBtnText').textContent = 'Continue';
+      } else {
+        document.getElementById('stepCounterText').textContent = 'Ready!';
+        document.getElementById('backButtonText').textContent = '';
+        document.getElementById('nextBtnText').textContent = 'Launch SparkDuo App';
+      }
+    }
+
+    function handleNextStep() {
+      if (currentStep === 1) {
+        const ageCheck = document.getElementById('checkAge').checked;
+        if (!ageCheck) {
+          alert('You must confirm you are 18+ to proceed.');
+          return;
+        }
+      }
+
+      if (currentStep < 5) {
+        currentStep++;
+        updateStepUI();
+      } else {
+        // Save user profile state
+        const profile = {
+          name: document.getElementById('inputName').value || 'Alex Rivera',
+          age: parseInt(document.getElementById('inputAge').value) || 27,
+          location: document.getElementById('inputLocation').value || 'West Loop',
+          profession: document.getElementById('inputProfession').value || 'Sound Designer',
+          bio: document.getElementById('inputBio').value || '',
+          weekend: document.getElementById('onboardWeekend').value,
+          conflict: document.getElementById('onboardConflict').value,
+          anchor: document.getElementById('onboardAnchor').value,
+        };
+
+        try {
+          localStorage.setItem('sparkduo_user_profile', JSON.stringify(profile));
+        } catch (e) {
+          console.warn('LocalStorage save failed:', e);
+        }
+
+        // Redirect directly into the live app!
+        window.location.href = 'index.html';
+      }
+    }
+
+    function handlePrevStep() {
+      if (currentStep === 1) {
+        window.location.href = 'landing.html';
+      } else if (currentStep <= 4) {
+        currentStep--;
+        updateStepUI();
+      }
+    }
+  </script>
+
+</body>
+</html>

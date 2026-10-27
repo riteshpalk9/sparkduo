@@ -1,0 +1,17 @@
+{
+  "name": "sparkduo-app",
+  "version": "1.0.0",
+  "description": "SparkDuo — Intentional 2-Choice & Hybrid Dating Platform (Full Stack React + Node/Express)",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "node server/src/index.js",
+    "build": "npm --prefix client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,245 @@
+import React from 'react';
+import Badge from '../common/Badge';
+import { Sparkles, MapPin, CheckCircle, BarChart3, Heart, Coffee, Compass } from 'lucide-react';
+
+export default function DuoCard({
+  candidate,
+  isSelected,
+  onSelect,
+  onInspectMath,
+  disabled = false
+}) {
+  const overall = candidate.compatibility?.overall || 92;
+
+  return (
+    <div
+      className="duo-card-container"
+      style={{
+        flex: '1 1 300px',
+        width: '100%',
+        maxWidth: '500px',
+        minWidth: 0,
+        backgroundColor: '#FFFFFF',
+        borderRadius: '24px',
+        border: isSelected ? '2.5px solid #D45D43' : '1px solid #E5DFD5',
+        boxShadow: isSelected
+          ? '0 16px 36px -6px rgba(212, 93, 67, 0.22)'
+          : '0 8px 24px -4px rgba(26, 27, 32, 0.06)',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+        position: 'relative',
+      }}
+    >
+      {/* Top Banner Tag */}
+      {isSelected && (
+        <div
+          style={{
+            backgroundColor: '#D45D43',
+            color: '#FFFFFF',
+            textAlign: 'center',
+            padding: '6px 12px',
+            fontSize: '0.78rem',
+            fontWeight: 700,
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+          }}
+        >
+          Selected as 48-Hour Connection
+        </div>
+      )}
+
+      {/* Candidate Photo */}
+      <div style={{ position: 'relative', height: 'clamp(260px, 35vh, 340px)', width: '100%', overflow: 'hidden' }}>
+        <img
+          src={candidate.photo}
+          alt={candidate.name}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+          }}
+        />
+        {/* Subtle Dark Gradient Overlay for legibility */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(to top, rgba(26, 27, 32, 0.85) 0%, rgba(26, 27, 32, 0.2) 50%, transparent 100%)',
+          }}
+        />
+
+        {/* Floating Compatibility Pill */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '16px',
+            right: '16px',
+            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(10px)',
+            padding: '6px 12px',
+            borderRadius: '9999px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+          }}
+        >
+          <Sparkles size={16} color="#D45D43" />
+          <span style={{ fontFamily: 'Fraunces, serif', fontWeight: 700, fontSize: '1rem', color: '#1A1B20' }}>
+            {overall}%
+          </span>
+          <span style={{ fontSize: '0.72rem', color: '#507255', fontWeight: 600 }}>
+            Sync
+          </span>
+        </div>
+
+        {/* Identity Info on Image Bottom */}
+        <div style={{ position: 'absolute', bottom: '16px', left: '16px', right: '16px', color: '#FFFFFF' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h3 style={{ fontSize: '1.6rem', fontFamily: 'Fraunces, serif', fontWeight: 700, margin: 0 }}>
+              {candidate.name}, {candidate.age}
+            </h3>
+            {candidate.verified && (
+              <CheckCircle size={18} color="#507255" style={{ fill: '#FFFFFF' }} />
+            )}
+          </div>
+          <p style={{ fontSize: '0.88rem', opacity: 0.9, marginTop: '2px' }}>
+            {candidate.profession}
+          </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', opacity: 0.8, marginTop: '4px' }}>
+            <MapPin size={14} />
+            <span>{candidate.location}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Card Content Details */}
+      <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+        {/* Archetype & Interest Tags */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          <Badge variant="clay" icon="✦">{candidate.archetype}</Badge>
+          {candidate.tags?.slice(0, 3).map((tag, i) => (
+            <Badge key={i} variant="subtle">{tag}</Badge>
+          ))}
+        </div>
+
+        {/* Bio */}
+        <p style={{ fontSize: '0.92rem', color: '#1A1B20', lineHeight: 1.55 }}>
+          "{candidate.bio}"
+        </p>
+
+        {/* Trait Matrix Summary */}
+        <div
+          style={{
+            backgroundColor: '#F7F4EE',
+            borderRadius: '14px',
+            padding: '12px 14px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            border: '1px solid #E5DFD5',
+          }}
+        >
+          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#63646B', fontWeight: 700, letterSpacing: '0.05em' }}>
+            Mutual Trait Grounding
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#1A1B20' }}>
+            <Coffee size={15} color="#D45D43" />
+            <span><strong>Weekend:</strong> {candidate.traits?.weekend === 'slow_morning' ? 'Slow mornings, coffee & projects' : 'Active outdoor energy'}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#1A1B20' }}>
+            <Compass size={15} color="#507255" />
+            <span><strong>Communication:</strong> {candidate.traits?.conflict === 'direct_discussion' ? 'Direct, same-day vulnerability' : 'Calm space to reflect first'}</span>
+          </div>
+        </div>
+
+        {/* Curated Date Activity Preview */}
+        {candidate.dateActivities && candidate.dateActivities.length > 0 && (
+          <div>
+            <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#63646B', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '6px' }}>
+              Curated First Date Activity
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '10px 12px',
+                borderRadius: '12px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5DFD5',
+              }}
+            >
+              <span style={{ fontSize: '1.4rem' }}>{candidate.dateActivities[0].icon}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1A1B20', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {candidate.dateActivities[0].title}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#63646B' }}>
+                  {candidate.dateActivities[0].tag}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div style={{ display: 'flex', gap: '10px', marginTop: 'auto', paddingTop: '10px' }}>
+          <button
+            onClick={() => onInspectMath(candidate)}
+            style={{
+              padding: '10px 14px',
+              borderRadius: '9999px',
+              border: '1px solid #E5DFD5',
+              backgroundColor: '#F7F4EE',
+              color: '#1A1B20',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#EFECE5')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F7F4EE')}
+          >
+            <BarChart3 size={15} color="#507255" />
+            <span>Trait Math</span>
+          </button>
+
+          <button
+            onClick={() => onSelect(candidate)}
+            disabled={disabled}
+            style={{
+              flex: 1,
+              padding: '12px 18px',
+              borderRadius: '9999px',
+              border: 'none',
+              backgroundColor: isSelected ? '#507255' : '#D45D43',
+              color: '#FFFFFF',
+              fontSize: '0.88rem',
+              fontWeight: 600,
+              cursor: disabled ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              boxShadow: isSelected
+                ? '0 4px 14px rgba(80, 114, 85, 0.3)'
+                : '0 4px 14px rgba(212, 93, 67, 0.3)',
+              transition: 'all 0.2s',
+              opacity: disabled ? 0.7 : 1,
+            }}
+          >
+            <Heart size={16} fill="#FFFFFF" />
+            <span>{isSelected ? 'Selected Match' : 'Choose as Duo Spark'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

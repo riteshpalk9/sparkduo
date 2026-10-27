@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#D45D43">
+  <meta name="description" content="SparkDuo — Intentional 2-Choice & Hybrid Dating Platform">
+  <link rel="manifest" href="manifest.json">
+  <title>SparkDuo — Swipe & Intentional 2-Choice Dating</title>
+  
+  <!-- Tailwind CSS & Icons -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Google Fonts: Fraunces (Display) + Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- SparkDuo Design System -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Shared Tailwind Configuration -->
+  <script src="js/tailwind.config.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans antialiased h-full flex items-center justify-center p-0 md:p-4 select-none overflow-hidden">
+
+  <!-- Mobile Device Frame Container -->
+  <div class="relative w-full h-full md:max-w-[430px] md:h-[900px] md:max-h-[96vh] bg-slate-50 md:rounded-[40px] shadow-2xl flex flex-col overflow-hidden border-0 md:border-[8px] md:border-slate-800">
+    
+    <!-- Top System App Bar -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-100 z-30 pt-2 pb-2.5 px-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-spark-gradient1 to-spark-gradient2 flex items-center justify-center text-white shadow-sm font-bold text-sm tracking-tighter">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight bg-gradient-to-r from-spark-gradient1 via-rose-500 to-amber-500 bg-clip-text text-transparent">
+            SparkDuo
+          </h1>
+          <div class="flex items-center space-x-1.5 -mt-0.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-[10px] font-semibold text-slate-500 tracking-wide" id="headerEngineStatus">Duo Engine: Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <!-- Live Calibration Taste Gauge -->
+        <button id="btnHeaderCalibration" onclick="switchTab('duo')" class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-bold flex items-center space-x-1 hover:bg-amber-100 transition-colors" title="Your live taste calibration level">
+          <i class="fa-solid fa-brain text-[10px] text-amber-600"></i>
+          <span id="headerCalibrationScore">70%</span>
+        </button>
+
+        <!-- Push Alert Bell -->
+        <button id="btnHeaderBell" class="relative w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors" title="Notifications">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span id="headerNotifBadge" class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-rose-500 border-2 border-white rounded-full flex items-center justify-center text-[8px] text-white font-black">1</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Calibration Gate Banner (Phase 1 Gate from user answer) -->
+    <div id="calibrationGateBanner" class="bg-gradient-to-r from-amber-500 to-rose-500 text-white px-3.5 py-1.5 text-[11px] font-bold flex items-center justify-between shrink-0 shadow-sm">
+      <div class="flex items-center space-x-1.5">
+        <span>🎯</span>
+        <span>Calibration Gate: Swipe 3 profiles to unlock your Smart Duo</span>
+      </div>
+      <button onclick="document.getElementById('calibrationGateBanner').classList.add('hidden')" class="opacity-75 hover:opacity-100 text-xs">✕</button>
+    </div>
+
+    <!-- Push Notification Drop-Down Banner -->
+    <div id="pushNotificationBanner" class="hidden absolute top-14 left-3 right-3 z-40 bg-slate-900 text-white p-3 rounded-2xl shadow-2xl border border-slate-700 animate-slide-down flex items-start space-x-3 cursor-pointer">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-white shrink-0 text-base shadow-sm">
+        ⏳
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-amber-300">Smart Duo Ready!</h4>
+          <span class="text-[10px] text-slate-400">now</span>
+        </div>
+        <p class="text-[11px] text-slate-200 line-clamp-1 mt-0.5">Maya (94% match) & Liam (91% match) are active. 48-hour clock started!</p>
+      </div>
+      <button id="btnClosePush" class="text-slate-400 hover:text-white p-1 text-xs">✕</button>
+    </div>
+
+    <!-- Tier 3: Daily Micro-Prompt Bar (Sticky dismissible banner) -->
+    <div id="dailyPromptBar" class="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border-b border-rose-100/80 px-3.5 py-2 z-20 shrink-0 transition-all">
+      <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center space-x-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white px-1.5 py-0.5 rounded-md">Tier 3</span>
+          <span class="text-xs font-bold text-slate-800">Daily 1-Tap Pulse</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-[10px] font-semibold text-rose-600">+10% Calibration</span>
+          <button id="btnSkipDailyPrompt" class="text-slate-400 hover:text-slate-600 text-xs px-1" title="Skip for later">✕</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-600 mb-1.5" id="dailyPromptQuestion">An unexpected free Friday evening—what's your vibe?</p>
+      <div class="grid grid-cols-2 gap-2" id="dailyPromptOptions">
+        <button id="btnPromptOpt1" class="px-2 py-1.5 rounded-xl bg-white border border-rose-200 text-slate-700 hover:border-rose-500 hover:bg-rose-50 text-[11px] font-semibold text-left transition-all truncate">
+          🍷 Cozy vinyl & dinner
+        </button>
+        <button id="btnPromptOpt2" class="px-2 py-1.5 rounded-xl bg-white border border-rose-200 text-slate-700 hover:border-rose-500 hover:bg-rose-50 text-[11px] font-semibold text-left transition-all truncate">
+          🎷 Spontaneous jazz club
+        </button>
+      </div>
+      <div id="dailyPromptCompleted" class="hidden text-center py-0.5 text-[11px] font-bold text-emerald-600 flex items-center justify-center space-x-1">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Taste Profile Updated! Duo scoring refreshed.</span>
+      </div>
+    </div>
+
+    <!-- MAIN APP VIEWPORTS CONTAINER -->
+    <main class="flex-1 relative overflow-y-auto no-scrollbar bg-slate-50">
+
+      <!-- ==============================================
+           VIEW 1: SWIPE DECK (Classic Legacy Deck)
+           ============================================== -->
+      <section id="viewSwipeDeck" class="h-full flex flex-col justify-between p-3.5">
+        
+        <!-- Deck Taste Calibration Bar -->
+        <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/70 mb-2 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <div class="w-7 h-7 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-slate-700">Taste Calibration Meter</div>
+              <div class="text-[10px] text-slate-500">Tier 2: Learning from your swipes</div>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2 w-28">
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
+              <div id="deckCalibrationBar" class="bg-gradient-to-r from-amber-400 to-rose-500 h-2 rounded-full transition-all duration-500" style="width: 70%;"></div>
+            </div>
+            <span id="deckCalibrationText" class="text-xs font-extrabold text-slate-800">70%</span>
+          </div>
+        </div>
+
+        <!-- The Photo Card Stack -->
+        <div class="relative flex-1 w-full min-h-[380px] max-h-[500px]">
+          
+          <!-- Background Under-Card Preview -->
+          <div id="swipeUnderCard" class="absolute inset-0 bg-white rounded-3xl overflow-hidden shadow-md border border-slate-200 scale-95 translate-y-3 opacity-60 transition-transform">
+            <img id="underCardPhoto" src="" alt="Next candidate" class="w-full h-full object-cover">
+          </div>
+
+          <!-- Active Swipe Card -->
+          <div id="swipeActiveCard" class="absolute inset-0 bg-slate-900 rounded-3xl overflow-hidden shadow-xl border border-slate-200 transition-transform duration-300">
+            <img id="activeCardPhoto" src="" alt="Candidate" class="w-full h-full object-cover">
+            
+            <!-- Gradient Overlay -->
+            <div class="absolute inset-0 card-gradient-overlay flex flex-col justify-end p-4 text-white">
+              
+              <!-- Archetype & Verified Tag -->
+              <div class="flex items-center space-x-2 mb-1">
+                <span id="activeCardArchetype" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400/90 to-rose-500/90 text-[10px] font-extrabold text-white tracking-wide shadow-xs">
+                  Creative Minimalist
+                </span>
+                <span class="text-[10px] text-emerald-300 font-semibold flex items-center space-x-1">
+                  <i class="fa-solid fa-circle-check text-[9px]"></i>
+                  <span>Verified Intent</span>
+                </span>
+              </div>
+
+              <!-- Name and Age -->
+              <div class="flex items-baseline space-x-2">
+                <h2 id="activeCardNameAge" class="text-xl font-black tracking-tight">Maya Lin, 26</h2>
+              </div>
+
+              <!-- Profession and Location -->
+              <p id="activeCardProfession" class="text-xs font-medium text-slate-200 mt-0.5">Architectural Designer & Ceramicist</p>
+              <p id="activeCardLocation" class="text-[11px] text-slate-300 mb-2 flex items-center space-x-1">
+                <i class="fa-solid fa-location-dot text-[10px] text-rose-400"></i>
+                <span>Wicker Park • 1.8 miles away</span>
+              </p>
+
+              <!-- Bio Snippet -->
+              <p id="activeCardBio" class="text-xs text-slate-200 line-clamp-2 leading-relaxed mb-2">Drafting daylight spaces by trade, hand-throwing stoneware cups by weekend.</p>
+
+              <!-- Tags Container -->
+              <div id="activeCardTags" class="flex flex-wrap gap-1.5">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic Action Control Bar -->
+        <div class="pt-3 pb-1 flex items-center justify-center space-x-4">
+          <!-- Rewind Button -->
+          <button id="btnRewind" class="w-10 h-10 rounded-full bg-white text-amber-500 border border-slate-200 shadow-sm flex items-center justify-center text-sm hover:bg-amber-50 transition-colors" title="Rewind">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+
+          <!-- Pass Button -->
+          <button id="btnPass" class="w-14 h-14 rounded-full bg-white text-rose-500 border border-slate-200 shadow-md flex items-center justify-center text-xl hover:bg-rose-50 transition-colors" title="Pass">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+
+          <!-- Super Spark Button -->
+          <button id="btnSuperSpark" class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-400 to-rose-500 text-white shadow-glow flex items-center justify-center text-base hover:scale-105 transition-all" title="Super Spark">
+            <i class="fa-solid fa-bolt"></i>
+          </button>
+
+          <!-- Like Button -->
+          <button id="btnLike" class="w-14 h-14 rounded-full bg-white text-emerald-500 border border-slate-200 shadow-md flex items-center justify-center text-xl hover:bg-emerald-50 transition-colors" title="Like">
+            <i class="fa-solid fa-heart"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 2: SMART DUO TAB (The 2-Choice Innovation)
+           ============================================== -->
+      <section id="viewSmartDuo" class="hidden h-full p-4 flex flex-col">
+        
+        <!-- Header Banner: The 2-Choice Philosophy -->
+        <div class="bg-gradient-to-r from-spark-gradient1 via-rose-500 to-amber-500 rounded-3xl p-3.5 text-white shadow-card mb-3 shrink-0">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-black bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wider">N = 2 Choice</span>
+              <h3 class="text-xs font-bold text-white">Your Intentional Duo</h3>
+            </div>
+            <span class="text-[10px] bg-white text-rose-600 font-extrabold px-2 py-0.5 rounded-full">48h Active Cycle</span>
+          </div>
+          <p class="text-[11px] text-white/90 leading-relaxed">
+            Curated via 5-dimension psychological matching. Exactly 2 matches at a time to eliminate decision fatigue.
+          </p>
+        </div>
+
+        <!-- The Top 2 Matches Container -->
+        <div id="smartDuoCardsContainer" class="flex-1 overflow-y-auto no-scrollbar">
+          <!-- Populated dynamically by renderSmartDuoMatches() -->
+        </div>
+
+        <!-- Action Row: Retake Baseline & Biweekly Pulse -->
+        <div class="grid grid-cols-2 gap-2 pt-2 shrink-0">
+          <button id="btnRetakeBaselineSurvey" class="py-2 px-3 rounded-2xl bg-white border border-slate-200 text-slate-700 text-[11px] font-bold shadow-2xs hover:bg-slate-50 transition-colors flex items-center justify-center space-x-1.5">
+            <i class="fa-solid fa-clipboard-question text-rose-500"></i>
+            <span>Tier 1 Survey</span>
+          </button>
+          <button id="btnOpenPulseModal" class="py-2 px-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold shadow-2xs hover:bg-rose-100 transition-colors flex items-center justify-center space-x-1.5">
+            <i class="fa-solid fa-heart-pulse text-rose-600"></i>
+            <span>Tier 4 Pulse Check</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 3: CHATS HUB (Conversations & Active Matches)
+           ============================================== -->
+      <section id="viewChatsHub" class="hidden h-full p-4 flex flex-col">
+        
+        <h2 class="text-base font-extrabold text-slate-900 mb-2">Your Active Connections</h2>
+
+        <!-- Active Duo Match Trays -->
+        <div class="mb-3">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">48h Expiring Duo</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            
+            <div onclick="openChatScreen('maya')" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-2xs cursor-pointer hover:border-rose-400 transition-all flex items-center space-x-2">
+              <div class="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-rose-500">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Maya" class="w-full h-full object-cover">
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="text-xs font-bold text-slate-800 truncate">Maya Lin</h4>
+                <span class="text-[9px] font-bold text-amber-600">⏳ 47h left</span>
+              </div>
+            </div>
+
+            <div onclick="openChatScreen('liam')" class="bg-white rounded-2xl p-2.5 border border-slate-200 shadow-2xs cursor-pointer hover:border-rose-400 transition-all flex items-center space-x-2">
+              <div class="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-rose-500">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Liam" class="w-full h-full object-cover">
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="text-xs font-bold text-slate-800 truncate">Liam Vance</h4>
+                <span class="text-[9px] font-bold text-amber-600">⏳ 46h left</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Chat List -->
+        <div class="flex-1 overflow-y-auto no-scrollbar space-y-2">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Messages</div>
+
+          <div onclick="openChatScreen('maya')" class="p-3 rounded-2xl bg-white border border-slate-200 hover:border-rose-300 shadow-2xs cursor-pointer transition-all flex items-center space-x-3">
+            <div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Maya" class="w-full h-full object-cover">
+              <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-slate-800">Maya Lin</h4>
+                <span class="text-[10px] text-slate-400">2m ago</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5" id="chatListPreviewMaya">⚡ SparkDuo paired you based on 94% compatibility</p>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+          </div>
+
+          <div onclick="openChatScreen('liam')" class="p-3 rounded-2xl bg-white border border-slate-200 hover:border-rose-300 shadow-2xs cursor-pointer transition-all flex items-center space-x-3">
+            <div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Liam" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-slate-800">Liam Vance</h4>
+                <span class="text-[10px] text-slate-400">1h ago</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5" id="chatListPreviewLiam">⚡ SparkDuo paired you based on 91% compatibility</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==============================================
+           VIEW 4: PROFILE & SETTINGS
+           ============================================== -->
+      <section id="viewProfile" class="hidden h-full p-4 flex flex-col justify-between overflow-y-auto no-scrollbar space-y-4">
+        <div class="space-y-4">
+          
+          <!-- User Profile Card (Hydrated from Onboarding/LocalStorage) -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 text-center relative overflow-hidden">
+            <div class="relative w-20 h-20 rounded-full mx-auto overflow-hidden border-4 border-rose-100 shadow-sm mb-2">
+              <img id="profileDisplayPhoto" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80" alt="You" class="w-full h-full object-cover">
+              <span class="absolute bottom-0 right-0 w-5 h-5 bg-emerald-500 border-2 border-white rounded-full flex items-center justify-center text-white text-[9px]" title="Verified Intentional Dater">
+                <i class="fa-solid fa-check"></i>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-center space-x-1.5">
+              <h3 id="profileDisplayNameAge" class="text-base font-extrabold text-slate-900">Alex Rivera, 27</h3>
+              <i class="fa-solid fa-circle-check text-sky-500 text-xs" title="Identity Verified"></i>
+            </div>
+            
+            <p id="profileDisplayProfession" class="text-xs font-semibold text-rose-500 mt-0.5">Sound Designer & Record Collector</p>
+            <p id="profileDisplayLocation" class="text-[11px] text-slate-400 flex items-center justify-center space-x-1 mt-0.5">
+              <i class="fa-solid fa-location-dot text-[9px] text-slate-400"></i>
+              <span>West Loop, Chicago • 1.2 miles away</span>
+            </p>
+
+            <p id="profileDisplayBio" class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-2xl border border-slate-100 mt-2.5 leading-relaxed italic">
+              "Hunting analog synthesizers on weekdays, pour-over coffee & long city walks on Saturday mornings."
+            </p>
+
+            <!-- Edit in Onboarding Link -->
+            <a href="onboarding.html" class="inline-flex items-center space-x-1 mt-3 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition-colors">
+              <i class="fa-solid fa-pen-to-square text-rose-500"></i>
+              <span>Edit Profile & Onboarding Values</span>
+            </a>
+          </div>
+
+          <!-- Matching Mode Controls (Answer 2 Implementation) -->
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200 space-y-3">
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-sliders text-rose-500 text-[10px]"></i>
+              <span>Matching Mode Controls</span>
+            </h4>
+
+            <!-- Duo-Only Mode Switch -->
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-slate-800">Duo-Only Intentional Mode</div>
+                <div class="text-[10px] text-slate-500">Hides infinite swiping; focuses 100% on 2 curated matches</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleDuoOnlyMode" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-500"></div>
+              </label>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Blind Date Reveal Mode Switch -->
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-slate-800">Blind-Date Mode</div>
+                <div class="text-[10px] text-slate-500">Blurs profile photos; prioritize psychological compatibility</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleBlindMode" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-500"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Algorithmic Profiling Quick Actions (Tiers 1 & 4) -->
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-brain text-amber-500 text-[10px]"></i>
+              <span>Profiling & Value Alignment</span>
+            </h4>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="document.getElementById('baselineModal').classList.remove('hidden')" class="p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-all">
+                <div class="text-[10px] font-bold text-slate-700">Tier 1 Baseline</div>
+                <div class="text-[9px] text-slate-500">Retake 3 core anchors</div>
+              </button>
+
+              <button onclick="document.getElementById('pulseModal').classList.remove('hidden')" class="p-2.5 rounded-2xl bg-rose-50/60 hover:bg-rose-100/60 border border-rose-200 text-left transition-all">
+                <div class="text-[10px] font-bold text-rose-700">Tier 4 Biweekly Pulse</div>
+                <div class="text-[9px] text-rose-600">Active pool status</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Trust, Safety & Legal Center (Links to all additional pages) -->
+          <div class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center space-x-1.5 mb-2">
+              <i class="fa-solid fa-shield-halved text-emerald-500 text-[10px]"></i>
+              <span>Trust, Safety & Legal Center</span>
+            </h4>
+
+            <!-- Link: Privacy Policy -->
+            <a href="privacy.html" class="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 border border-slate-100 transition-colors">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-user-shield text-[11px]"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">Privacy Policy</div>
+                  <div class="text-[10px] text-slate-400">Zero ad-selling pledge & profiling protection</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+            </a>
+
+            <!-- Link: Terms of Service -->
+            <a href="terms.html" class="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 border border-slate-100 transition-colors">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-file-contract text-[11px]"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">Terms of Service</div>
+                  <div class="text-[10px] text-slate-400">18+ eligibility & zero-tolerance conduct</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+            </a>
+
+            <!-- Link: Dating Safety Guidelines -->
+            <a href="safety.html" class="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 border border-slate-100 transition-colors">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-heart-circle-check text-[11px]"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">Dating Safety Guidelines</div>
+                  <div class="text-[10px] text-slate-400">In-person rules, anti-scam & 24/7 helplines</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+            </a>
+
+            <!-- Link: Public Marketing & Science Landing Page -->
+            <a href="landing.html" class="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 border border-slate-100 transition-colors">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-globe text-[11px]"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">SparkDuo Website & Science</div>
+                  <div class="text-[10px] text-slate-400">The N=2 Paradox of Choice research</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Account Reset Button -->
+        <div class="pt-2">
+          <button id="btnResetDemoData" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors">
+            Reset Demo to Fresh Onboarding State
+          </button>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 5: ACTIVE CHAT SCREEN
+           ============================================== -->
+      <section id="viewChatScreen" class="hidden h-full flex flex-col bg-slate-50">
+        
+        <!-- Chat Header -->
+        <div class="bg-white px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between shrink-0 shadow-2xs">
+          <div class="flex items-center space-x-2">
+            <button id="btnBackFromChat" class="text-slate-500 hover:text-slate-800 p-1">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+            <div class="w-8 h-8 rounded-full overflow-hidden">
+              <img id="chatHeaderPhoto" src="" alt="Candidate" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <h3 id="chatHeaderName" class="text-xs font-bold text-slate-900 leading-tight">Maya</h3>
+              <div class="flex items-center space-x-2">
+                <span id="chatHeaderScore" class="text-[9px] font-bold text-rose-500">94% Match</span>
+                <span class="text-[9px] text-amber-600 font-semibold" id="chatHeaderTimer">⏳ 47h 58m</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Date Planner & Trait Math Actions in Chat -->
+          <div class="flex items-center space-x-1.5">
+            <button id="btnOpenDatePlanner" class="px-2 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold flex items-center space-x-1 hover:bg-rose-100 transition-colors" title="Propose 3 In-Person Date Ideas">
+              <span>☕ Date Plan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Messages Container -->
+        <div id="chatMessagesContainer" class="flex-1 p-3 overflow-y-auto no-scrollbar space-y-2">
+          <!-- Dynamic chat messages injected here -->
+        </div>
+
+        <!-- AI Contextual Icebreaker Chips Row -->
+        <div class="px-3 py-1.5 bg-rose-50/70 border-t border-rose-100/60 overflow-x-auto no-scrollbar flex items-center space-x-1.5 shrink-0" id="chatIcebreakerChips">
+          <!-- Populated by openChatScreen() -->
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="p-2.5 bg-white border-t border-slate-200 flex items-center space-x-2 shrink-0">
+          <input type="text" id="chatInputMessage" placeholder="Send an intentional message..." class="flex-1 bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-rose-400">
+          <button id="btnSendChatMessage" class="w-9 h-9 rounded-2xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white flex items-center justify-center text-sm shadow-sm hover:opacity-95 transition-all">
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ==============================================
+         BOTTOM NAVIGATION BAR
+         ============================================== -->
+    <nav class="bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2 z-30 flex items-center justify-around shrink-0">
+      
+      <!-- Tab 1: Swipe Deck -->
+      <button id="navTabSwipe" class="flex flex-col items-center space-y-0.5 text-rose-500 font-extrabold transition-colors">
+        <i class="fa-solid fa-layer-group text-base"></i>
+        <span class="text-[10px]">Deck</span>
+      </button>
+
+      <!-- Tab 2: Smart Duo (N=2) -->
+      <button id="navTabDuo" class="relative flex flex-col items-center space-y-0.5 text-slate-400 transition-colors">
+        <i class="fa-solid fa-bolt text-base"></i>
+        <span class="text-[10px]">Smart Duo</span>
+        <span id="navDuoUnlockBadge" class="hidden absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+      </button>
+
+      <!-- Tab 3: Chats -->
+      <button id="navTabChats" class="flex flex-col items-center space-y-0.5 text-slate-400 transition-colors">
+        <i class="fa-solid fa-message text-base"></i>
+        <span class="text-[10px]">Chats</span>
+      </button>
+
+      <!-- Tab 4: Profile -->
+      <button id="navTabProfile" class="flex flex-col items-center space-y-0.5 text-slate-400 transition-colors">
+        <i class="fa-solid fa-user text-base"></i>
+        <span class="text-[10px]">Profile</span>
+      </button>
+
+    </nav>
+
+  </div>
+
+  <!-- ==============================================
+       MODALS & SLIDE-UP DRAWERS
+       ============================================== -->
+
+  <!-- IN-PERSON DATE PROPOSAL & RANKING MODAL (User Answer 3) -->
+  <div id="datePlannerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-4 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">In-Person Date Planner</h3>
+          <p class="text-[10px] text-slate-500">Rank your top 3 mutually compatible date activities</p>
+        </div>
+        <button id="btnCloseDatePlanner" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+
+      <!-- Date Activities Container -->
+      <div id="datePlannerActivities" class="flex-1 overflow-y-auto no-scrollbar py-3 space-y-2">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <div class="pt-2 border-t border-slate-100">
+        <button id="btnSubmitDateRankings" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-xs font-bold shadow-md hover:opacity-95 transition-all">
+          Lock In Date Preferences & Find Match
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAIT MATH BREAKDOWN DRAWER (Slide Up) -->
+  <div id="breakdownDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+  <div id="breakdownDrawer" class="fixed bottom-0 left-0 right-0 z-50 max-w-[430px] mx-auto bg-white rounded-t-[32px] shadow-2xl border-t border-slate-200 p-4 transform translate-y-full transition-transform duration-300 max-h-[85vh] overflow-y-auto no-scrollbar">
+    
+    <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-3"></div>
+
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div class="flex items-center space-x-2.5">
+        <img id="drawerCandidatePhoto" src="" alt="" class="w-10 h-10 rounded-full object-cover border border-rose-300">
+        <div>
+          <h3 id="drawerCandidateNameAge" class="text-xs font-extrabold text-slate-900">Maya Lin, 26</h3>
+          <p id="drawerCandidateProfession" class="text-[10px] text-slate-500">Architect</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <span id="drawerMatchScore" class="text-base font-black text-rose-500">94%</span>
+        <p class="text-[9px] text-slate-400 font-semibold uppercase">Total Score</p>
+      </div>
+    </div>
+
+    <!-- The Narrative Chemistry Thesis -->
+    <div class="my-3 p-3 rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200/80">
+      <div class="flex items-center space-x-1 mb-1 text-rose-700 font-extrabold text-[11px]">
+        <span>⚡</span>
+        <h4>The Chemistry Thesis</h4>
+      </div>
+      <p id="drawerChemistryThesis" class="text-[11px] text-slate-700 leading-relaxed"></p>
+    </div>
+
+    <!-- 5 Weighted Trait Progress Bars -->
+    <div class="space-y-2.5 my-3">
+      <h4 class="text-[11px] font-bold text-slate-800 uppercase tracking-wider">Weighted Trait Dimensions</h4>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-600 mb-0.5">
+          <span>Core Values & Anchors (30%)</span>
+          <span id="valCoreAnchor">96%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="barCoreAnchor" class="bg-rose-500 h-1.5 rounded-full" style="width: 96%;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-600 mb-0.5">
+          <span>Conflict & Communication (25%)</span>
+          <span id="valConflict">98%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="barConflict" class="bg-rose-500 h-1.5 rounded-full" style="width: 98%;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-600 mb-0.5">
+          <span>Revealed Swipe Preference (20%)</span>
+          <span id="valRevealed">88%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="barRevealed" class="bg-amber-500 h-1.5 rounded-full" style="width: 88%;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-600 mb-0.5">
+          <span>Weekend Energy Rhythm (15%)</span>
+          <span id="valRhythm">95%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="barRhythm" class="bg-emerald-500 h-1.5 rounded-full" style="width: 95%;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-600 mb-0.5">
+          <span>Active Dating Intent Sync (10%)</span>
+          <span id="valIntent">95%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+          <div id="barIntent" class="bg-indigo-500 h-1.5 rounded-full" style="width: 95%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <button id="btnCloseBreakdownDrawer" class="w-full mt-2 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+      Close Breakdown
+    </button>
+  </div>
+
+  <!-- TIER 1 BASELINE QUESTIONNAIRE MODAL -->
+  <div id="baselineModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-4 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
+        <h3 class="text-xs font-bold text-slate-900">Tier 1: Core Values Baseline</h3>
+        <button id="btnCloseBaselineModal" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="baselineForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Weekend Energy Rhythm:</label>
+          <select id="selWeekend" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800">
+            <option value="slow_morning">Slow mornings, vinyl records & coffee</option>
+            <option value="active_nature">Forest trails & outdoor movement</option>
+            <option value="social_cultural">Indie gallery, live music & spontaneous plans</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Conflict Style:</label>
+          <select id="selConflict" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800">
+            <option value="direct_discussion">Direct, same-day vulnerable discussion</option>
+            <option value="space_then_talk">Take 24h space to process before talking</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Primary Life Anchor:</label>
+          <select id="selAnchor" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800">
+            <option value="creative_autonomy">Creative autonomy & curiosity</option>
+            <option value="family_community">Deep rooted family & inner circle</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-spark-gradient1 to-spark-gradient2 text-white text-xs font-bold shadow-md hover:opacity-95 transition-all mt-2">
+          Save & Recalculate Duo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TIER 4 BIWEEKLY PULSE MODAL -->
+  <div id="pulseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-4 shadow-2xl border border-slate-200 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-xl mx-auto mb-2">
+        💫
+      </div>
+      <h3 class="text-xs font-extrabold text-slate-900">Biweekly Active Pulse</h3>
+      <p class="text-[11px] text-slate-500 mb-3">Confirm your dating intent so dormant accounts are automatically paused.</p>
+
+      <div class="space-y-2">
+        <button id="btnPulse1" class="w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-rose-400 text-left text-xs text-slate-700 font-semibold hover:bg-rose-50 transition-all">
+          ✨ Actively seeking intentional connection
+        </button>
+        <button id="btnPulse2" class="w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-rose-400 text-left text-xs text-slate-700 font-semibold hover:bg-rose-50 transition-all">
+          ☕ Casual conversations & low pressure
+        </button>
+        <button id="btnPulse3" class="w-full py-2 px-3 rounded-xl border border-slate-200 hover:border-rose-400 text-left text-xs text-slate-700 font-semibold hover:bg-rose-50 transition-all">
+          ⏸️ Need a break (Pause my profile)
+        </button>
+      </div>
+
+      <button id="btnClosePulseModal" class="mt-3 text-xs text-slate-400 hover:text-slate-600">Cancel</button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE TOAST NOTIFICATION -->
+  <div id="toastNotification" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 z-50 px-3.5 py-2 rounded-2xl bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold shadow-2xl flex items-center space-x-2 opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+    <span id="toastIcon">⚡</span>
+    <span id="toastText">Action completed</span>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/candidates.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

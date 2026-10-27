@@ -1,0 +1,1025 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { api } from '../../services/api';
+import DateRanker from './DateRanker';
+import DateScheduleModal from './DateScheduleModal';
+import DateInviteBubble from './DateInviteBubble';
+import VoiceNoteBubble from './VoiceNoteBubble';
+import {
+  Clock,
+  Send,
+  Sparkles,
+  CheckCircle,
+  Calendar,
+  Mic,
+  Smile,
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  Heart,
+  CheckCheck,
+  Trash2,
+  Square
+} from 'lucide-react';
+import confetti from 'canvas-confetti';
+
+const EMOJI_OPTIONS = ['❤️', '🔥', '✨', '☕', '🥂'];
+
+export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
+  const [messages, setMessages] = useState([]);
+  const [inputText, setInputText] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [isTyping, setIsTyping] = useState(false);
+  const [showRanker, setShowRanker] = useState(false);
+  const [showTraits, setShowTraits] = useState(false);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [consensusActivity, setConsensusActivity] = useState(null);
+  const [extensionNotice, setExtensionNotice] = useState(null);
+  const [hoveredMsgId, setHoveredMsgId] = useState(null);
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+
+  const messagesContainerRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const recordTimerRef = useRef(null);
+  const pollIntervalRef = useRef(null);
+  const isInitialLoadRef = useRef(true);
+  const prevMessagesLengthRef = useRef(0);
+
+  // Helper to scroll messages container without hijacking parent window scroll
+  const scrollToBottom = (force = false) => {
+    if (!messagesContainerRef.current) return;
+    const container = messagesContainerRef.current;
+    const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 140;
+
+    if (force || isNearBottom) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: force ? 'smooth' : 'auto',
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (match?.id) {
+      isInitialLoadRef.current = true;
+      loadMessages();
+      loadDateStatus();
+
+      // Silent polling every 3.5s for real-time reactions and candidate messages
+      pollIntervalRef.current = setInterval(() => {
+        refreshMessagesSilently();
+      }, 3500);
+    }
+    return () => clearInterval(pollIntervalRef.current);
+  }, [match?.id]);
+
+  // Cleanly scroll only when message count actually increases or on initial load
+  useEffect(() => {
+    if (isInitialLoadRef.current && messages.length > 0) {
+      scrollToBottom(true);
+      isInitialLoadRef.current = false;
+      prevMessagesLengthRef.current = messages.length;
+      return;
+    }
+
+    if (messages.length > prevMessagesLengthRef.current) {
+      scrollToBottom(false);
+      prevMessagesLengthRef.current = messages.length;
+    }
+  }, [messages.length]);
+
+  useEffect(() => {
+    if (isTyping) {
+      scrollToBottom(false);
+    }
+  }, [isTyping]);
+
+  const loadMessages = async () => {
+    try {
+      setLoading(true);
+      const res = await api.getChatMessages(match.id);
+      setMessages(res.messages || []);
+    } catch (err) {
+      console.error('Failed to load chat messages:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshMessagesSilently = async () => {
+    try {
+      const res = await api.getChatMessages(match.id);
+      if (res.messages) {
+        setMessages((prev) => {
+          // Compare message count first
+          if (prev.length !== res.messages.length) {
+            return res.messages;
+          }
+          // Compare content & reactions to avoid unnecessary re-render & scroll resets
+          const isDifferent = res.messages.some((m, idx) => {
+            const p = prev[idx];
+            if (!p) return true;
+            if (p.id !== m.id) return true;
+            if (JSON.stringify(p.reactions) !== JSON.stringify(m.reactions)) return true;
+            if (p.invite?.status !== m.invite?.status) return true;
+            return false;
+          });
+
+          if (isDifferent) {
+            return res.messages;
+          }
+          return prev; // PREVENTS UNNECESSARY RE-RENDER & SCROLL JUMP
+        });
+      }
+    } catch (err) {
+      // background sync error, suppress
+    }
+  };
+
+  const loadDateStatus = async () => {
+    try {
+      const res = await api.getDateActivities(match.id);
+      if (res.savedRanking?.hasConsensus) {
+        setConsensusActivity(res.savedRanking.matchedActivity);
+      }
+    } catch (err) {
+      console.error('Failed to load date status:', err);
+    }
+  };
+
+  const handleSend = async (textToSend = inputText) => {
+    const text = textToSend.trim();
+    if (!text) return;
+
+    // Optimistically append user message
+    const tempUserMsg = {
+      id: 'temp_' + Date.now(),
+      sender: 'user',
+      text,
+      timestamp: new Date().toISOString(),
+      reactions: {},
+    };
+    setMessages((prev) => [...prev, tempUserMsg]);
+    setInputText('');
+    setIsTyping(true);
+    scrollToBottom(true);
+
+    try {
+      await api.sendMessage(match.id, text);
+      // Wait for simulated candidate reply
+      setTimeout(() => {
+        setIsTyping(false);
+        refreshMessagesSilently();
+      }, 1600);
+    } catch (err) {
+      console.error('Failed to send message:', err);
+      setIsTyping(false);
+    }
+  };
+
+  // Voice Note Recording Controls
+  const startVoiceRecording = () => {
+    setIsRecordingVoice(true);
+    setRecordingSeconds(0);
+    recordTimerRef.current = setInterval(() => {
+      setRecordingSeconds((prev) => prev + 1);
+    }, 1000);
+  };
+
+  const cancelVoiceRecording = () => {
+    setIsRecordingVoice(false);
+    clearInterval(recordTimerRef.current);
+    setRecordingSeconds(0);
+  };
+
+  const finishAndSendVoiceNote = async () => {
+    const duration = Math.max(2, recordingSeconds);
+    setIsRecordingVoice(false);
+    clearInterval(recordTimerRef.current);
+    setRecordingSeconds(0);
+
+    // Randomize organic waveform amplitudes
+    const randomWaveform = Array.from({ length: 18 }, () => Math.floor(25 + Math.random() * 70));
+
+    // Optimistically add user voice memo
+    const tempVoiceMsg = {
+      id: 'voice_' + Date.now(),
+      sender: 'user',
+      type: 'voice',
+      duration,
+      transcript: `Voice memo (${duration}s)`,
+      waveform: randomWaveform,
+      text: `🎙️ Voice Note (0:${duration < 10 ? '0' : ''}${duration})`,
+      timestamp: new Date().toISOString(),
+      reactions: {}
+    };
+
+    setMessages((prev) => [...prev, tempVoiceMsg]);
+    scrollToBottom(true);
+
+    try {
+      await api.sendVoiceNote(match.id, duration, tempVoiceMsg.transcript);
+      setTimeout(() => {
+        refreshMessagesSilently();
+      }, 2400);
+    } catch (err) {
+      console.error('Failed to send voice note:', err);
+    }
+  };
+
+  const handleToggleReaction = async (messageId, emoji) => {
+    try {
+      // Optimistic UI update
+      setMessages((prev) =>
+        prev.map((msg) => {
+          if (msg.id !== messageId) return msg;
+          const currentReactions = { ...(msg.reactions || {}) };
+          const userList = currentReactions[emoji] ? [...currentReactions[emoji]] : [];
+          const idx = userList.indexOf('user');
+          if (idx >= 0) {
+            userList.splice(idx, 1);
+            if (userList.length === 0) delete currentReactions[emoji];
+            else currentReactions[emoji] = userList;
+          } else {
+            userList.push('user');
+            currentReactions[emoji] = userList;
+          }
+          return { ...msg, reactions: currentReactions };
+        })
+      );
+
+      await api.toggleReaction(match.id, messageId, emoji);
+    } catch (err) {
+      console.error('Failed to toggle reaction:', err);
+      refreshMessagesSilently();
+    }
+  };
+
+  const handleExtend = async () => {
+    try {
+      const res = await api.extendMatchExpiry(match.id);
+      setExtensionNotice(res.message);
+      if (onUpdateMatch) {
+        onUpdateMatch({
+          ...match,
+          expiresAt: res.expiresAt,
+          remainingHours: (match.remainingHours || 0) + 24,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to extend match:', err);
+    }
+  };
+
+  const candidate = match?.candidate;
+  const remainingHours = match?.remainingHours || 48;
+  const overallSync = candidate?.compatibility?.overall || 94;
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: isMobile ? 'calc(100dvh - 170px)' : 'calc(100vh - 140px)',
+        minHeight: '440px',
+        maxHeight: '820px',
+        width: '100%',
+        backgroundColor: '#FFFFFF',
+        borderRadius: isMobile ? '18px' : '24px',
+        border: '1px solid #E5DFD5',
+        boxShadow: '0 8px 32px rgba(26, 27, 32, 0.06)',
+        overflow: 'hidden',
+        position: 'relative',
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          padding: isMobile ? '10px 14px' : '14px 20px',
+          borderBottom: '1px solid #E5DFD5',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          backgroundColor: '#F7F4EE',
+          flexWrap: 'wrap',
+          gap: isMobile ? '8px' : '12px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '12px', minWidth: 0 }}>
+          <div style={{ position: 'relative', flexShrink: 0 }}>
+            <img
+              src={candidate?.photo}
+              alt={candidate?.name}
+              style={{
+                width: isMobile ? '40px' : '48px',
+                height: isMobile ? '40px' : '48px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '2px solid #D45D43',
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                right: 0,
+                width: '11px',
+                height: '11px',
+                borderRadius: '50%',
+                backgroundColor: '#507255',
+                border: '2px solid #FFFFFF',
+              }}
+              title="Active now in intentional connection window"
+            />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: isMobile ? '1.1rem' : '1.25rem', color: '#1A1B20', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {candidate?.name}
+              </h4>
+              <CheckCircle size={14} color="#507255" />
+            </div>
+            <div style={{ fontSize: '0.75rem', color: '#63646B', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate?.profession?.split('&')[0]}</span>
+              <span>•</span>
+              <button
+                onClick={() => setShowTraits(!showTraits)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#D45D43',
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '2px',
+                  padding: 0,
+                }}
+              >
+                <span>{overallSync}% Sync</span>
+                {showTraits ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Pills */}
+        <div
+          className="chat-header-actions"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            flexWrap: isMobile ? 'nowrap' : 'wrap',
+            overflowX: isMobile ? 'auto' : 'visible',
+            maxWidth: isMobile ? '100%' : 'none',
+            paddingBottom: isMobile ? '2px' : 0,
+          }}
+        >
+          {/* Propose Date Button */}
+          <button
+            onClick={() => setShowScheduleModal(true)}
+            style={{
+              padding: isMobile ? '6px 11px' : '8px 14px',
+              borderRadius: '9999px',
+              border: 'none',
+              backgroundColor: '#507255',
+              color: '#FFFFFF',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              whiteSpace: 'nowrap',
+              boxShadow: '0 2px 8px rgba(80, 114, 85, 0.25)',
+              flexShrink: 0,
+            }}
+          >
+            <Calendar size={13} />
+            <span>{isMobile ? 'Propose 🥂' : 'Propose Date 🥂'}</span>
+          </button>
+
+          {/* Date Ranker Toggle */}
+          <button
+            onClick={() => setShowRanker(!showRanker)}
+            style={{
+              padding: isMobile ? '6px 10px' : '7px 13px',
+              borderRadius: '9999px',
+              border: '1px solid #E5DFD5',
+              backgroundColor: showRanker ? '#D45D43' : '#FFFFFF',
+              color: showRanker ? '#FFFFFF' : '#1A1B20',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            <MapPin size={12} />
+            <span>{showRanker ? 'Close' : isMobile ? 'Rank' : 'Rank Activities'}</span>
+          </button>
+
+          {/* 48h Decay Countdown */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              backgroundColor: remainingHours <= 12 ? 'rgba(212, 93, 67, 0.15)' : '#EFECE5',
+              color: remainingHours <= 12 ? '#D45D43' : '#B87820',
+              padding: '5px 10px',
+              borderRadius: '9999px',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+            title="Conversation closes after 48h to prevent ghosting"
+          >
+            <Clock size={12} />
+            <span>{remainingHours}h</span>
+          </div>
+
+          {/* 24h Grace Extension */}
+          <button
+            onClick={handleExtend}
+            style={{
+              padding: '5px 9px',
+              borderRadius: '9999px',
+              border: 'none',
+              backgroundColor: 'rgba(226, 160, 63, 0.18)',
+              color: '#B87820',
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+            title="Anti-ghosting grace: extend window by 24h"
+          >
+            +24h
+          </button>
+        </div>
+      </div>
+
+      {/* Shared Traits Quick Breakdown Sheet */}
+      {showTraits && (
+        <div
+          style={{
+            padding: '14px 20px',
+            backgroundColor: '#FCFAF7',
+            borderBottom: '1px solid #E5DFD5',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            animation: 'fadeIn 0.2s ease',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1A1B20' }}>
+              Algorithmic Compatibility Breakdown
+            </span>
+            <span style={{ fontSize: '0.75rem', color: '#507255', fontWeight: 700 }}>
+              Tier 1 & Tier 2 Overlap
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
+            <div style={{ backgroundColor: '#FFFFFF', padding: '8px 12px', borderRadius: '12px', border: '1px solid #E5DFD5' }}>
+              <div style={{ fontSize: '0.7rem', color: '#63646B' }}>Weekend Rhythm</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20' }}>Slow Morning & Pour-Over (96%)</div>
+            </div>
+            <div style={{ backgroundColor: '#FFFFFF', padding: '8px 12px', borderRadius: '12px', border: '1px solid #E5DFD5' }}>
+              <div style={{ fontSize: '0.7rem', color: '#63646B' }}>Communication Philosophy</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20' }}>Direct & Same-Day (94%)</div>
+            </div>
+            <div style={{ backgroundColor: '#FFFFFF', padding: '8px 12px', borderRadius: '12px', border: '1px solid #E5DFD5' }}>
+              <div style={{ fontSize: '0.7rem', color: '#63646B' }}>Primary Life Anchor</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20' }}>Creative Autonomy (98%)</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Extension Notice Banner */}
+      {extensionNotice && (
+        <div
+          style={{
+            backgroundColor: 'rgba(226, 160, 63, 0.12)',
+            color: '#B87820',
+            padding: '8px 16px',
+            fontSize: '0.8rem',
+            textAlign: 'center',
+            borderBottom: '1px solid #E5DFD5',
+          }}
+        >
+          {extensionNotice}
+        </div>
+      )}
+
+      {/* In-Person Date Ranker Accordion Panel */}
+      {showRanker && (
+        <div style={{ padding: '16px', borderBottom: '1px solid #E5DFD5', backgroundColor: '#F7F4EE' }}>
+          <DateRanker
+            matchId={match.id}
+            candidate={candidate}
+            onConsensusReached={() => {
+              loadDateStatus();
+              refreshMessagesSilently();
+            }}
+            onOpenScheduler={(activity) => {
+              setConsensusActivity(activity);
+              setShowScheduleModal(true);
+            }}
+          />
+        </div>
+      )}
+
+      {/* Messages Scroll Area */}
+      <div
+        ref={messagesContainerRef}
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: isMobile ? '12px 10px' : '20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: isMobile ? '12px' : '16px',
+          backgroundColor: '#FCFAF7',
+        }}
+      >
+        {messages.map((msg, index) => {
+          const isUser = msg.sender === 'user';
+          const isSystem = msg.sender === 'system';
+          const isHovered = hoveredMsgId === (msg.id || index);
+          const hasReactions = msg.reactions && Object.keys(msg.reactions).length > 0;
+
+          if (isSystem) {
+            return (
+              <div
+                key={msg.id || index}
+                className="message-slide-up"
+                style={{
+                  alignSelf: 'center',
+                  backgroundColor: 'rgba(80, 114, 85, 0.12)',
+                  color: '#507255',
+                  padding: isMobile ? '8px 12px' : '10px 18px',
+                  borderRadius: '16px',
+                  border: '1px solid rgba(80, 114, 85, 0.25)',
+                  fontSize: isMobile ? '0.78rem' : '0.85rem',
+                  maxWidth: '92%',
+                  textAlign: 'center',
+                  lineHeight: 1.45,
+                }}
+              >
+                {msg.text}
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={msg.id || index}
+              className="message-slide-up"
+              onMouseEnter={() => setHoveredMsgId(msg.id || index)}
+              onMouseLeave={() => setHoveredMsgId(null)}
+              style={{
+                alignSelf: isUser ? 'flex-end' : 'flex-start',
+                maxWidth: isMobile ? '94%' : '80%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: isUser ? 'flex-end' : 'flex-start',
+                position: 'relative',
+              }}
+            >
+              {/* Floating Emoji Picker Bar on Hover */}
+              {isHovered && (
+                <div
+                  className="emoji-pop"
+                  style={{
+                    position: 'absolute',
+                    top: '-34px',
+                    [isUser ? 'right' : 'left']: '0',
+                    zIndex: 10,
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '9999px',
+                    padding: '4px 8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
+                    border: '1px solid #E5DFD5',
+                  }}
+                >
+                  {EMOJI_OPTIONS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      onClick={() => handleToggleReaction(msg.id, emoji)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontSize: '1rem',
+                        padding: '2px 4px',
+                        transition: 'transform 0.1s',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.25)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Message Content: Date Invite, Voice Note, or Standard Bubble */}
+              {msg.type === 'date_invite' || msg.invite ? (
+                <DateInviteBubble
+                  invite={msg.invite}
+                  candidateName={candidate?.name}
+                  onAccept={() => {
+                    api.respondToDateInvite(match.id, 'accept').then(refreshMessagesSilently);
+                  }}
+                  onReschedule={() => setShowScheduleModal(true)}
+                />
+              ) : msg.type === 'voice' ? (
+                <VoiceNoteBubble
+                  isUser={isUser}
+                  duration={msg.duration || 24}
+                  transcript={msg.transcript}
+                  waveform={msg.waveform}
+                />
+              ) : (
+                <div
+                  style={{
+                    backgroundColor: isUser ? '#D45D43' : '#FFFFFF',
+                    color: isUser ? '#FFFFFF' : '#1A1B20',
+                    padding: '12px 18px',
+                    borderRadius: isUser ? '20px 20px 4px 20px' : '20px 20px 20px 4px',
+                    fontSize: '0.92rem',
+                    lineHeight: 1.5,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                    border: isUser ? 'none' : '1px solid #E5DFD5',
+                  }}
+                >
+                  {msg.text}
+                </div>
+              )}
+
+              {/* Reactions Badges Display */}
+              {hasReactions && (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '4px',
+                    marginTop: '-6px',
+                    zIndex: 2,
+                    padding: '0 8px',
+                  }}
+                >
+                  {Object.entries(msg.reactions).map(([emoji, users]) => {
+                    const includesMe = users.includes('user');
+                    return (
+                      <button
+                        key={emoji}
+                        onClick={() => handleToggleReaction(msg.id, emoji)}
+                        style={{
+                          backgroundColor: includesMe ? '#FBECE8' : '#FFFFFF',
+                          border: includesMe ? '1px solid #D45D43' : '1px solid #E5DFD5',
+                          borderRadius: '9999px',
+                          padding: '2px 6px',
+                          fontSize: '0.72rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          cursor: 'pointer',
+                          boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
+                        }}
+                      >
+                        <span>{emoji}</span>
+                        <span style={{ fontWeight: 700, color: includesMe ? '#D45D43' : '#63646B' }}>
+                          {users.length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Timestamp & Delivery status */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontSize: '0.7rem',
+                  color: '#63646B',
+                  marginTop: '4px',
+                  padding: '0 4px',
+                }}
+              >
+                <span>
+                  {msg.timestamp
+                    ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : ''}
+                </span>
+                {isUser && <CheckCheck size={13} color="#507255" title="Read in connection window" />}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Dynamic 3-Dot Bouncy Typing Indicator */}
+        {isTyping && (
+          <div
+            className="message-slide-up"
+            style={{
+              alignSelf: 'flex-start',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <img
+              src={candidate?.photo}
+              alt={candidate?.name}
+              style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
+            />
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                padding: '12px 18px',
+                borderRadius: '20px 20px 20px 4px',
+                border: '1px solid #E5DFD5',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Suggested Icebreakers Bar */}
+      {candidate?.icebreakers && candidate.icebreakers.length > 0 && (
+        <div
+          style={{
+            padding: '10px 16px',
+            backgroundColor: '#F7F4EE',
+            borderTop: '1px solid #E5DFD5',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            overflowX: 'auto',
+          }}
+        >
+          <Sparkles size={16} color="#D45D43" style={{ flexShrink: 0 }} />
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#63646B', whiteSpace: 'nowrap' }}>
+            Prompts:
+          </span>
+          {candidate.icebreakers.map((prompt, i) => (
+            <button
+              key={i}
+              onClick={() => handleSend(prompt)}
+              style={{
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5DFD5',
+                borderRadius: '9999px',
+                padding: '5px 14px',
+                fontSize: '0.75rem',
+                color: '#1A1B20',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#D45D43')}
+              onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#E5DFD5')}
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Input Field & Controls */}
+      <div
+        style={{
+          padding: isMobile ? '8px 10px' : '14px 18px',
+          borderTop: '1px solid #E5DFD5',
+          backgroundColor: '#FFFFFF',
+          display: 'flex',
+          alignItems: 'center',
+          gap: isMobile ? '6px' : '10px',
+        }}
+      >
+        {isRecordingVoice ? (
+          /* Live Voice Recording Dock */
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: isMobile ? '8px' : '12px',
+              backgroundColor: '#FBECE8',
+              borderRadius: '9999px',
+              padding: isMobile ? '6px 10px' : '8px 16px',
+              border: '1.5px solid #D45D43',
+              animation: 'fadeIn 0.2s ease',
+            }}
+          >
+            {/* Pulsing Red Dot & Timer */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div
+                style={{
+                  width: '10px',
+                  height: '10px',
+                  borderRadius: '50%',
+                  backgroundColor: '#D45D43',
+                  animation: 'pulseGlow 1s infinite',
+                  flexShrink: 0,
+                }}
+              />
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#D45D43', fontFamily: 'monospace' }}>
+                0:{recordingSeconds < 10 ? '0' : ''}{recordingSeconds}
+              </span>
+              {!isMobile && (
+                <span style={{ fontSize: '0.78rem', color: '#63646B', fontStyle: 'italic' }}>
+                  Recording voice memo...
+                </span>
+              )}
+            </div>
+
+            {/* Simulated Live Equalizer Wave */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '3px', height: '18px' }}>
+              {[10, 18, 14, 22, 16, 20].map((h, i) => (
+                <div
+                  key={i}
+                  style={{
+                    width: '3px',
+                    height: `${h}px`,
+                    backgroundColor: '#D45D43',
+                    borderRadius: '2px',
+                    animation: `waveformBounce 0.${4 + (i % 3)}s infinite alternate`,
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Controls: Discard / Send */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={cancelVoiceRecording}
+                title="Discard recording"
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E5DFD5',
+                  color: '#63646B',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Trash2 size={15} />
+              </button>
+
+              <button
+                type="button"
+                onClick={finishAndSendVoiceNote}
+                title="Send Voice Memo"
+                style={{
+                  padding: isMobile ? '6px 12px' : '7px 16px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#D45D43',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  boxShadow: '0 2px 8px rgba(212, 93, 67, 0.3)',
+                }}
+              >
+                <Send size={13} />
+                <span>Send</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Standard Input Bar */
+          <>
+            {/* Voice Note Trigger Button */}
+            <button
+              type="button"
+              onClick={startVoiceRecording}
+              title="Click to record a voice note"
+              style={{
+                width: isMobile ? '38px' : '42px',
+                height: isMobile ? '38px' : '42px',
+                borderRadius: '50%',
+                backgroundColor: '#F7F4EE',
+                color: '#63646B',
+                border: '1px solid #E5DFD5',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                transition: 'all 0.15s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#FBECE8';
+                e.currentTarget.style.color = '#D45D43';
+                e.currentTarget.style.borderColor = '#D45D43';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#F7F4EE';
+                e.currentTarget.style.color = '#63646B';
+                e.currentTarget.style.borderColor = '#E5DFD5';
+              }}
+            >
+              <Mic size={isMobile ? 16 : 18} />
+            </button>
+
+            {/* Text Input */}
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSend();
+              }}
+              placeholder={
+                isMobile
+                  ? `Message ${candidate?.name}...`
+                  : `Send an intentional message to ${candidate?.name}...`
+              }
+              style={{
+                flex: 1,
+                padding: isMobile ? '10px 14px' : '12px 18px',
+                borderRadius: '9999px',
+                border: '1px solid #E5DFD5',
+                outline: 'none',
+                fontSize: isMobile ? '0.85rem' : '0.92rem',
+                fontFamily: 'inherit',
+                backgroundColor: '#F7F4EE',
+                minWidth: 0,
+              }}
+            />
+
+            {/* Send Button */}
+            <button
+              type="button"
+              onClick={() => handleSend()}
+              style={{
+                width: isMobile ? '38px' : '46px',
+                height: isMobile ? '38px' : '46px',
+                borderRadius: '50%',
+                backgroundColor: '#D45D43',
+                color: '#FFFFFF',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(212, 93, 67, 0.3)',
+                flexShrink: 0,
+              }}
+            >
+              <Send size={isMobile ? 16 : 18} />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Date Scheduling Modal */}
+      <DateScheduleModal
+        isOpen={showScheduleModal}
+        onClose={() => setShowScheduleModal(false)}
+        matchId={match?.id}
+        candidate={candidate}
+        consensusActivity={consensusActivity}
+        onScheduled={() => {
+          refreshMessagesSilently();
+        }}
+      />
+    </div>
+  );
+}

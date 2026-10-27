@@ -1,0 +1,308 @@
+/* ============================================================
+   SparkDuo Design System — "Artisanal Match & Sunlit Clay"
+   Brand tokens, typography, animations, and utility classes
+   ============================================================ */
+
+/* -------------------------
+   1. Brand Design Tokens
+   ------------------------- */
+:root {
+  /* Base & Surface Colors */
+  --spark-canvas: #F7F4EE;          /* Warm unbleached linen — primary light canvas */
+  --spark-dark: #1A1B20;            /* Soft espresso charcoal — dark mode canvas */
+  --spark-surface: #FFFFFF;         /* Card white — elevated interactive surfaces */
+  --spark-surface-dark: #24262D;    /* Dark card — dark-mode card surfaces */
+  --spark-subtle: #EFECE5;          /* Muted sand — secondary panels & section bgs */
+  --spark-border: #E5DFD5;          /* Warm clay hairline — low-noise dividers */
+
+  /* Text & Content Colors */
+  --spark-text: #1A1B20;            /* Primary text on light */
+  --spark-text-secondary: #63646B;  /* Metadata, bios, timestamps on light */
+  --spark-text-on-dark: #F7F4EE;    /* Primary text on dark */
+  --spark-text-on-dark-secondary: #A3A4AD; /* Metadata on dark */
+
+  /* Brand Accent Colors */
+  --spark-clay: #D45D43;            /* Terracotta Clay — primary CTAs, selection rings */
+  --spark-clay-light: #E07A63;      /* Lighter terracotta — hover states */
+  --spark-clay-dark: #B84A35;       /* Darker terracotta — active/pressed states */
+  --spark-ochre: #E2A03F;           /* Sunlit Honey Ochre — 48h timers, countdowns */
+  --spark-ochre-light: #EDBB6A;     /* Lighter ochre — hover/glow */
+  --spark-sage: #507255;            /* Eucalyptus Sage — trait math, compatibility */
+  --spark-sage-light: #6A8E6F;      /* Lighter sage — hover */
+  --spark-tint: #FBECE8;            /* Soft terracotta blush — chip backgrounds */
+
+  /* Gradient Anchors (legacy compat + brand-forward) */
+  --spark-gradient1: #D45D43;       /* Terracotta start */
+  --spark-gradient2: #E2A03F;       /* Ochre end */
+
+  /* Typography */
+  --font-display: 'Fraunces', 'Lora', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  /* Shadows */
+  --shadow-card: 0 8px 24px -4px rgba(26, 27, 32, 0.06), 0 2px 6px -1px rgba(26, 27, 32, 0.04);
+  --shadow-spark-glow: 0 14px 34px -6px rgba(212, 93, 67, 0.18);
+  --shadow-timer-glow: 0 0 20px -3px rgba(226, 160, 63, 0.3);
+  --shadow-elevated: 0 20px 60px -15px rgba(26, 27, 32, 0.12);
+
+  /* Radii */
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --radius-pill: 9999px;
+
+  /* Transitions */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* -------------------------
+   2. Typography Foundation
+   ------------------------- */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+/* -------------------------
+   3. Custom Scrollbars
+   ------------------------- */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.4);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.7);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* -------------------------
+   4. Animations
+   ------------------------- */
+@keyframes pulseGlow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.88;
+  }
+}
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-slide-down {
+  animation: slideDown 0.35s var(--ease-spring) forwards;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-slide-up {
+  animation: slideUp 0.3s var(--ease-spring) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+@keyframes warmPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(212, 93, 67, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(212, 93, 67, 0);
+  }
+}
+.animate-warm-pulse {
+  animation: warmPulse 2s infinite ease-in-out;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-glow,
+  .animate-slide-down,
+  .animate-slide-up,
+  .animate-fade-in,
+  .animate-warm-pulse {
+    animation: none !important;
+  }
+}
+
+/* -------------------------
+   5. Photo Card Overlay
+   ------------------------- */
+.card-gradient-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 35%,
+    rgba(26, 27, 32, 0.6) 65%,
+    rgba(26, 27, 32, 0.95) 100%
+  );
+}
+
+/* -------------------------
+   6. Interactive Feedback
+   ------------------------- */
+button:active {
+  transform: scale(0.96);
+  transition: transform 0.1s ease;
+}
+
+/* -------------------------
+   7. Glassmorphism Utility
+   ------------------------- */
+.glass-panel {
+  background: rgba(247, 244, 238, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.glass-panel-dark {
+  background: rgba(26, 27, 32, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* -------------------------
+   8. Blind Mode Blur Effect
+   ------------------------- */
+.blind-mode-blur-heavy {
+  filter: blur(28px) grayscale(40%);
+  transition: filter 0.8s ease-in-out;
+}
+.blind-mode-blur-medium {
+  filter: blur(14px) grayscale(20%);
+  transition: filter 0.8s ease-in-out;
+}
+.blind-mode-blur-light {
+  filter: blur(5px);
+  transition: filter 0.8s ease-in-out;
+}
+.blind-mode-revealed {
+  filter: blur(0px);
+  transition: filter 0.8s ease-in-out;
+}
+
+/* -------------------------
+   9. Toast Notification
+   ------------------------- */
+#toastNotification {
+  pointer-events: none;
+  transition: all 0.3s var(--ease-spring);
+}
+
+/* -------------------------
+   10. Brand Utility Classes
+   ------------------------- */
+
+/* Primary CTA Button */
+.btn-spark {
+  background-color: var(--spark-clay);
+  color: #FFFFFF;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  transition: background-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
+}
+.btn-spark:hover {
+  background-color: var(--spark-clay-light);
+  box-shadow: var(--shadow-spark-glow);
+}
+.btn-spark:active {
+  background-color: var(--spark-clay-dark);
+}
+
+/* Secondary / Ghost Button */
+.btn-spark-outline {
+  background-color: transparent;
+  color: var(--spark-clay);
+  border: 1.5px solid var(--spark-clay);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  transition: background-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
+}
+.btn-spark-outline:hover {
+  background-color: var(--spark-tint);
+}
+
+/* Trait Math Chip */
+.chip-sage {
+  background-color: rgba(80, 114, 85, 0.1);
+  color: var(--spark-sage);
+  border: 1px solid rgba(80, 114, 85, 0.2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Timer Badge */
+.badge-ochre {
+  background-color: rgba(226, 160, 63, 0.12);
+  color: var(--spark-ochre);
+  border: 1px solid rgba(226, 160, 63, 0.25);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* Warm elevated card */
+.card-warm {
+  background-color: var(--spark-surface);
+  border: 1px solid var(--spark-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Brand gradient text */
+.text-spark-gradient {
+  background: linear-gradient(135deg, var(--spark-clay), var(--spark-ochre));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
