@@ -40,6 +40,7 @@ router.get('/', optionalAuth, async (req, res) => {
 
     const lastMessage = messages[messages.length - 1] || null;
     const expiresAt = new Date(match.expiresAt).getTime();
+    const remainingMs = Math.max(0, expiresAt - Date.now());
     const remainingDays = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
     const remainingHours = Math.floor((remainingMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const remainingMinutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
