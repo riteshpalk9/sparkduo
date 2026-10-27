@@ -215,7 +215,6 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         mode={mode}
-        onToggleMode={handleToggleMode}
         unreadMatchesCount={unreadMatchesCount}
         user={user}
         onOpenAuth={(isReg) => {
@@ -227,45 +226,7 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
       />
 
-      {/* Mode Notification Banner if Duo-Only is active (only for logged-in user) */}
-      {user && mode === 'duo_only' && (
-        <div
-          style={{
-            backgroundColor: 'rgba(80, 114, 85, 0.12)',
-            borderBottom: '1px solid rgba(80, 114, 85, 0.25)',
-            padding: '8px 14px',
-            textAlign: 'center',
-            fontSize: '0.82rem',
-            color: '#507255',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <ShieldCheck size={16} />
-            <span>
-              <strong>Duo-Only Focus:</strong> Swiping paused. You are focused on your 2-choice drop.
-            </span>
-          </div>
-          <button
-            onClick={handleToggleMode}
-            style={{
-              textDecoration: 'underline',
-              backgroundColor: 'transparent',
-              border: 'none',
-              color: '#507255',
-              fontWeight: 700,
-              cursor: 'pointer',
-              fontSize: '0.82rem',
-            }}
-          >
-            Switch to Hybrid
-          </button>
-        </div>
-      )}
+
 
       {/* Floating Toast Notification */}
       {toastMessage && (
@@ -363,10 +324,10 @@ export default function App() {
                   Swipe Deck is Paused
                 </h3>
                 <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
-                  You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. To use the calibration deck, switch back to Hybrid Mode.
+                  You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. You can change your operating mode at any time in your Profile settings.
                 </p>
                 <button
-                  onClick={handleToggleMode}
+                  onClick={() => setActiveTab('profile')}
                   style={{
                     marginTop: '20px',
                     padding: '12px 24px',
@@ -379,7 +340,7 @@ export default function App() {
                     boxShadow: 'var(--shadow-lemon)',
                   }}
                 >
-                  Enable Hybrid Mode
+                  Manage in Profile
                 </button>
               </div>
             ) : (

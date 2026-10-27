@@ -5,7 +5,6 @@ export default function Navbar({
   activeTab,
   setActiveTab,
   mode,
-  onToggleMode,
   unreadMatchesCount = 0,
   user,
   onOpenAuth,
@@ -165,7 +164,7 @@ export default function Navbar({
                   marginTop: '3px',
                 }}
               >
-                1-Week Intentional Dating
+                Intentional Dating
               </div>
             </div>
           </div>
@@ -330,41 +329,6 @@ export default function Navbar({
           {/* Right Action Controls: Logged In vs Logged Out */}
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-              {/* Mode Switcher Pill */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: 'var(--surface)',
-                  padding: '5px 12px',
-                  borderRadius: 'var(--r-pill)',
-                  border: '1px solid var(--border)',
-                  boxShadow: '0 2px 6px rgba(31, 26, 18, 0.03)',
-                  flexShrink: 0,
-                }}
-              >
-                <span style={{ fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 600 }}>
-                  {mode === 'duo_only' ? '🎯 Duo Focus' : '⚖️ Hybrid'}
-                </span>
-                <button
-                  onClick={onToggleMode}
-                  style={{
-                    padding: '3px 9px',
-                    borderRadius: 'var(--r-pill)',
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    border: 'none',
-                    cursor: 'pointer',
-                    backgroundColor: mode === 'duo_only' ? 'var(--tint)' : 'var(--lemon)',
-                    color: '#10261E',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {mode === 'duo_only' ? 'Hybrid' : 'Focus'}
-                </button>
-              </div>
-
               {/* Theme Changer on Logged In Header */}
               <button
                 onClick={onToggleTheme}
