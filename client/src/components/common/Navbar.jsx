@@ -15,29 +15,50 @@ export default function Navbar({
 }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(64);
+  const headerRef = useRef(null);
   const lastScrollY = useRef(0);
 
+  // Dynamically measure header height for pixel-perfect content spacing
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = Math.max(0, window.scrollY);
-      setIsScrolled(currentScrollY > 20);
+    const updateHeight = () => {
+      if (headerRef.current) {
+        setHeaderHeight(headerRef.current.offsetHeight);
+      }
+    };
+    updateHeight();
+    window.addEventListener('resize', updateHeight);
+    return () => window.removeEventListener('resize', updateHeight);
+  }, []);
 
-      // Always show near top of the page
-      if (currentScrollY <= 60) {
+  // Track scroll direction with threshold sensitivity
+  useEffect(() => {
+    lastScrollY.current = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+    const handleScroll = () => {
+      const currentScrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0);
+
+      setIsScrolled(currentScrollY > 15);
+
+      // Always show when near the very top of the page
+      if (currentScrollY <= 40) {
         setIsVisible(true);
         lastScrollY.current = currentScrollY;
         return;
       }
 
-      // Ignore micro-scroll fluctuations
-      if (Math.abs(currentScrollY - lastScrollY.current) < 8) {
+      const diff = currentScrollY - lastScrollY.current;
+
+      // Ignore micro jitters (less than 6px difference)
+      if (Math.abs(diff) < 6) {
         return;
       }
 
-      // Hide when scrolling down, show when scrolling up
-      if (currentScrollY > lastScrollY.current) {
+      if (diff > 0) {
+        // Scrolling DOWN -> slide up / hide
         setIsVisible(false);
       } else {
+        // Scrolling UP -> slide down / show
         setIsVisible(true);
       }
 
@@ -45,32 +66,39 @@ export default function Navbar({
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('scroll', handleScroll, { capture: true });
+    };
   }, []);
 
-  // Ensure navbar is visible when switching tabs
+  // Ensure navbar is immediately visible when switching tabs
   useEffect(() => {
     setIsVisible(true);
   }, [activeTab]);
 
   return (
     <>
-      {/* Top Main Navigation Header (Auto-hiding on scroll down, slides in on scroll up) */}
+      {/* Top Main Navigation Header (Fixed auto-hiding with slide animation) */}
       <header
+        ref={headerRef}
         style={{
-          position: 'sticky',
+          position: 'fixed',
           top: 0,
           left: 0,
           right: 0,
-          zIndex: 50,
-          backgroundColor: 'var(--bg)',
+          width: '100%',
+          zIndex: 200,
+          backgroundColor: theme === 'dark' ? 'rgba(24, 21, 16, 0.94)' : 'rgba(250, 249, 246, 0.94)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderBottom: '1px solid var(--border)',
           padding: '12px 20px',
           transform: isVisible ? 'translateY(0)' : 'translateY(-100%)',
-          transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
-          boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.04)' : 'none',
+          transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
+          boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.08)' : 'none',
           willChange: 'transform',
         }}
       >
@@ -460,6 +488,9 @@ export default function Navbar({
           )}
         </div>
       </header>
+
+      {/* Dynamic Spacer so page content starts cleanly below the fixed header */}
+      <div style={{ height: `${headerHeight}px`, flexShrink: 0 }} aria-hidden="true" />
 
       {/* Floating Bottom Navigation Bar for Mobile Screens (<= 768px) - Only when logged in */}
       {user && (

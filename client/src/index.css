@@ -246,6 +246,14 @@ h1, h2, h3, h4, .font-serif {
    ============================================================ */
 
 /* Prevent accidental horizontal scrolling across all viewports */
+html {
+  scroll-behavior: smooth;
+}
+
+[id] {
+  scroll-margin-top: 80px;
+}
+
 html, body, #root {
   max-width: 100%;
   overflow-x: hidden;
