@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Compass, Sun, Moon } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Sun, Moon } from 'lucide-react';
 
 export default function Navbar({
   activeTab,
@@ -39,16 +39,15 @@ export default function Navbar({
             gap: '12px',
           }}
         >
-          {/* Brand Logo */}
+          {/* Brand Logo - Clicking takes to Home Page */}
           <div
             onClick={() => {
-              if (user && setActiveTab) {
-                setActiveTab('duo');
-              } else if (setActiveTab) {
+              if (setActiveTab) {
                 setActiveTab('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
+            title="SparkDuo Home"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -229,29 +228,6 @@ export default function Navbar({
               >
                 <User size={16} />
                 <span>Profile</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('home')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 16px',
-                  borderRadius: 'var(--r-pill)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '0.875rem',
-                  fontWeight: 600,
-                  fontFamily: 'var(--font-body)',
-                  transition: 'all 0.15s ease',
-                  backgroundColor: activeTab === 'home' ? 'var(--lemon)' : 'transparent',
-                  color: activeTab === 'home' ? '#10261E' : 'var(--muted)',
-                  boxShadow: activeTab === 'home' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
-                }}
-              >
-                <Compass size={16} />
-                <span>Manifesto</span>
               </button>
             </nav>
           ) : (
@@ -502,16 +478,6 @@ export default function Navbar({
               <User size={18} />
             </div>
             <span>Profile</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('home')}
-            className={`mobile-nav-item ${activeTab === 'home' ? 'active' : ''}`}
-          >
-            <div className="nav-icon-wrapper">
-              <Compass size={18} />
-            </div>
-            <span>About</span>
           </button>
         </nav>
       )}
