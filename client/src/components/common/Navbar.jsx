@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Layers, MessageSquare, User, ShieldCheck, Flame, Sliders, LogIn, LogOut, Compass } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Compass } from 'lucide-react';
 
 export default function Navbar({ 
   activeTab, 
@@ -19,11 +19,12 @@ export default function Navbar({
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          backgroundColor: 'rgba(247, 244, 238, 0.94)',
+          backgroundColor: 'var(--bg)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
-          borderBottom: '1px solid #E5DFD5',
-          padding: '10px 16px',
+          borderBottom: '1px solid var(--border)',
+          padding: '12px 20px',
+          transition: 'background-color 200ms ease, border-color 200ms ease',
         }}
       >
         <div
@@ -36,7 +37,7 @@ export default function Navbar({
             gap: '12px',
           }}
         >
-          {/* Brand Logo */}
+          {/* Brand Logo with actual official logo from client/dist/logo */}
           <div
             onClick={() => setActiveTab('duo')}
             style={{
@@ -47,44 +48,43 @@ export default function Navbar({
               flexShrink: 0,
             }}
           >
-            <div
+            <img
+              src="/logo/sparkduo_logo.png"
+              alt="SparkDuo Logo"
               style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '12px',
-                backgroundColor: '#D45D43',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#FFFFFF',
-                boxShadow: '0 4px 12px rgba(212, 93, 67, 0.3)',
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
+                objectFit: 'contain',
+                boxShadow: '0 2px 8px rgba(31, 26, 18, 0.08)',
               }}
-            >
-              <Sparkles size={20} />
-            </div>
+            />
             <div>
               <span
                 style={{
-                  fontFamily: 'Fraunces, Georgia, serif',
-                  fontSize: '1.35rem',
-                  fontWeight: 700,
-                  color: '#1A1B20',
+                  fontFamily: 'var(--font-headline)',
+                  fontSize: '1.4rem',
+                  fontWeight: 800,
+                  color: 'var(--ink)',
                   letterSpacing: '-0.02em',
+                  lineHeight: 1,
+                  display: 'block',
                 }}
               >
-                Spark<span style={{ color: '#D45D43' }}>Duo</span>
+                SparkDuo
               </span>
               <div
                 style={{
-                  fontSize: '0.62rem',
+                  fontSize: '0.65rem',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: '#63646B',
+                  color: 'var(--muted)',
                   fontWeight: 600,
                   lineHeight: 1,
+                  marginTop: '3px',
                 }}
               >
-                2-Choice Dating
+                1-Week Intentional Dating
               </div>
             </div>
           </div>
@@ -95,10 +95,10 @@ export default function Navbar({
             style={{
               display: 'flex',
               alignItems: 'center',
-              backgroundColor: '#EFECE5',
+              backgroundColor: 'var(--tint)',
               padding: '4px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
               gap: '4px',
             }}
           >
@@ -109,15 +109,16 @@ export default function Navbar({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
                 fontWeight: 600,
-                transition: 'all 0.2s',
-                backgroundColor: activeTab === 'duo' ? '#FFFFFF' : 'transparent',
-                color: activeTab === 'duo' ? '#D45D43' : '#63646B',
-                boxShadow: activeTab === 'duo' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                fontFamily: 'var(--font-body)',
+                transition: 'all 0.15s ease',
+                backgroundColor: activeTab === 'duo' ? 'var(--lemon)' : 'transparent',
+                color: activeTab === 'duo' ? '#10261E' : 'var(--muted)',
+                boxShadow: activeTab === 'duo' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
               }}
             >
               <Sparkles size={16} />
@@ -132,15 +133,16 @@ export default function Navbar({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
                 fontWeight: 600,
-                transition: 'all 0.2s',
-                backgroundColor: activeTab === 'deck' ? '#FFFFFF' : 'transparent',
-                color: activeTab === 'deck' ? '#1A1B20' : '#63646B',
-                boxShadow: activeTab === 'deck' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                fontFamily: 'var(--font-body)',
+                transition: 'all 0.15s ease',
+                backgroundColor: activeTab === 'deck' ? 'var(--lemon)' : 'transparent',
+                color: activeTab === 'deck' ? '#10261E' : 'var(--muted)',
+                boxShadow: activeTab === 'deck' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
                 opacity: mode === 'duo_only' ? 0.6 : 1,
               }}
               title={mode === 'duo_only' ? 'Hidden in Duo-Only focus mode' : 'Classic Calibration Deck'}
@@ -148,7 +150,7 @@ export default function Navbar({
               <Layers size={16} />
               <span>Swipe Deck</span>
               {mode === 'duo_only' && (
-                <span style={{ fontSize: '0.65rem', backgroundColor: '#E5DFD5', padding: '2px 6px', borderRadius: '4px' }}>
+                <span style={{ fontSize: '0.65rem', backgroundColor: 'var(--border)', padding: '2px 6px', borderRadius: '4px' }}>
                   Paused
                 </span>
               )}
@@ -162,15 +164,16 @@ export default function Navbar({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
                 fontWeight: 600,
-                transition: 'all 0.2s',
-                backgroundColor: (activeTab === 'matches' || activeTab === 'chat') ? '#FFFFFF' : 'transparent',
-                color: (activeTab === 'matches' || activeTab === 'chat') ? '#D45D43' : '#63646B',
-                boxShadow: (activeTab === 'matches' || activeTab === 'chat') ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                fontFamily: 'var(--font-body)',
+                transition: 'all 0.15s ease',
+                backgroundColor: (activeTab === 'matches' || activeTab === 'chat') ? 'var(--lemon)' : 'transparent',
+                color: (activeTab === 'matches' || activeTab === 'chat') ? '#10261E' : 'var(--muted)',
+                boxShadow: (activeTab === 'matches' || activeTab === 'chat') ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
               }}
             >
               <MessageSquare size={16} />
@@ -178,13 +181,13 @@ export default function Navbar({
               {unreadMatchesCount > 0 && (
                 <span
                   style={{
-                    backgroundColor: '#D45D43',
+                    backgroundColor: 'var(--partner)',
                     color: '#FFFFFF',
                     fontSize: '0.7rem',
                     fontWeight: 700,
                     width: '18px',
                     height: '18px',
-                    borderRadius: '9999px',
+                    borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -202,15 +205,16 @@ export default function Navbar({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
                 fontWeight: 600,
-                transition: 'all 0.2s',
-                backgroundColor: activeTab === 'profile' ? '#FFFFFF' : 'transparent',
-                color: activeTab === 'profile' ? '#1A1B20' : '#63646B',
-                boxShadow: activeTab === 'profile' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                fontFamily: 'var(--font-body)',
+                transition: 'all 0.15s ease',
+                backgroundColor: activeTab === 'profile' ? 'var(--lemon)' : 'transparent',
+                color: activeTab === 'profile' ? '#10261E' : 'var(--muted)',
+                boxShadow: activeTab === 'profile' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
               }}
             >
               <User size={16} />
@@ -224,15 +228,16 @@ export default function Navbar({
                 alignItems: 'center',
                 gap: '6px',
                 padding: '8px 16px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
                 fontWeight: 600,
-                transition: 'all 0.2s',
-                backgroundColor: activeTab === 'home' ? '#FFFFFF' : 'transparent',
-                color: activeTab === 'home' ? 'var(--partner)' : '#63646B',
-                boxShadow: activeTab === 'home' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                fontFamily: 'var(--font-body)',
+                transition: 'all 0.15s ease',
+                backgroundColor: activeTab === 'home' ? 'var(--lemon)' : 'transparent',
+                color: activeTab === 'home' ? '#10261E' : 'var(--muted)',
+                boxShadow: activeTab === 'home' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
               }}
             >
               <Compass size={16} />
@@ -246,28 +251,28 @@ export default function Navbar({
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--surface)',
               padding: '5px 12px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
+              boxShadow: '0 2px 6px rgba(31, 26, 18, 0.03)',
               flexShrink: 0,
             }}
           >
-            <span style={{ fontSize: '0.75rem', color: '#63646B', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 600 }}>
               {mode === 'duo_only' ? '🎯 Duo Focus' : '⚖️ Hybrid'}
             </span>
             <button
               onClick={onToggleMode}
               style={{
-                padding: '3px 8px',
-                borderRadius: '9999px',
+                padding: '3px 9px',
+                borderRadius: 'var(--r-pill)',
                 fontSize: '0.7rem',
                 fontWeight: 700,
                 border: 'none',
                 cursor: 'pointer',
-                backgroundColor: mode === 'duo_only' ? 'rgba(80, 114, 85, 0.15)' : 'rgba(212, 93, 67, 0.12)',
-                color: mode === 'duo_only' ? '#507255' : '#D45D43',
+                backgroundColor: mode === 'duo_only' ? 'var(--tint)' : 'var(--lemon)',
+                color: '#10261E',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -277,26 +282,26 @@ export default function Navbar({
 
           {/* User Auth Pill / Login Trigger */}
           {user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
               <button
                 onClick={() => setActiveTab('profile')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  backgroundColor: '#FFFFFF',
-                  padding: '4px 10px',
-                  borderRadius: '9999px',
-                  border: '1px solid #E5DFD5',
+                  backgroundColor: 'var(--surface)',
+                  padding: '4px 12px',
+                  borderRadius: 'var(--r-pill)',
+                  border: '1px solid var(--border)',
                   cursor: 'pointer',
-                  fontSize: '0.8rem',
+                  fontSize: '0.82rem',
                   fontWeight: 600,
-                  color: '#1A1B20',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+                  color: 'var(--ink)',
+                  boxShadow: '0 2px 6px rgba(31, 26, 18, 0.03)',
                 }}
               >
                 <img
-                  src={user.photo || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'}
+                  src={user.photo || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80'}
                   alt={user.name}
                   style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }}
                 />
@@ -307,7 +312,7 @@ export default function Navbar({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#63646B',
+                  color: 'var(--muted)',
                   fontSize: '0.75rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -329,16 +334,15 @@ export default function Navbar({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                backgroundColor: '#D45D43',
-                color: '#FFFFFF',
-                padding: '6px 14px',
-                borderRadius: '9999px',
+                backgroundColor: 'var(--lemon)',
+                color: '#10261E',
                 border: 'none',
+                padding: '8px 18px',
+                borderRadius: 'var(--r-pill)',
+                fontWeight: 600,
+                fontSize: '0.85rem',
                 cursor: 'pointer',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                boxShadow: '0 2px 8px rgba(212, 93, 67, 0.25)',
-                flexShrink: 0,
+                boxShadow: '0 2px 8px rgba(247, 226, 75, 0.3)',
               }}
             >
               <LogIn size={14} />
@@ -349,7 +353,7 @@ export default function Navbar({
       </header>
 
       {/* Floating Bottom Navigation Bar for Mobile Screens (<= 768px) */}
-      <nav className="mobile-bottom-bar show-on-mobile">
+      <nav className="mobile-bottom-bar show-on-mobile" style={{ backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}>
         <button
           onClick={() => setActiveTab('duo')}
           className={`mobile-nav-item ${activeTab === 'duo' ? 'active' : ''}`}
@@ -382,7 +386,7 @@ export default function Navbar({
                   position: 'absolute',
                   top: '-2px',
                   right: '-4px',
-                  backgroundColor: '#D45D43',
+                  backgroundColor: 'var(--partner)',
                   color: '#FFFFFF',
                   fontSize: '0.62rem',
                   fontWeight: 700,

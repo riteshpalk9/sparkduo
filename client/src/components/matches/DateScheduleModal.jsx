@@ -71,7 +71,7 @@ export default function DateScheduleModal({
         particleCount: 90,
         spread: 80,
         origin: { y: 0.6 },
-        colors: ['#D45D43', '#E2A03F', '#507255'],
+        colors: ['#F7E24B', '#1F5F4A', '#7A1F36'],
       });
 
       if (onScheduled) onScheduled();
@@ -94,15 +94,15 @@ export default function DateScheduleModal({
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         {/* 1. Chosen Activity */}
         <div>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20', display: 'block', marginBottom: '8px' }}>
+          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)', display: 'block', marginBottom: '8px' }}>
             1. Selected Date Activity
           </label>
           <div
             style={{
               padding: '14px 16px',
-              backgroundColor: '#F7F4EE',
+              backgroundColor: 'var(--lemon-tint)',
               borderRadius: '16px',
-              border: '1.5px solid #D45D43',
+              border: '1.5px solid var(--lemon)',
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
@@ -110,21 +110,22 @@ export default function DateScheduleModal({
           >
             <span style={{ fontSize: '1.6rem' }}>{selectedActivity?.icon || '☕'}</span>
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1A1B20' }}>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)' }}>
                 {selectedActivity?.title || 'Artisanal Pour-Over & Bookstore Stroll'}
               </div>
-              <div style={{ fontSize: '0.78rem', color: '#63646B', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '2px' }}>
                 {selectedActivity?.tag || 'Low-Pressure • High Conversation'}
               </div>
             </div>
             <div
               style={{
-                backgroundColor: 'rgba(80, 114, 85, 0.15)',
-                color: '#507255',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--chip-text)',
                 padding: '4px 8px',
                 borderRadius: '8px',
                 fontSize: '0.72rem',
                 fontWeight: 700,
+                border: '1px solid var(--border)',
               }}
             >
               Consensus
@@ -134,7 +135,7 @@ export default function DateScheduleModal({
 
         {/* 2. Venue Recommendation */}
         <div>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20', display: 'block', marginBottom: '8px' }}>
+          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)', display: 'block', marginBottom: '8px' }}>
             2. Curated Neighborhood Venue
           </label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -147,8 +148,8 @@ export default function DateScheduleModal({
                   style={{
                     padding: '12px 14px',
                     borderRadius: '14px',
-                    border: isSelected ? '2px solid #507255' : '1px solid #E5DFD5',
-                    backgroundColor: isSelected ? 'rgba(80, 114, 85, 0.06)' : '#FFFFFF',
+                    border: isSelected ? '2px solid var(--partner)' : '1px solid var(--border)',
+                    backgroundColor: isSelected ? 'var(--tint)' : 'var(--surface)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'flex-start',
@@ -156,20 +157,20 @@ export default function DateScheduleModal({
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  <MapPin size={18} color={isSelected ? '#507255' : '#63646B'} style={{ marginTop: '2px', flexShrink: 0 }} />
+                  <MapPin size={18} color={isSelected ? 'var(--partner)' : 'var(--muted)'} style={{ marginTop: '2px', flexShrink: 0 }} />
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1A1B20' }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)' }}>
                         {venue.name}
                       </span>
-                      <span style={{ fontSize: '0.75rem', color: '#B87820', fontWeight: 700 }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--chip-text)', fontWeight: 700 }}>
                         ★ {venue.rating} • {venue.priceLevel}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: '#63646B', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '2px' }}>
                       {venue.address}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: '#507255', marginTop: '3px', fontStyle: 'italic' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--partner)', marginTop: '3px', fontStyle: 'italic' }}>
                       {venue.vibe}
                     </div>
                   </div>
@@ -181,7 +182,7 @@ export default function DateScheduleModal({
 
         {/* 3. Proposed Time Slot */}
         <div>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20', display: 'block', marginBottom: '8px' }}>
+          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)', display: 'block', marginBottom: '8px' }}>
             3. Choose Suggested Day & Time
           </label>
           {selectedVenue?.suggestedSlots && (
@@ -198,12 +199,12 @@ export default function DateScheduleModal({
                     }}
                     style={{
                       padding: '8px 14px',
-                      borderRadius: '9999px',
-                      border: isSelected ? '1.5px solid #D45D43' : '1px solid #E5DFD5',
-                      backgroundColor: isSelected ? '#FBECE8' : '#F7F4EE',
-                      color: isSelected ? '#D45D43' : '#1A1B20',
+                      borderRadius: 'var(--r-pill)',
+                      border: isSelected ? '1.5px solid var(--lemon)' : '1px solid var(--border)',
+                      backgroundColor: isSelected ? 'var(--lemon)' : 'var(--tint)',
+                      color: 'var(--ink)',
                       fontSize: '0.82rem',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -228,17 +229,18 @@ export default function DateScheduleModal({
               width: '100%',
               padding: '10px 14px',
               borderRadius: '12px',
-              border: '1px solid #E5DFD5',
+              border: '1px solid var(--border)',
               fontSize: '0.85rem',
               outline: 'none',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--ink)',
             }}
           />
         </div>
 
         {/* 4. Warm Invitation Note */}
         <div>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20', display: 'block', marginBottom: '6px' }}>
+          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)', display: 'block', marginBottom: '6px' }}>
             4. Personal Note (Optional)
           </label>
           <input
@@ -250,10 +252,11 @@ export default function DateScheduleModal({
               width: '100%',
               padding: '10px 14px',
               borderRadius: '12px',
-              border: '1px solid #E5DFD5',
+              border: '1px solid var(--border)',
               fontSize: '0.85rem',
               outline: 'none',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--ink)',
             }}
           />
         </div>
@@ -265,10 +268,10 @@ export default function DateScheduleModal({
             onClick={onClose}
             style={{
               padding: '10px 18px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
-              backgroundColor: '#FFFFFF',
-              color: '#63646B',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--muted)',
               fontSize: '0.85rem',
               fontWeight: 600,
               cursor: 'pointer',
@@ -281,17 +284,17 @@ export default function DateScheduleModal({
             disabled={submitting}
             style={{
               padding: '10px 24px',
-              borderRadius: '9999px',
-              backgroundColor: '#D45D43',
-              color: '#FFFFFF',
+              borderRadius: 'var(--r-pill)',
+              backgroundColor: 'var(--lemon)',
+              color: 'var(--ink)',
               border: 'none',
               fontSize: '0.88rem',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: '0 4px 14px rgba(212, 93, 67, 0.3)',
+              boxShadow: 'var(--shadow-lemon)',
             }}
           >
             <Send size={16} />

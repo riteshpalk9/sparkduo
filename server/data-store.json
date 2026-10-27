@@ -367,7 +367,8 @@
     }
   ],
   "duoDrop": {
-    "id": "drop_1792777615571",
+    "id": "drop_hn_doe_1793117934976",
+    "userId": "usr_john_doe",
     "candidates": [
       {
         "id": "maya",
@@ -586,11 +587,10 @@
         }
       }
     ],
-    "createdAt": "2026-10-23T17:46:55.571Z",
-    "expiresAt": "2026-10-25T17:46:55.571Z",
-    "selectedCandidateId": "maya",
-    "status": "selected",
-    "userId": "usr_john_doe"
+    "createdAt": "2026-10-27T16:18:54.976Z",
+    "expiresAt": "2026-10-29T16:18:54.976Z",
+    "selectedCandidateId": null,
+    "status": "active"
   },
   "matches": [
     {
@@ -1368,6 +1368,44 @@
           35
         ],
         "text": "🎙️ Voice Note (0:32)"
+      },
+      {
+        "id": "msg_1793117959627_rnf4",
+        "timestamp": "2026-10-27T16:19:19.627Z",
+        "reactions": {},
+        "sender": "system",
+        "text": "🥂 Date officially confirmed! \"Artisanal Pour-Over & Independent Bookstore Stroll\" at City Lit Books & Cafe on Friday 6:00 PM.",
+        "confirmedInvite": {
+          "id": "inv_1792835502501",
+          "matchId": "match_maya",
+          "activityTitle": "Artisanal Pour-Over & Independent Bookstore Stroll",
+          "dateTime": "Friday 6:00 PM",
+          "venueName": "City Lit Books & Cafe",
+          "venueAddress": "2523 N Kedzie Blvd, Logan Square",
+          "note": "",
+          "status": "confirmed",
+          "proposer": "user",
+          "proposedAt": "2026-10-24T09:51:42.501Z"
+        }
+      },
+      {
+        "id": "msg_1793117960878_jyhx",
+        "timestamp": "2026-10-27T16:19:20.878Z",
+        "reactions": {},
+        "sender": "system",
+        "text": "🥂 Date officially confirmed! \"Artisanal Pour-Over & Independent Bookstore Stroll\" at City Lit Books & Cafe on Friday 6:00 PM.",
+        "confirmedInvite": {
+          "id": "inv_1792835502501",
+          "matchId": "match_maya",
+          "activityTitle": "Artisanal Pour-Over & Independent Bookstore Stroll",
+          "dateTime": "Friday 6:00 PM",
+          "venueName": "City Lit Books & Cafe",
+          "venueAddress": "2523 N Kedzie Blvd, Logan Square",
+          "note": "",
+          "status": "confirmed",
+          "proposer": "user",
+          "proposedAt": "2026-10-24T09:51:42.501Z"
+        }
       }
     ],
     "match_marcus": [
@@ -1607,7 +1645,8 @@
   },
   "duoDrops": {
     "usr_john_doe": {
-      "id": "drop_1792777615571",
+      "id": "drop_hn_doe_1793117934976",
+      "userId": "usr_john_doe",
       "candidates": [
         {
           "id": "maya",
@@ -1826,11 +1865,10 @@
           }
         }
       ],
-      "createdAt": "2026-10-23T17:46:55.571Z",
-      "expiresAt": "2026-10-25T17:46:55.571Z",
-      "selectedCandidateId": "maya",
-      "status": "selected",
-      "userId": "usr_john_doe"
+      "createdAt": "2026-10-27T16:18:54.976Z",
+      "expiresAt": "2026-10-29T16:18:54.976Z",
+      "selectedCandidateId": null,
+      "status": "active"
     },
     "usr_1792844361873": {
       "$__": {

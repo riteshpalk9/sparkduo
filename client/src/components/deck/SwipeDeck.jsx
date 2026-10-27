@@ -48,7 +48,7 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
           particleCount: 70,
           spread: 60,
           origin: { y: 0.6 },
-          colors: ['#D45D43', '#E2A03F', '#507255'],
+          colors: ['#F7E24B', '#1F5F4A', '#7A1F36'],
         });
       }
     } catch (err) {
@@ -75,9 +75,9 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#63646B' }}>
-        <Sparkles size={28} color="#D45D43" style={{ animation: 'spin 2s linear infinite', margin: '0 auto 12px' }} />
-        <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.25rem', color: '#1A1B20' }}>
+      <div style={{ textAlign: 'center', padding: '80px 20px', color: 'var(--muted)' }}>
+        <Sparkles size={28} color="var(--partner)" style={{ animation: 'spin 2s linear infinite', margin: '0 auto 12px' }} />
+        <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.25rem', color: 'var(--ink)' }}>
           Loading Calibration Deck...
         </h4>
       </div>
@@ -99,7 +99,7 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
             position: 'fixed',
             inset: 0,
             zIndex: 100,
-            backgroundColor: 'rgba(26, 27, 32, 0.75)',
+            backgroundColor: 'rgba(31, 26, 18, 0.75)',
             backdropFilter: 'blur(10px)',
             display: 'flex',
             alignItems: 'center',
@@ -109,14 +109,14 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
         >
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '24px',
+              backgroundColor: 'var(--surface)',
+              borderRadius: 'var(--r-card)',
               padding: '32px 24px',
               maxWidth: '440px',
               width: '100%',
               textAlign: 'center',
-              boxShadow: '0 25px 50px -12px rgba(0,0,0,0.35)',
-              border: '2px solid #D45D43',
+              boxShadow: 'var(--shadow-card)',
+              border: '2px solid var(--lemon)',
             }}
           >
             <div
@@ -124,21 +124,21 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                backgroundColor: 'rgba(212, 93, 67, 0.12)',
+                backgroundColor: 'var(--lemon-tint)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 16px',
-                color: '#D45D43',
+                color: 'var(--ink)',
               }}
             >
-              <Heart size={32} fill="#D45D43" />
+              <Heart size={32} fill="var(--lemon)" color="var(--ink)" />
             </div>
-            <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.8rem', color: '#1A1B20', marginBottom: '8px' }}>
+            <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.8rem', color: 'var(--ink)', marginBottom: '8px' }}>
               Mutual Spark!
             </h3>
-            <p style={{ color: '#63646B', fontSize: '0.95rem', lineHeight: 1.5, marginBottom: '20px' }}>
-              You and <strong>{matchedCandidate.name}</strong> both appreciate intentional connections. Your 48-hour conversation window has unlocked!
+            <p style={{ color: 'var(--muted)', fontSize: '0.95rem', lineHeight: 1.5, marginBottom: '20px' }}>
+              You and <strong>{matchedCandidate.name}</strong> both appreciate intentional connections. Your 1-week unhurried conversation window has unlocked! Connect deeply with no everyday phone distraction.
             </p>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button
@@ -146,10 +146,10 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 style={{
                   flex: 1,
                   padding: '12px',
-                  borderRadius: '9999px',
-                  border: '1px solid #E5DFD5',
-                  backgroundColor: '#F7F4EE',
-                  color: '#1A1B20',
+                  borderRadius: 'var(--r-pill)',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--tint)',
+                  color: 'var(--ink)',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -164,13 +164,13 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 style={{
                   flex: 1,
                   padding: '12px',
-                  borderRadius: '9999px',
+                  borderRadius: 'var(--r-pill)',
                   border: 'none',
-                  backgroundColor: '#D45D43',
-                  color: '#FFFFFF',
-                  fontWeight: 600,
+                  backgroundColor: 'var(--lemon)',
+                  color: 'var(--ink)',
+                  fontWeight: 700,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(212, 93, 67, 0.3)',
+                  boxShadow: 'var(--shadow-lemon)',
                 }}
               >
                 Start Chatting
@@ -183,12 +183,12 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
       {isDeckFinished ? (
         <div
           style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '24px',
+            backgroundColor: 'var(--surface)',
+            borderRadius: 'var(--r-card)',
             padding: '48px 24px',
             textAlign: 'center',
-            border: '1px solid #E5DFD5',
-            boxShadow: '0 8px 24px rgba(26, 27, 32, 0.05)',
+            border: '1px solid var(--border)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           <div
@@ -196,39 +196,39 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(80, 114, 85, 0.1)',
+              backgroundColor: 'var(--lemon-tint)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              color: '#507255',
+              color: 'var(--ink)',
             }}
           >
             <Sparkles size={32} />
           </div>
-          <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.6rem', color: '#1A1B20', marginBottom: '8px' }}>
+          <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.6rem', color: 'var(--ink)', marginBottom: '8px' }}>
             Calibration Round Complete
           </h3>
-          <p style={{ color: '#63646B', fontSize: '0.92rem', marginBottom: '24px', lineHeight: 1.5 }}>
-            You've reviewed today's calibration set! Your implicit taste vectors are fully primed for your next 48-Hour Smart Duo Drop.
+          <p style={{ color: 'var(--muted)', fontSize: '0.92rem', marginBottom: '24px', lineHeight: 1.5 }}>
+            You've reviewed today's calibration set! Your implicit taste vectors are fully primed for your next 1-Week Smart Duo Drop.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <button
               onClick={onNavigateToDuo}
               style={{
                 padding: '14px 24px',
-                borderRadius: '9999px',
-                backgroundColor: '#D45D43',
-                color: '#FFFFFF',
+                borderRadius: 'var(--r-pill)',
+                backgroundColor: 'var(--lemon)',
+                color: 'var(--ink)',
                 border: 'none',
-                fontWeight: 600,
+                fontWeight: 700,
                 fontSize: '0.95rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                boxShadow: '0 4px 14px rgba(212, 93, 67, 0.3)',
+                boxShadow: 'var(--shadow-lemon)',
               }}
             >
               <span>Go to Smart Duo (N=2)</span>
@@ -298,15 +298,14 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                   position: 'absolute',
                   top: '16px',
                   right: '16px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(8px)',
+                  backgroundColor: 'var(--lemon)',
                   padding: '6px 14px',
-                  borderRadius: '9999px',
+                  borderRadius: 'var(--r-pill)',
                   fontWeight: 700,
-                  fontFamily: 'Fraunces, serif',
-                  fontSize: '1rem',
-                  color: '#D45D43',
-                  boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+                  fontFamily: 'var(--font-headline)',
+                  fontSize: '0.95rem',
+                  color: 'var(--ink)',
+                  boxShadow: 'var(--shadow-lemon)',
                 }}
               >
                 {currentCandidate.compatibility?.overall || 90}% Match
@@ -315,11 +314,11 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
               {/* Bottom Card Identity Info */}
               <div style={{ position: 'absolute', bottom: '16px', left: '16px', right: '16px', color: '#FFFFFF' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <h3 style={{ fontSize: '1.75rem', fontFamily: 'Fraunces, serif', fontWeight: 700, margin: 0 }}>
+                  <h3 style={{ fontSize: '1.75rem', fontFamily: 'var(--font-headline)', fontWeight: 700, margin: 0 }}>
                     {currentCandidate.name}, {currentCandidate.age}
                   </h3>
                   {currentCandidate.verified && (
-                    <CheckCircle size={18} color="#507255" style={{ fill: '#FFFFFF' }} />
+                    <CheckCircle size={18} color="var(--partner)" style={{ fill: '#FFFFFF' }} />
                   )}
                 </div>
                 <p style={{ fontSize: '0.9rem', opacity: 0.9, marginTop: '2px' }}>
@@ -341,7 +340,7 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 ))}
               </div>
 
-              <p style={{ fontSize: '0.92rem', color: '#1A1B20', lineHeight: 1.55 }}>
+              <p style={{ fontSize: '0.92rem', color: 'var(--ink)', lineHeight: 1.55 }}>
                 "{currentCandidate.bio}"
               </p>
             </div>
@@ -364,14 +363,14 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 width: '60px',
                 height: '60px',
                 borderRadius: '50%',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E5DFD5',
-                color: '#63646B',
+                backgroundColor: 'var(--surface)',
+                border: '1px solid var(--border)',
+                color: 'var(--muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(26, 27, 32, 0.08)',
+                boxShadow: 'var(--shadow-card)',
                 transition: 'transform 0.15s ease',
               }}
               title="Pass (Left Arrow)"
@@ -388,21 +387,21 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 width: '52px',
                 height: '52px',
                 borderRadius: '50%',
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E2A03F',
-                color: '#E2A03F',
+                backgroundColor: 'var(--surface)',
+                border: '1px solid var(--lemon)',
+                color: 'var(--chip-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(226, 160, 63, 0.2)',
+                boxShadow: 'var(--shadow-lemon)',
                 transition: 'transform 0.15s ease',
               }}
               title="Super Spark (Up Arrow)"
               onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.08)')}
               onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
             >
-              <Star size={24} fill="#E2A03F" />
+              <Star size={24} fill="var(--lemon)" color="var(--chip-text)" />
             </button>
 
             {/* Like */}
@@ -412,25 +411,25 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                backgroundColor: '#D45D43',
+                backgroundColor: 'var(--lemon)',
                 border: 'none',
-                color: '#FFFFFF',
+                color: 'var(--ink)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 6px 20px rgba(212, 93, 67, 0.35)',
+                boxShadow: 'var(--shadow-lemon)',
                 transition: 'transform 0.15s ease',
               }}
               title="Like & Calibrate (Right Arrow)"
               onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.08)')}
               onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
             >
-              <Heart size={28} fill="#FFFFFF" />
+              <Heart size={28} fill="var(--ink)" color="var(--ink)" />
             </button>
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '16px', color: '#63646B', fontSize: '0.78rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '16px', color: 'var(--muted)', fontSize: '0.78rem' }}>
             Keyboard controls: ← Pass &nbsp;•&nbsp; ↑ Super Spark &nbsp;•&nbsp; → Like
           </div>
         </div>

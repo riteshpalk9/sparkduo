@@ -19,11 +19,11 @@ export default function DuoCard({
         width: '100%',
         maxWidth: '500px',
         minWidth: 0,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--surface)',
         borderRadius: '24px',
-        border: isSelected ? '2.5px solid #D45D43' : '1px solid #E5DFD5',
+        border: isSelected ? '2.5px solid var(--partner)' : '1px solid var(--border)',
         boxShadow: isSelected
-          ? '0 16px 36px -6px rgba(212, 93, 67, 0.22)'
+          ? '0 16px 36px -6px rgba(31, 95, 74, 0.22)'
           : '0 8px 24px -4px rgba(26, 27, 32, 0.06)',
         overflow: 'hidden',
         display: 'flex',
@@ -36,17 +36,18 @@ export default function DuoCard({
       {isSelected && (
         <div
           style={{
-            backgroundColor: '#D45D43',
+            backgroundColor: 'var(--partner)',
             color: '#FFFFFF',
             textAlign: 'center',
             padding: '6px 12px',
             fontSize: '0.78rem',
+            fontFamily: 'var(--font-headline)',
             fontWeight: 700,
             letterSpacing: '0.04em',
             textTransform: 'uppercase',
           }}
         >
-          Selected as 48-Hour Connection
+          Selected in Weekly Duo (1-Week Cycle)
         </div>
       )}
 
@@ -67,7 +68,7 @@ export default function DuoCard({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(to top, rgba(26, 27, 32, 0.85) 0%, rgba(26, 27, 32, 0.2) 50%, transparent 100%)',
+            background: 'linear-gradient(to top, rgba(16, 38, 30, 0.85) 0%, rgba(16, 38, 30, 0.2) 50%, transparent 100%)',
           }}
         />
 
@@ -87,11 +88,11 @@ export default function DuoCard({
             boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
           }}
         >
-          <Sparkles size={16} color="#D45D43" />
-          <span style={{ fontFamily: 'Fraunces, serif', fontWeight: 700, fontSize: '1rem', color: '#1A1B20' }}>
+          <Sparkles size={16} color="var(--ink)" />
+          <span style={{ fontFamily: 'var(--font-headline)', fontWeight: 700, fontSize: '1rem', color: 'var(--ink)' }}>
             {overall}%
           </span>
-          <span style={{ fontSize: '0.72rem', color: '#507255', fontWeight: 600 }}>
+          <span style={{ fontSize: '0.72rem', color: 'var(--partner)', fontWeight: 600 }}>
             Sync
           </span>
         </div>
@@ -99,11 +100,11 @@ export default function DuoCard({
         {/* Identity Info on Image Bottom */}
         <div style={{ position: 'absolute', bottom: '16px', left: '16px', right: '16px', color: '#FFFFFF' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h3 style={{ fontSize: '1.6rem', fontFamily: 'Fraunces, serif', fontWeight: 700, margin: 0 }}>
+            <h3 style={{ fontSize: '1.6rem', fontFamily: 'var(--font-headline)', fontWeight: 700, margin: 0 }}>
               {candidate.name}, {candidate.age}
             </h3>
             {candidate.verified && (
-              <CheckCircle size={18} color="#507255" style={{ fill: '#FFFFFF' }} />
+              <CheckCircle size={18} color="var(--partner)" style={{ fill: '#FFFFFF' }} />
             )}
           </div>
           <p style={{ fontSize: '0.88rem', opacity: 0.9, marginTop: '2px' }}>
@@ -120,38 +121,38 @@ export default function DuoCard({
       <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
         {/* Archetype & Interest Tags */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          <Badge variant="clay" icon="✦">{candidate.archetype}</Badge>
+          <Badge variant="lemon" icon="✦">{candidate.archetype}</Badge>
           {candidate.tags?.slice(0, 3).map((tag, i) => (
             <Badge key={i} variant="subtle">{tag}</Badge>
           ))}
         </div>
 
         {/* Bio */}
-        <p style={{ fontSize: '0.92rem', color: '#1A1B20', lineHeight: 1.55 }}>
+        <p style={{ fontSize: '0.92rem', color: 'var(--ink)', lineHeight: 1.55 }}>
           "{candidate.bio}"
         </p>
 
         {/* Trait Matrix Summary */}
         <div
           style={{
-            backgroundColor: '#F7F4EE',
+            backgroundColor: 'var(--bg)',
             borderRadius: '14px',
             padding: '12px 14px',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
-            border: '1px solid #E5DFD5',
+            border: '1px solid var(--border)',
           }}
         >
-          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#63646B', fontWeight: 700, letterSpacing: '0.05em' }}>
+          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
             Mutual Trait Grounding
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#1A1B20' }}>
-            <Coffee size={15} color="#D45D43" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: 'var(--ink)' }}>
+            <Coffee size={15} color="var(--ink)" />
             <span><strong>Weekend:</strong> {candidate.traits?.weekend === 'slow_morning' ? 'Slow mornings, coffee & projects' : 'Active outdoor energy'}</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#1A1B20' }}>
-            <Compass size={15} color="#507255" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: 'var(--ink)' }}>
+            <Compass size={15} color="var(--partner)" />
             <span><strong>Communication:</strong> {candidate.traits?.conflict === 'direct_discussion' ? 'Direct, same-day vulnerability' : 'Calm space to reflect first'}</span>
           </div>
         </div>
@@ -192,22 +193,21 @@ export default function DuoCard({
             onClick={() => onInspectMath(candidate)}
             style={{
               padding: '10px 14px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
-              backgroundColor: '#F7F4EE',
-              color: '#1A1B20',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--tint)',
+              color: 'var(--ink)',
               fontSize: '0.82rem',
               fontWeight: 600,
+              fontFamily: 'var(--font-body)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              transition: 'all 0.2s',
+              transition: 'all 0.15s ease',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#EFECE5')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#F7F4EE')}
           >
-            <BarChart3 size={15} color="#507255" />
+            <BarChart3 size={15} color="var(--partner)" />
             <span>Trait Math</span>
           </button>
 
@@ -217,26 +217,27 @@ export default function DuoCard({
             style={{
               flex: 1,
               padding: '12px 18px',
-              borderRadius: '9999px',
+              borderRadius: 'var(--r-pill)',
               border: 'none',
-              backgroundColor: isSelected ? '#507255' : '#D45D43',
-              color: '#FFFFFF',
+              backgroundColor: isSelected ? 'var(--partner)' : 'var(--lemon)',
+              color: isSelected ? '#FFFFFF' : '#10261E',
               fontSize: '0.88rem',
               fontWeight: 600,
+              fontFamily: 'var(--font-body)',
               cursor: disabled ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
               boxShadow: isSelected
-                ? '0 4px 14px rgba(80, 114, 85, 0.3)'
-                : '0 4px 14px rgba(212, 93, 67, 0.3)',
-              transition: 'all 0.2s',
+                ? '0 4px 14px rgba(31, 95, 74, 0.25)'
+                : '0 4px 14px rgba(247, 226, 75, 0.35)',
+              transition: 'all 0.15s ease',
               opacity: disabled ? 0.7 : 1,
             }}
           >
-            <Heart size={16} fill="#FFFFFF" />
-            <span>{isSelected ? 'Selected Match' : 'Choose as Duo Spark'}</span>
+            <Heart size={16} fill={isSelected ? '#FFFFFF' : '#10261E'} />
+            <span>{isSelected ? 'Selected in Duo' : 'Choose in Weekly Duo'}</span>
           </button>
         </div>
       </div>

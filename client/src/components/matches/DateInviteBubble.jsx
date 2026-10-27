@@ -17,7 +17,7 @@ export default function DateInviteBubble({
       particleCount: 70,
       spread: 60,
       origin: { y: 0.7 },
-      colors: ['#507255', '#E2A03F', '#D45D43'],
+      colors: ['#F7E24B', '#1F5F4A', '#7A1F36'],
     });
   };
 
@@ -61,22 +61,22 @@ export default function DateInviteBubble({
       style={{
         width: '100%',
         maxWidth: 'min(100%, 420px)',
-        backgroundColor: '#FFFFFF',
-        borderRadius: '20px',
-        border: isConfirmed ? '2px solid #507255' : '1.5px solid #D45D43',
+        backgroundColor: 'var(--surface)',
+        borderRadius: 'var(--r-card)',
+        border: isConfirmed ? '2px solid var(--burg)' : '1px solid var(--border)',
         boxShadow: isConfirmed
-          ? '0 10px 30px rgba(80, 114, 85, 0.15)'
-          : '0 8px 25px rgba(212, 93, 67, 0.12)',
+          ? '0 10px 30px rgba(122, 31, 54, 0.15)'
+          : 'var(--shadow-card)',
         overflow: 'hidden',
         margin: '6px 0',
       }}
     >
-      {/* Top Status Header */}
+      {/* Top Status Header (Burgundy Plan-Locked Moment) */}
       <div
         style={{
           padding: '10px 16px',
-          backgroundColor: isConfirmed ? '#507255' : '#D45D43',
-          color: '#FFFFFF',
+          backgroundColor: isConfirmed ? 'var(--burg)' : 'var(--lemon)',
+          color: isConfirmed ? '#FFFFFF' : 'var(--ink)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -87,7 +87,7 @@ export default function DateInviteBubble({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           {isConfirmed ? <CheckCircle2 size={16} /> : <Calendar size={16} />}
-          <span>{isConfirmed ? 'Date Locked In & Confirmed 🥂' : 'First Date Proposal'}</span>
+          <span>{isConfirmed ? 'It’s a Plan: Date Locked In 🥂' : 'First Date Proposal'}</span>
         </div>
         <span style={{ fontSize: '0.72rem', opacity: 0.9 }}>
           {isConfirmed ? 'Mutual RSVP' : 'Pending Response'}
@@ -98,11 +98,12 @@ export default function DateInviteBubble({
       <div style={{ padding: '16px' }}>
         <h4
           style={{
-            fontFamily: 'Fraunces, serif',
+            fontFamily: 'var(--font-headline)',
             fontSize: '1.15rem',
-            color: '#1A1B20',
+            color: 'var(--ink)',
             margin: '0 0 10px 0',
             lineHeight: 1.3,
+            fontWeight: 700,
           }}
         >
           {invite.activityTitle}
@@ -111,16 +112,16 @@ export default function DateInviteBubble({
         {/* Details Grid */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
           {/* Time */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: '#1A1B20' }}>
-            <Clock size={15} color="#D45D43" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: 'var(--ink)' }}>
+            <Clock size={15} color="var(--partner)" />
             <strong>{invite.dateTime}</strong>
           </div>
 
           {/* Venue & Location */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.82rem', color: '#63646B' }}>
-            <MapPin size={15} color="#507255" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.82rem', color: 'var(--muted)' }}>
+            <MapPin size={15} color="var(--partner)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <div style={{ fontWeight: 600, color: '#1A1B20' }}>{invite.venueName}</div>
+              <div style={{ fontWeight: 700, color: 'var(--ink)' }}>{invite.venueName}</div>
               <div>{invite.venueAddress}</div>
             </div>
           </div>
@@ -131,13 +132,13 @@ export default function DateInviteBubble({
           <div
             style={{
               padding: '8px 12px',
-              backgroundColor: '#F7F4EE',
+              backgroundColor: 'var(--tint)',
               borderRadius: '10px',
               fontSize: '0.78rem',
-              color: '#63646B',
+              color: 'var(--ink)',
               fontStyle: 'italic',
               marginBottom: '14px',
-              borderLeft: '3px solid #E2A03F',
+              borderLeft: '3px solid var(--lemon)',
             }}
           >
             "{invite.note}"
@@ -160,13 +161,13 @@ export default function DateInviteBubble({
                   justifyContent: 'center',
                   gap: '6px',
                   padding: '9px 12px',
-                  backgroundColor: '#507255',
-                  color: '#FFFFFF',
-                  borderRadius: '9999px',
+                  backgroundColor: 'var(--lemon)',
+                  color: 'var(--ink)',
+                  borderRadius: 'var(--r-pill)',
                   textDecoration: 'none',
                   fontSize: '0.8rem',
-                  fontWeight: 600,
-                  boxShadow: '0 2px 8px rgba(80, 114, 85, 0.25)',
+                  fontWeight: 700,
+                  boxShadow: 'var(--shadow-lemon)',
                 }}
               >
                 <ExternalLink size={14} />
@@ -183,10 +184,10 @@ export default function DateInviteBubble({
                   justifyContent: 'center',
                   gap: '6px',
                   padding: '9px 12px',
-                  backgroundColor: '#F7F4EE',
-                  border: '1px solid #E5DFD5',
-                  color: '#1A1B20',
-                  borderRadius: '9999px',
+                  backgroundColor: 'var(--tint)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--ink)',
+                  borderRadius: 'var(--r-pill)',
                   fontSize: '0.8rem',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -205,7 +206,7 @@ export default function DateInviteBubble({
               style={{
                 textAlign: 'center',
                 fontSize: '0.75rem',
-                color: '#63646B',
+                color: 'var(--muted)',
                 textDecoration: 'underline',
                 padding: '4px',
               }}
@@ -221,13 +222,14 @@ export default function DateInviteBubble({
                 style={{
                   flex: 1,
                   padding: '10px 16px',
-                  backgroundColor: '#507255',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--lemon)',
+                  color: 'var(--ink)',
                   border: 'none',
-                  borderRadius: '9999px',
+                  borderRadius: 'var(--r-pill)',
                   fontSize: '0.82rem',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: 'pointer',
+                  boxShadow: 'var(--shadow-lemon)',
                 }}
               >
                 Accept & Lock In
@@ -238,10 +240,10 @@ export default function DateInviteBubble({
                 onClick={onReschedule}
                 style={{
                   padding: '10px 14px',
-                  backgroundColor: '#F7F4EE',
-                  border: '1px solid #E5DFD5',
-                  color: '#63646B',
-                  borderRadius: '9999px',
+                  backgroundColor: 'var(--tint)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--ink)',
+                  borderRadius: 'var(--r-pill)',
                   fontSize: '0.82rem',
                   fontWeight: 600,
                   cursor: 'pointer',

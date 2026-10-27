@@ -102,10 +102,10 @@ export default function VoiceNoteBubble({
           gap: '12px',
           padding: '12px 16px',
           borderRadius: isUser ? '20px 20px 4px 20px' : '20px 20px 20px 4px',
-          backgroundColor: isUser ? '#D45D43' : '#FFFFFF',
-          color: isUser ? '#FFFFFF' : '#1A1B20',
-          border: isUser ? 'none' : '1px solid #E5DFD5',
-          boxShadow: '0 4px 14px rgba(26, 27, 32, 0.05)',
+          backgroundColor: isUser ? 'var(--lemon)' : 'var(--surface)',
+          color: 'var(--ink)',
+          border: isUser ? 'none' : '1px solid var(--border)',
+          boxShadow: isUser ? 'var(--shadow-lemon)' : 'var(--shadow-card)',
         }}
       >
         {/* Play/Pause Button */}
@@ -115,8 +115,8 @@ export default function VoiceNoteBubble({
             width: '40px',
             height: '40px',
             borderRadius: '50%',
-            backgroundColor: isUser ? 'rgba(255, 255, 255, 0.22)' : 'rgba(212, 93, 67, 0.1)',
-            color: isUser ? '#FFFFFF' : '#D45D43',
+            backgroundColor: isUser ? 'rgba(31, 26, 18, 0.12)' : 'var(--tint)',
+            color: isUser ? 'var(--ink)' : 'var(--partner)',
             border: 'none',
             display: 'flex',
             alignItems: 'center',
@@ -159,11 +159,11 @@ export default function VoiceNoteBubble({
                     height: `${Math.max(15, (val / 100) * 30)}px`,
                     backgroundColor: isUser
                       ? isPast
-                        ? '#FFFFFF'
-                        : 'rgba(255, 255, 255, 0.4)'
+                        ? 'var(--ink)'
+                        : 'rgba(31, 26, 18, 0.3)'
                       : isPast
-                      ? '#D45D43'
-                      : '#E5DFD5',
+                      ? 'var(--partner)'
+                      : 'var(--border)',
                     borderRadius: '2px',
                     transition: 'all 0.1s ease',
                     animation: isPlaying && isPast ? 'waveformBounce 0.6s infinite alternate' : 'none',
@@ -180,7 +180,7 @@ export default function VoiceNoteBubble({
               justifyContent: 'space-between',
               alignItems: 'center',
               fontSize: '0.72rem',
-              color: isUser ? 'rgba(255, 255, 255, 0.85)' : '#63646B',
+              color: isUser ? 'var(--ink)' : 'var(--muted)',
               fontWeight: 600,
             }}
           >
@@ -201,7 +201,7 @@ export default function VoiceNoteBubble({
             style={{
               backgroundColor: 'transparent',
               border: 'none',
-              color: '#63646B',
+              color: 'var(--muted)',
               fontSize: '0.72rem',
               cursor: 'pointer',
               display: 'flex',
@@ -219,11 +219,11 @@ export default function VoiceNoteBubble({
               style={{
                 marginTop: '4px',
                 padding: '8px 12px',
-                backgroundColor: '#F7F4EE',
-                border: '1px solid #E5DFD5',
+                backgroundColor: 'var(--tint)',
+                border: '1px solid var(--border)',
                 borderRadius: '12px',
                 fontSize: '0.8rem',
-                color: '#1A1B20',
+                color: 'var(--ink)',
                 fontStyle: 'italic',
                 lineHeight: 1.4,
               }}

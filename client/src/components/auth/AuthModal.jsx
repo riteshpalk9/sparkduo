@@ -112,35 +112,30 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
         <div
           style={{
             padding: '20px 24px 16px',
-            backgroundColor: '#F7F4EE',
-            borderBottom: '1px solid #E5DFD5',
+            backgroundColor: 'var(--tint)',
+            borderBottom: '1px solid var(--border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <img
+              src="/logo/sparkduo_logo.png"
+              alt="SparkDuo"
               style={{
-                width: '36px',
-                height: '36px',
+                width: '38px',
+                height: '38px',
                 borderRadius: '10px',
-                backgroundColor: '#D45D43',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 2px 8px rgba(212, 93, 67, 0.25)',
+                boxShadow: 'var(--shadow-lemon)',
               }}
-            >
-              <Sparkles size={18} />
-            </div>
+            />
             <div>
-              <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.25rem', color: '#1A1B20', margin: 0 }}>
+              <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.25rem', color: 'var(--ink)', margin: 0, fontWeight: 800 }}>
                 {isRegister ? 'Join SparkDuo' : 'Welcome to SparkDuo'}
               </h3>
-              <p style={{ fontSize: '0.75rem', color: '#63646B', margin: 0 }}>
-                {isRegister ? 'Intentional 2-choice dating with zero fatigue' : 'Sign in to access your calibrated drops & sparks'}
+              <p style={{ fontSize: '0.75rem', color: 'var(--muted)', margin: 0 }}>
+                {isRegister ? '1-week intentional dating with zero everyday phone distraction' : 'Sign in to access your calibrated drops & sparks'}
               </p>
             </div>
           </div>
@@ -151,7 +146,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#63646B',
+                color: 'var(--muted)',
                 cursor: 'pointer',
                 padding: '6px',
                 borderRadius: '50%',
@@ -170,10 +165,10 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
           <div
             style={{
               display: 'flex',
-              backgroundColor: '#EFECE5',
+              backgroundColor: 'var(--tint)',
               padding: '4px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
             }}
           >
             <button
@@ -182,14 +177,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
               style={{
                 flex: 1,
                 padding: '8px 12px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
-                backgroundColor: !isRegister ? '#FFFFFF' : 'transparent',
-                color: !isRegister ? '#D45D43' : '#63646B',
+                backgroundColor: !isRegister ? 'var(--lemon)' : 'transparent',
+                color: !isRegister ? 'var(--ink)' : 'var(--muted)',
                 fontWeight: 700,
                 fontSize: '0.85rem',
                 cursor: 'pointer',
-                boxShadow: !isRegister ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: !isRegister ? 'var(--shadow-lemon)' : 'none',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -201,14 +196,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
               style={{
                 flex: 1,
                 padding: '8px 12px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
-                backgroundColor: isRegister ? '#FFFFFF' : 'transparent',
-                color: isRegister ? '#D45D43' : '#63646B',
+                backgroundColor: isRegister ? 'var(--lemon)' : 'transparent',
+                color: isRegister ? 'var(--ink)' : 'var(--muted)',
                 fontWeight: 700,
                 fontSize: '0.85rem',
                 cursor: 'pointer',
-                boxShadow: isRegister ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+                boxShadow: isRegister ? 'var(--shadow-lemon)' : 'none',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -222,12 +217,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
           {error && (
             <div
               style={{
-                backgroundColor: '#FDECE9',
-                color: '#D45D43',
+                backgroundColor: 'var(--burg-tint)',
+                color: 'var(--burg)',
                 padding: '10px 14px',
                 borderRadius: '12px',
                 fontSize: '0.82rem',
-                border: '1px solid rgba(212, 93, 67, 0.25)',
+                border: '1px solid var(--burg-border)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -412,19 +407,20 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
             disabled={loading}
             style={{
               marginTop: '8px',
-              padding: '12px',
+              padding: '13px',
               borderRadius: '9999px',
-              backgroundColor: '#D45D43',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--lemon)',
+              color: 'var(--ink)',
               border: 'none',
+              fontFamily: 'var(--font-headline)',
               fontWeight: 700,
-              fontSize: '0.92rem',
+              fontSize: '0.94rem',
               cursor: loading ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              boxShadow: '0 4px 16px rgba(212, 93, 67, 0.3)',
+              boxShadow: '0 4px 16px rgba(247, 226, 75, 0.4)',
               transition: 'all 0.15s ease',
               opacity: loading ? 0.7 : 1,
             }}
@@ -438,30 +434,30 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
         <div
           style={{
             padding: '14px 24px 20px',
-            backgroundColor: '#FCFAF7',
-            borderTop: '1px solid #E5DFD5',
+            backgroundColor: 'var(--bg)',
+            borderTop: '1px solid var(--border)',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-            <span style={{ height: '1px', flex: 1, backgroundColor: '#E5DFD5' }} />
-            <span style={{ fontSize: '0.72rem', color: '#63646B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ height: '1px', flex: 1, backgroundColor: 'var(--border)' }} />
+            <span style={{ fontSize: '0.72rem', color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Instant Demo Access
             </span>
-            <span style={{ height: '1px', flex: 1, backgroundColor: '#E5DFD5' }} />
+            <span style={{ height: '1px', flex: 1, backgroundColor: 'var(--border)' }} />
           </div>
 
           {/* Demo Credentials Pill */}
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              border: '1px solid #E5DFD5',
+              backgroundColor: 'var(--surface)',
+              border: '1px solid var(--border)',
               borderRadius: '12px',
               padding: '8px 12px',
               fontSize: '0.78rem',
-              color: '#63646B',
+              color: 'var(--ink-muted)',
               display: 'flex',
               flexDirection: 'column',
               gap: '2px',
@@ -469,11 +465,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
           >
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>Demo Email:</span>
-              <strong style={{ color: '#1A1B20' }}>john.doe@sparkduo.app</strong>
+              <strong style={{ color: 'var(--ink)' }}>john.doe@sparkduo.app</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>Password:</span>
-              <strong style={{ color: '#D45D43', letterSpacing: '0.02em' }}>Demo@123</strong>
+              <strong style={{ color: 'var(--partner)', letterSpacing: '0.02em' }}>Demo@123</strong>
             </div>
           </div>
 
@@ -489,9 +485,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                 flex: 1,
                 padding: '9px 12px',
                 borderRadius: '9999px',
-                border: '1px solid #E5DFD5',
-                backgroundColor: '#FFFFFF',
-                color: '#1A1B20',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--ink)',
                 fontWeight: 600,
                 fontSize: '0.8rem',
                 cursor: 'pointer',
@@ -508,9 +504,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                 flex: 1.4,
                 padding: '9px 14px',
                 borderRadius: '9999px',
-                border: '1.5px solid #507255',
-                backgroundColor: 'rgba(80, 114, 85, 0.1)',
-                color: '#507255',
+                border: '1.5px solid var(--partner)',
+                backgroundColor: 'var(--partner-tint)',
+                color: 'var(--partner)',
                 fontWeight: 700,
                 fontSize: '0.82rem',
                 cursor: 'pointer',

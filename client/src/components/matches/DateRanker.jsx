@@ -56,7 +56,7 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
           particleCount: 80,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#507255', '#E2A03F', '#D45D43'],
+          colors: ['#F7E24B', '#1F5F4A', '#7A1F36'],
         });
         if (onConsensusReached) onConsensusReached();
       }
@@ -70,28 +70,28 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: '20px',
+        backgroundColor: 'var(--surface)',
+        borderRadius: 'var(--r-card)',
         padding: '20px',
-        border: '1px solid #E5DFD5',
-        boxShadow: '0 4px 16px rgba(26, 27, 32, 0.04)',
+        border: '1px solid var(--border)',
+        boxShadow: 'var(--shadow-card)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
         <div>
-          <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.15rem', color: '#1A1B20', margin: 0 }}>
+          <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.15rem', color: 'var(--ink)', margin: 0 }}>
             Curated First Date Ranking
           </h4>
-          <p style={{ fontSize: '0.8rem', color: '#63646B', marginTop: '2px' }}>
+          <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginTop: '2px' }}>
             Rank your preference 1 to 3. If your top picks overlap, a date consensus is unlocked!
           </p>
         </div>
         <div
           style={{
             padding: '6px 12px',
-            backgroundColor: 'rgba(212, 93, 67, 0.1)',
-            color: '#D45D43',
-            borderRadius: '9999px',
+            backgroundColor: 'var(--lemon-tint)',
+            color: 'var(--chip-text)',
+            borderRadius: 'var(--r-pill)',
             fontSize: '0.75rem',
             fontWeight: 700,
           }}
@@ -100,12 +100,12 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
         </div>
       </div>
 
-      {/* Consensus Banner if reached */}
+      {/* Consensus Banner if reached (Burgundy Plan-Locked Moment) */}
       {savedResult?.hasConsensus && savedResult.matchedActivity && (
         <div
           style={{
-            backgroundColor: 'rgba(80, 114, 85, 0.1)',
-            border: '1.5px solid #507255',
+            backgroundColor: 'var(--burg-tint)',
+            border: '1.5px solid var(--burg)',
             borderRadius: '14px',
             padding: '14px 16px',
             marginBottom: '16px',
@@ -119,7 +119,7 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
               width: '36px',
               height: '36px',
               borderRadius: '50%',
-              backgroundColor: '#507255',
+              backgroundColor: 'var(--burg)',
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
@@ -130,10 +130,10 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
             <Trophy size={18} />
           </div>
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, color: '#1A1B20', fontSize: '0.9rem' }}>
+            <div style={{ fontWeight: 700, color: 'var(--ink)', fontSize: '0.9rem', fontFamily: 'var(--font-headline)' }}>
               Consensus Unlocked: "{savedResult.matchedActivity.title}"
             </div>
-            <div style={{ fontSize: '0.78rem', color: '#507255' }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--burg)' }}>
               Both of you ranked this at the top! Ready to meet in person?
             </div>
           </div>
@@ -142,15 +142,15 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
               onClick={() => onOpenScheduler(savedResult.matchedActivity)}
               style={{
                 padding: '8px 14px',
-                backgroundColor: '#507255',
-                color: '#FFFFFF',
-                borderRadius: '9999px',
+                backgroundColor: 'var(--lemon)',
+                color: 'var(--ink)',
+                borderRadius: 'var(--r-pill)',
                 border: 'none',
                 fontSize: '0.78rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
-                boxShadow: '0 2px 8px rgba(80, 114, 85, 0.25)',
+                boxShadow: 'var(--shadow-lemon)',
               }}
             >
               Propose Date & Spot 🥂
@@ -174,8 +174,8 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
                 gap: '12px',
                 padding: '12px 14px',
                 borderRadius: '14px',
-                border: index === 0 ? '2px solid #D45D43' : '1px solid #E5DFD5',
-                backgroundColor: index === 0 ? '#FBECE8' : '#F7F4EE',
+                border: index === 0 ? '2px solid var(--lemon)' : '1px solid var(--border)',
+                backgroundColor: index === 0 ? 'var(--lemon-tint)' : 'var(--tint)',
               }}
             >
               {/* Rank Position */}
@@ -184,14 +184,15 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
                   width: '28px',
                   height: '28px',
                   borderRadius: '50%',
-                  backgroundColor: index === 0 ? '#D45D43' : '#EFECE5',
-                  color: index === 0 ? '#FFFFFF' : '#63646B',
+                  backgroundColor: index === 0 ? 'var(--lemon)' : 'var(--surface)',
+                  color: 'var(--ink)',
                   fontWeight: 700,
                   fontSize: '0.82rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
+                  border: '1px solid var(--border)',
                 }}
               >
                 #{index + 1}
@@ -200,10 +201,10 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
               <span style={{ fontSize: '1.3rem' }}>{act.icon}</span>
 
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#1A1B20' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)' }}>
                   {act.title}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#63646B' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
                   {act.description}
                 </div>
               </div>
@@ -220,6 +221,7 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
                     opacity: index === 0 ? 0.3 : 1,
                     padding: '2px 6px',
                     fontSize: '0.7rem',
+                    color: 'var(--ink)',
                   }}
                 >
                   ▲
@@ -234,6 +236,7 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
                     opacity: index === rankedIds.length - 1 ? 0.3 : 1,
                     padding: '2px 6px',
                     fontSize: '0.7rem',
+                    color: 'var(--ink)',
                   }}
                 >
                   ▼
@@ -251,17 +254,17 @@ export default function DateRanker({ matchId, candidate, onConsensusReached, onO
           disabled={submitting}
           style={{
             padding: '10px 20px',
-            borderRadius: '9999px',
-            backgroundColor: '#D45D43',
-            color: '#FFFFFF',
+            borderRadius: 'var(--r-pill)',
+            backgroundColor: 'var(--lemon)',
+            color: 'var(--ink)',
             border: 'none',
             fontSize: '0.85rem',
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            boxShadow: '0 4px 12px rgba(212, 93, 67, 0.25)',
+            boxShadow: 'var(--shadow-lemon)',
           }}
         >
           <Check size={16} />

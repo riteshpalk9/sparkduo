@@ -272,7 +272,9 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
   };
 
   const candidate = match?.candidate;
-  const remainingHours = match?.remainingHours || 48;
+  const remainingDays = match?.remainingDays ?? Math.floor((match?.remainingHours || 168) / 24);
+  const remainingHours = (match?.remainingHours || 168) % 24;
+  const isUrgent = remainingDays === 0 && remainingHours <= 12;
   const overallSync = candidate?.compatibility?.overall || 94;
 
   return (
@@ -284,10 +286,10 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
         minHeight: '440px',
         maxHeight: '820px',
         width: '100%',
-        backgroundColor: '#FFFFFF',
-        borderRadius: isMobile ? '18px' : '24px',
-        border: '1px solid #E5DFD5',
-        boxShadow: '0 8px 32px rgba(26, 27, 32, 0.06)',
+        backgroundColor: 'var(--surface)',
+        borderRadius: isMobile ? '18px' : 'var(--r-card)',
+        border: '1px solid var(--border)',
+        boxShadow: 'var(--shadow-card)',
         overflow: 'hidden',
         position: 'relative',
       }}
@@ -296,11 +298,11 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       <div
         style={{
           padding: isMobile ? '10px 14px' : '14px 20px',
-          borderBottom: '1px solid #E5DFD5',
+          borderBottom: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          backgroundColor: '#F7F4EE',
+          backgroundColor: 'var(--tint)',
           flexWrap: 'wrap',
           gap: isMobile ? '8px' : '12px',
         }}
@@ -315,7 +317,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 height: isMobile ? '40px' : '48px',
                 borderRadius: '50%',
                 objectFit: 'cover',
-                border: '2px solid #D45D43',
+                border: '2px solid var(--partner)',
               }}
             />
             <div
@@ -326,20 +328,20 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 width: '11px',
                 height: '11px',
                 borderRadius: '50%',
-                backgroundColor: '#507255',
-                border: '2px solid #FFFFFF',
+                backgroundColor: 'var(--partner)',
+                border: '2px solid var(--surface)',
               }}
               title="Active now in intentional connection window"
             />
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: isMobile ? '1.1rem' : '1.25rem', color: '#1A1B20', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: isMobile ? '1.1rem' : '1.25rem', color: 'var(--ink)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {candidate?.name}
               </h4>
-              <CheckCircle size={14} color="#507255" />
+              <CheckCircle size={14} color="var(--partner)" />
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#63646B', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate?.profession?.split('&')[0]}</span>
               <span>•</span>
               <button
@@ -347,7 +349,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#D45D43',
+                  color: 'var(--partner)',
                   fontWeight: 700,
                   fontSize: '0.72rem',
                   cursor: 'pointer',
@@ -382,10 +384,10 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
             onClick={() => setShowScheduleModal(true)}
             style={{
               padding: isMobile ? '6px 11px' : '8px 14px',
-              borderRadius: '9999px',
+              borderRadius: 'var(--r-pill)',
               border: 'none',
-              backgroundColor: '#507255',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--lemon)',
+              color: 'var(--ink)',
               fontSize: '0.75rem',
               fontWeight: 700,
               cursor: 'pointer',
@@ -393,7 +395,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               alignItems: 'center',
               gap: '5px',
               whiteSpace: 'nowrap',
-              boxShadow: '0 2px 8px rgba(80, 114, 85, 0.25)',
+              boxShadow: 'var(--shadow-lemon)',
               flexShrink: 0,
             }}
           >
@@ -406,10 +408,10 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
             onClick={() => setShowRanker(!showRanker)}
             style={{
               padding: isMobile ? '6px 10px' : '7px 13px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
-              backgroundColor: showRanker ? '#D45D43' : '#FFFFFF',
-              color: showRanker ? '#FFFFFF' : '#1A1B20',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
+              backgroundColor: showRanker ? 'var(--lemon)' : 'var(--surface)',
+              color: 'var(--ink)',
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
@@ -424,25 +426,25 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
             <span>{showRanker ? 'Close' : isMobile ? 'Rank' : 'Rank Activities'}</span>
           </button>
 
-          {/* 48h Decay Countdown */}
+          {/* 1-Week Decay Countdown (No everyday phone distraction) */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              backgroundColor: remainingHours <= 12 ? 'rgba(212, 93, 67, 0.15)' : '#EFECE5',
-              color: remainingHours <= 12 ? '#D45D43' : '#B87820',
+              backgroundColor: isUrgent ? 'var(--burg-tint)' : 'var(--tint)',
+              color: isUrgent ? 'var(--burg)' : 'var(--tag-text)',
               padding: '5px 10px',
-              borderRadius: '9999px',
+              borderRadius: 'var(--r-pill)',
               fontSize: '0.72rem',
               fontWeight: 700,
               whiteSpace: 'nowrap',
               flexShrink: 0,
             }}
-            title="Conversation closes after 48h to prevent ghosting"
+            title="1-week intentional window: no everyday distraction of checking your phone"
           >
             <Clock size={12} />
-            <span>{remainingHours}h</span>
+            <span>{remainingDays > 0 ? `${remainingDays}d ${remainingHours}h` : `${remainingHours}h`}</span>
           </div>
 
           {/* 24h Grace Extension */}
@@ -450,10 +452,10 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
             onClick={handleExtend}
             style={{
               padding: '5px 9px',
-              borderRadius: '9999px',
+              borderRadius: 'var(--r-pill)',
               border: 'none',
-              backgroundColor: 'rgba(226, 160, 63, 0.18)',
-              color: '#B87820',
+              backgroundColor: 'var(--lemon-tint)',
+              color: 'var(--chip-text)',
               fontSize: '0.7rem',
               fontWeight: 700,
               cursor: 'pointer',
@@ -472,8 +474,8 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
         <div
           style={{
             padding: '14px 20px',
-            backgroundColor: '#FCFAF7',
-            borderBottom: '1px solid #E5DFD5',
+            backgroundColor: 'var(--surface)',
+            borderBottom: '1px solid var(--border)',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
@@ -481,25 +483,25 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1A1B20' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--ink)', fontFamily: 'var(--font-headline)' }}>
               Algorithmic Compatibility Breakdown
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#507255', fontWeight: 700 }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--partner)', fontWeight: 700 }}>
               Tier 1 & Tier 2 Overlap
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
-            <div style={{ backgroundColor: '#FFFFFF', padding: '8px 12px', borderRadius: '12px', border: '1px solid #E5DFD5' }}>
-              <div style={{ fontSize: '0.7rem', color: '#63646B' }}>Weekend Rhythm</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20' }}>Slow Morning & Pour-Over (96%)</div>
+            <div style={{ backgroundColor: 'var(--tint)', padding: '8px 12px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>Weekend Rhythm</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)' }}>Slow Morning & Pour-Over (96%)</div>
             </div>
-            <div style={{ backgroundColor: '#FFFFFF', padding: '8px 12px', borderRadius: '12px', border: '1px solid #E5DFD5' }}>
-              <div style={{ fontSize: '0.7rem', color: '#63646B' }}>Communication Philosophy</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20' }}>Direct & Same-Day (94%)</div>
+            <div style={{ backgroundColor: 'var(--tint)', padding: '8px 12px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>Communication Philosophy</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)' }}>Direct & Same-Day (94%)</div>
             </div>
-            <div style={{ backgroundColor: '#FFFFFF', padding: '8px 12px', borderRadius: '12px', border: '1px solid #E5DFD5' }}>
-              <div style={{ fontSize: '0.7rem', color: '#63646B' }}>Primary Life Anchor</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1A1B20' }}>Creative Autonomy (98%)</div>
+            <div style={{ backgroundColor: 'var(--tint)', padding: '8px 12px', borderRadius: '12px', border: '1px solid var(--border)' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>Primary Life Anchor</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink)' }}>Creative Autonomy (98%)</div>
             </div>
           </div>
         </div>
@@ -509,12 +511,12 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       {extensionNotice && (
         <div
           style={{
-            backgroundColor: 'rgba(226, 160, 63, 0.12)',
-            color: '#B87820',
+            backgroundColor: 'var(--lemon-tint)',
+            color: 'var(--chip-text)',
             padding: '8px 16px',
             fontSize: '0.8rem',
             textAlign: 'center',
-            borderBottom: '1px solid #E5DFD5',
+            borderBottom: '1px solid var(--border)',
           }}
         >
           {extensionNotice}
@@ -523,7 +525,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
 
       {/* In-Person Date Ranker Accordion Panel */}
       {showRanker && (
-        <div style={{ padding: '16px', borderBottom: '1px solid #E5DFD5', backgroundColor: '#F7F4EE' }}>
+        <div style={{ padding: '16px', borderBottom: '1px solid var(--border)', backgroundColor: 'var(--tint)' }}>
           <DateRanker
             matchId={match.id}
             candidate={candidate}
@@ -549,7 +551,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
           display: 'flex',
           flexDirection: 'column',
           gap: isMobile ? '12px' : '16px',
-          backgroundColor: '#FCFAF7',
+          backgroundColor: 'var(--bg)',
         }}
       >
         {messages.map((msg, index) => {
@@ -565,11 +567,11 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 className="message-slide-up"
                 style={{
                   alignSelf: 'center',
-                  backgroundColor: 'rgba(80, 114, 85, 0.12)',
-                  color: '#507255',
+                  backgroundColor: 'var(--tint)',
+                  color: 'var(--ink)',
                   padding: isMobile ? '8px 12px' : '10px 18px',
                   borderRadius: '16px',
-                  border: '1px solid rgba(80, 114, 85, 0.25)',
+                  border: '1px solid var(--border)',
                   fontSize: isMobile ? '0.78rem' : '0.85rem',
                   maxWidth: '92%',
                   textAlign: 'center',
@@ -605,14 +607,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                     top: '-34px',
                     [isUser ? 'right' : 'left']: '0',
                     zIndex: 10,
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: '9999px',
+                    backgroundColor: 'var(--surface)',
+                    borderRadius: 'var(--r-pill)',
                     padding: '4px 8px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
                     boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
-                    border: '1px solid #E5DFD5',
+                    border: '1px solid var(--border)',
                   }}
                 >
                   {EMOJI_OPTIONS.map((emoji) => (
@@ -656,14 +658,15 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               ) : (
                 <div
                   style={{
-                    backgroundColor: isUser ? '#D45D43' : '#FFFFFF',
-                    color: isUser ? '#FFFFFF' : '#1A1B20',
+                    backgroundColor: isUser ? 'var(--lemon)' : 'var(--surface)',
+                    color: 'var(--ink)',
                     padding: '12px 18px',
                     borderRadius: isUser ? '20px 20px 4px 20px' : '20px 20px 20px 4px',
                     fontSize: '0.92rem',
                     lineHeight: 1.5,
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                    border: isUser ? 'none' : '1px solid #E5DFD5',
+                    boxShadow: isUser ? 'var(--shadow-lemon)' : '0 2px 8px rgba(0,0,0,0.04)',
+                    border: isUser ? 'none' : '1px solid var(--border)',
+                    fontWeight: isUser ? 500 : 400,
                   }}
                 >
                   {msg.text}
@@ -688,9 +691,9 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                         key={emoji}
                         onClick={() => handleToggleReaction(msg.id, emoji)}
                         style={{
-                          backgroundColor: includesMe ? '#FBECE8' : '#FFFFFF',
-                          border: includesMe ? '1px solid #D45D43' : '1px solid #E5DFD5',
-                          borderRadius: '9999px',
+                          backgroundColor: includesMe ? 'var(--lemon-tint)' : 'var(--surface)',
+                          border: includesMe ? '1px solid var(--lemon)' : '1px solid var(--border)',
+                          borderRadius: 'var(--r-pill)',
                           padding: '2px 6px',
                           fontSize: '0.72rem',
                           display: 'flex',
@@ -701,7 +704,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                         }}
                       >
                         <span>{emoji}</span>
-                        <span style={{ fontWeight: 700, color: includesMe ? '#D45D43' : '#63646B' }}>
+                        <span style={{ fontWeight: 700, color: includesMe ? 'var(--chip-text)' : 'var(--muted)' }}>
                           {users.length}
                         </span>
                       </button>
@@ -717,7 +720,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                   alignItems: 'center',
                   gap: '4px',
                   fontSize: '0.7rem',
-                  color: '#63646B',
+                  color: 'var(--muted)',
                   marginTop: '4px',
                   padding: '0 4px',
                 }}
@@ -727,7 +730,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                     ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                     : ''}
                 </span>
-                {isUser && <CheckCheck size={13} color="#507255" title="Read in connection window" />}
+                {isUser && <CheckCheck size={13} color="var(--partner)" title="Read in connection window" />}
               </div>
             </div>
           );
@@ -747,14 +750,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
             <img
               src={candidate?.photo}
               alt={candidate?.name}
-              style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
+              style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--partner)' }}
             />
             <div
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--surface)',
                 padding: '12px 18px',
                 borderRadius: '20px 20px 20px 4px',
-                border: '1px solid #E5DFD5',
+                border: '1px solid var(--border)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
@@ -775,16 +778,16 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
         <div
           style={{
             padding: '10px 16px',
-            backgroundColor: '#F7F4EE',
-            borderTop: '1px solid #E5DFD5',
+            backgroundColor: 'var(--tint)',
+            borderTop: '1px solid var(--border)',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
             overflowX: 'auto',
           }}
         >
-          <Sparkles size={16} color="#D45D43" style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#63646B', whiteSpace: 'nowrap' }}>
+          <Sparkles size={16} color="var(--partner)" style={{ flexShrink: 0 }} />
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
             Prompts:
           </span>
           {candidate.icebreakers.map((prompt, i) => (
@@ -792,18 +795,18 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               key={i}
               onClick={() => handleSend(prompt)}
               style={{
-                backgroundColor: '#FFFFFF',
-                border: '1px solid #E5DFD5',
-                borderRadius: '9999px',
+                backgroundColor: 'var(--surface)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--r-pill)',
                 padding: '5px 14px',
                 fontSize: '0.75rem',
-                color: '#1A1B20',
+                color: 'var(--ink)',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.15s',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#D45D43')}
-              onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#E5DFD5')}
+              onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--lemon)')}
+              onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
             >
               {prompt}
             </button>
@@ -815,8 +818,8 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       <div
         style={{
           padding: isMobile ? '8px 10px' : '14px 18px',
-          borderTop: '1px solid #E5DFD5',
-          backgroundColor: '#FFFFFF',
+          borderTop: '1px solid var(--border)',
+          backgroundColor: 'var(--surface)',
           display: 'flex',
           alignItems: 'center',
           gap: isMobile ? '6px' : '10px',
@@ -831,30 +834,30 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: isMobile ? '8px' : '12px',
-              backgroundColor: '#FBECE8',
-              borderRadius: '9999px',
+              backgroundColor: 'var(--lemon-tint)',
+              borderRadius: 'var(--r-pill)',
               padding: isMobile ? '6px 10px' : '8px 16px',
-              border: '1.5px solid #D45D43',
+              border: '1.5px solid var(--lemon)',
               animation: 'fadeIn 0.2s ease',
             }}
           >
-            {/* Pulsing Red Dot & Timer */}
+            {/* Pulsing Dot & Timer */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div
                 style={{
                   width: '10px',
                   height: '10px',
                   borderRadius: '50%',
-                  backgroundColor: '#D45D43',
+                  backgroundColor: 'var(--partner)',
                   animation: 'pulseGlow 1s infinite',
                   flexShrink: 0,
                 }}
               />
-              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#D45D43', fontFamily: 'monospace' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--chip-text)', fontFamily: 'monospace' }}>
                 0:{recordingSeconds < 10 ? '0' : ''}{recordingSeconds}
               </span>
               {!isMobile && (
-                <span style={{ fontSize: '0.78rem', color: '#63646B', fontStyle: 'italic' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--muted)', fontStyle: 'italic' }}>
                   Recording voice memo...
                 </span>
               )}
@@ -868,7 +871,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                   style={{
                     width: '3px',
                     height: `${h}px`,
-                    backgroundColor: '#D45D43',
+                    backgroundColor: 'var(--partner)',
                     borderRadius: '2px',
                     animation: `waveformBounce 0.${4 + (i % 3)}s infinite alternate`,
                   }}
@@ -886,9 +889,9 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #E5DFD5',
-                  color: '#63646B',
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -904,9 +907,9 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 title="Send Voice Memo"
                 style={{
                   padding: isMobile ? '6px 12px' : '7px 16px',
-                  borderRadius: '9999px',
-                  backgroundColor: '#D45D43',
-                  color: '#FFFFFF',
+                  borderRadius: 'var(--r-pill)',
+                  backgroundColor: 'var(--lemon)',
+                  color: 'var(--ink)',
                   border: 'none',
                   fontSize: '0.8rem',
                   fontWeight: 700,
@@ -914,7 +917,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '5px',
-                  boxShadow: '0 2px 8px rgba(212, 93, 67, 0.3)',
+                  boxShadow: 'var(--shadow-lemon)',
                 }}
               >
                 <Send size={13} />
@@ -934,9 +937,9 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 width: isMobile ? '38px' : '42px',
                 height: isMobile ? '38px' : '42px',
                 borderRadius: '50%',
-                backgroundColor: '#F7F4EE',
-                color: '#63646B',
-                border: '1px solid #E5DFD5',
+                backgroundColor: 'var(--tint)',
+                color: 'var(--muted)',
+                border: '1px solid var(--border)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -945,14 +948,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 transition: 'all 0.15s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#FBECE8';
-                e.currentTarget.style.color = '#D45D43';
-                e.currentTarget.style.borderColor = '#D45D43';
+                e.currentTarget.style.backgroundColor = 'var(--lemon-tint)';
+                e.currentTarget.style.color = 'var(--ink)';
+                e.currentTarget.style.borderColor = 'var(--lemon)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#F7F4EE';
-                e.currentTarget.style.color = '#63646B';
-                e.currentTarget.style.borderColor = '#E5DFD5';
+                e.currentTarget.style.backgroundColor = 'var(--tint)';
+                e.currentTarget.style.color = 'var(--muted)';
+                e.currentTarget.style.borderColor = 'var(--border)';
               }}
             >
               <Mic size={isMobile ? 16 : 18} />
@@ -974,12 +977,13 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
               style={{
                 flex: 1,
                 padding: isMobile ? '10px 14px' : '12px 18px',
-                borderRadius: '9999px',
-                border: '1px solid #E5DFD5',
+                borderRadius: 'var(--r-pill)',
+                border: '1px solid var(--border)',
                 outline: 'none',
                 fontSize: isMobile ? '0.85rem' : '0.92rem',
                 fontFamily: 'inherit',
-                backgroundColor: '#F7F4EE',
+                backgroundColor: 'var(--tint)',
+                color: 'var(--ink)',
                 minWidth: 0,
               }}
             />
@@ -992,14 +996,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
                 width: isMobile ? '38px' : '46px',
                 height: isMobile ? '38px' : '46px',
                 borderRadius: '50%',
-                backgroundColor: '#D45D43',
-                color: '#FFFFFF',
+                backgroundColor: 'var(--lemon)',
+                color: 'var(--ink)',
                 border: 'none',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(212, 93, 67, 0.3)',
+                boxShadow: 'var(--shadow-lemon)',
                 flexShrink: 0,
               }}
             >

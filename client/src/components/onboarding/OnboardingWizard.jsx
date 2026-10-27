@@ -37,7 +37,7 @@ export default function OnboardingWizard({ onComplete }) {
         particleCount: 90,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#D45D43', '#E2A03F', '#507255'],
+        colors: ['#F7E24B', '#1F5F4A', '#7A1F36'],
       });
       if (onComplete) onComplete();
     } catch (err) {
@@ -53,29 +53,29 @@ export default function OnboardingWizard({ onComplete }) {
         maxWidth: '640px',
         margin: '40px auto',
         padding: '36px 28px',
-        backgroundColor: '#FFFFFF',
-        borderRadius: '28px',
-        border: '1px solid #E5DFD5',
-        boxShadow: '0 12px 36px -4px rgba(26, 27, 32, 0.08)',
+        backgroundColor: 'var(--surface)',
+        borderRadius: 'var(--r-card)',
+        border: '1px solid var(--border)',
+        boxShadow: 'var(--shadow-card)',
       }}
     >
       {/* Progress Indicator */}
       <div style={{ marginBottom: '28px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-          <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: '#63646B', fontWeight: 700, letterSpacing: '0.05em' }}>
+          <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
             Tier {step} of 4: Intentional Anchors
           </span>
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#D45D43' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--chip-text)' }}>
             {Math.round((step / 4) * 100)}%
           </span>
         </div>
-        <div style={{ height: '6px', width: '100%', backgroundColor: '#EFECE5', borderRadius: '9999px', overflow: 'hidden' }}>
+        <div style={{ height: '6px', width: '100%', backgroundColor: 'var(--tint)', borderRadius: 'var(--r-pill)', overflow: 'hidden' }}>
           <div
             style={{
               height: '100%',
               width: `${(step / 4) * 100}%`,
-              backgroundColor: '#D45D43',
-              borderRadius: '9999px',
+              backgroundColor: 'var(--lemon)',
+              borderRadius: 'var(--r-pill)',
               transition: 'width 0.4s ease',
             }}
           />
@@ -86,17 +86,17 @@ export default function OnboardingWizard({ onComplete }) {
       {step === 1 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.8rem', color: '#1A1B20', margin: 0 }}>
+            <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.8rem', color: 'var(--ink)', margin: 0 }}>
               Your Intentional Identity
             </h3>
-            <p style={{ color: '#63646B', fontSize: '0.9rem', marginTop: '4px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '4px' }}>
               We keep bios unhurried, thoughtful, and authentic.
             </p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1A1B20', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)', display: 'block', marginBottom: '6px' }}>
                 Full Name
               </label>
               <input
@@ -107,8 +107,9 @@ export default function OnboardingWizard({ onComplete }) {
                   width: '100%',
                   padding: '12px 16px',
                   borderRadius: '12px',
-                  border: '1px solid #E5DFD5',
-                  backgroundColor: '#F7F4EE',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--tint)',
+                  color: 'var(--ink)',
                   fontSize: '0.92rem',
                   outline: 'none',
                 }}
@@ -117,7 +118,7 @@ export default function OnboardingWizard({ onComplete }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1A1B20', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)', display: 'block', marginBottom: '6px' }}>
                   Age
                 </label>
                 <input
@@ -128,15 +129,16 @@ export default function OnboardingWizard({ onComplete }) {
                     width: '100%',
                     padding: '12px 16px',
                     borderRadius: '12px',
-                    border: '1px solid #E5DFD5',
-                    backgroundColor: '#F7F4EE',
+                    border: '1px solid var(--border)',
+                    backgroundColor: 'var(--tint)',
+                    color: 'var(--ink)',
                     fontSize: '0.92rem',
                     outline: 'none',
                   }}
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1A1B20', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)', display: 'block', marginBottom: '6px' }}>
                   Location
                 </label>
                 <input
@@ -147,8 +149,9 @@ export default function OnboardingWizard({ onComplete }) {
                     width: '100%',
                     padding: '12px 16px',
                     borderRadius: '12px',
-                    border: '1px solid #E5DFD5',
-                    backgroundColor: '#F7F4EE',
+                    border: '1px solid var(--border)',
+                    backgroundColor: 'var(--tint)',
+                    color: 'var(--ink)',
                     fontSize: '0.92rem',
                     outline: 'none',
                   }}
@@ -157,7 +160,7 @@ export default function OnboardingWizard({ onComplete }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1A1B20', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)', display: 'block', marginBottom: '6px' }}>
                 Profession & Craft
               </label>
               <input
@@ -168,8 +171,9 @@ export default function OnboardingWizard({ onComplete }) {
                   width: '100%',
                   padding: '12px 16px',
                   borderRadius: '12px',
-                  border: '1px solid #E5DFD5',
-                  backgroundColor: '#F7F4EE',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--tint)',
+                  color: 'var(--ink)',
                   fontSize: '0.92rem',
                   outline: 'none',
                 }}
@@ -183,10 +187,10 @@ export default function OnboardingWizard({ onComplete }) {
       {step === 2 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.8rem', color: '#1A1B20', margin: 0 }}>
+            <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.8rem', color: 'var(--ink)', margin: 0 }}>
               Weekend Energy Rhythm
             </h3>
-            <p style={{ color: '#63646B', fontSize: '0.9rem', marginTop: '4px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '4px' }}>
               How do you recharge your cognitive battery when Saturday arrives?
             </p>
           </div>
@@ -203,16 +207,16 @@ export default function OnboardingWizard({ onComplete }) {
                 style={{
                   padding: '16px',
                   borderRadius: '16px',
-                  border: formData.weekend === opt.id ? '2px solid #D45D43' : '1px solid #E5DFD5',
-                  backgroundColor: formData.weekend === opt.id ? '#FBECE8' : '#F7F4EE',
+                  border: formData.weekend === opt.id ? '2px solid var(--lemon)' : '1px solid var(--border)',
+                  backgroundColor: formData.weekend === opt.id ? 'var(--lemon-tint)' : 'var(--tint)',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
               >
-                <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1A1B20' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--ink)' }}>
                   {opt.title}
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#63646B', marginTop: '4px' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '4px' }}>
                   {opt.desc}
                 </div>
               </div>
@@ -225,10 +229,10 @@ export default function OnboardingWizard({ onComplete }) {
       {step === 3 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.8rem', color: '#1A1B20', margin: 0 }}>
+            <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.8rem', color: 'var(--ink)', margin: 0 }}>
               Conflict & Vulnerability
             </h3>
-            <p style={{ color: '#63646B', fontSize: '0.9rem', marginTop: '4px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '4px' }}>
               When a disagreement emerges, what emotional pacing feels safest?
             </p>
           </div>
@@ -245,16 +249,16 @@ export default function OnboardingWizard({ onComplete }) {
                 style={{
                   padding: '16px',
                   borderRadius: '16px',
-                  border: formData.conflict === opt.id ? '2px solid #507255' : '1px solid #E5DFD5',
-                  backgroundColor: formData.conflict === opt.id ? 'rgba(80, 114, 85, 0.1)' : '#F7F4EE',
+                  border: formData.conflict === opt.id ? '2px solid var(--partner)' : '1px solid var(--border)',
+                  backgroundColor: formData.conflict === opt.id ? 'var(--lemon-tint)' : 'var(--tint)',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
               >
-                <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1A1B20' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--ink)' }}>
                   {opt.title}
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#63646B', marginTop: '4px' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '4px' }}>
                   {opt.desc}
                 </div>
               </div>
@@ -267,10 +271,10 @@ export default function OnboardingWizard({ onComplete }) {
       {step === 4 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.8rem', color: '#1A1B20', margin: 0 }}>
+            <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.8rem', color: 'var(--ink)', margin: 0 }}>
               Primary Life Anchor
             </h3>
-            <p style={{ color: '#63646B', fontSize: '0.9rem', marginTop: '4px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '4px' }}>
               What foundational pursuit guides your long-term life trajectory?
             </p>
           </div>
@@ -287,16 +291,16 @@ export default function OnboardingWizard({ onComplete }) {
                 style={{
                   padding: '16px',
                   borderRadius: '16px',
-                  border: formData.anchor === opt.id ? '2px solid #E2A03F' : '1px solid #E5DFD5',
-                  backgroundColor: formData.anchor === opt.id ? 'rgba(226, 160, 63, 0.12)' : '#F7F4EE',
+                  border: formData.anchor === opt.id ? '2px solid var(--lemon)' : '1px solid var(--border)',
+                  backgroundColor: formData.anchor === opt.id ? 'var(--lemon-tint)' : 'var(--tint)',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
               >
-                <div style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1A1B20' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--ink)' }}>
                   {opt.title}
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#63646B', marginTop: '4px' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '4px' }}>
                   {opt.desc}
                 </div>
               </div>
@@ -312,10 +316,10 @@ export default function OnboardingWizard({ onComplete }) {
             onClick={handleBack}
             style={{
               padding: '10px 18px',
-              borderRadius: '9999px',
-              border: '1px solid #E5DFD5',
-              backgroundColor: '#FFFFFF',
-              color: '#1A1B20',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--ink)',
               fontWeight: 600,
               fontSize: '0.88rem',
               cursor: 'pointer',
@@ -336,17 +340,17 @@ export default function OnboardingWizard({ onComplete }) {
           disabled={submitting}
           style={{
             padding: '12px 24px',
-            borderRadius: '9999px',
-            backgroundColor: '#D45D43',
-            color: '#FFFFFF',
+            borderRadius: 'var(--r-pill)',
+            backgroundColor: 'var(--lemon)',
+            color: 'var(--ink)',
             border: 'none',
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: '0.92rem',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            boxShadow: '0 4px 14px rgba(212, 93, 67, 0.3)',
+            boxShadow: 'var(--shadow-lemon)',
           }}
         >
           <span>{step === 4 ? 'Activate SparkDuo Profile' : 'Continue'}</span>

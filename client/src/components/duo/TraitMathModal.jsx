@@ -38,28 +38,28 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              backgroundColor: '#F7F4EE',
+              backgroundColor: 'var(--bg)',
               padding: '20px',
               borderRadius: '16px',
-              border: '1px solid #E5DFD5',
+              border: '1px solid var(--border)',
             }}
           >
             <div>
-              <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: '#63646B', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>
                 Composite Compatibility
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
                 <span
                   style={{
-                    fontFamily: 'Fraunces, serif',
+                    fontFamily: 'var(--font-headline)',
                     fontSize: '2.5rem',
                     fontWeight: 700,
-                    color: '#D45D43',
+                    color: 'var(--ink)',
                   }}
                 >
                   {data.overall}%
                 </span>
-                <span style={{ color: '#507255', fontWeight: 600, fontSize: '0.95rem' }}>
+                <span style={{ color: 'var(--partner)', fontWeight: 700, fontSize: '0.95rem' }}>
                   {data.highlightBadge}
                 </span>
               </div>
@@ -69,11 +69,12 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
                 width: '56px',
                 height: '56px',
                 borderRadius: '50%',
-                backgroundColor: 'rgba(212, 93, 67, 0.1)',
+                backgroundColor: 'var(--lemon-tint)',
+                border: '1px solid var(--lemon-border)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#D45D43',
+                color: 'var(--ink)',
               }}
             >
               <Sparkles size={28} />
@@ -82,7 +83,7 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
 
           {/* 5 Dimensions Breakdown */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <h4 style={{ fontSize: '1rem', color: '#1A1B20', fontWeight: 600 }}>
+            <h4 style={{ fontSize: '1rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)', fontWeight: 700 }}>
               The 5 Algorithmic Pillars
             </h4>
 
@@ -90,8 +91,8 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
               <div
                 key={idx}
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #E5DFD5',
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--border)',
                   borderRadius: '14px',
                   padding: '16px',
                   display: 'flex',
@@ -102,18 +103,18 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontWeight: 600, fontSize: '0.95rem', color: '#1A1B20' }}>
+                    <span style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--ink)' }}>
                       {item.dimension}
                     </span>
-                    <span style={{ fontSize: '0.75rem', color: '#63646B', backgroundColor: '#EFECE5', padding: '2px 8px', borderRadius: '9999px' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', backgroundColor: 'var(--bg)', border: '1px solid var(--border)', padding: '2px 8px', borderRadius: '9999px' }}>
                       Weight: {item.weight}
                     </span>
                   </div>
                   <span
                     style={{
-                      fontFamily: 'Fraunces, serif',
+                      fontFamily: 'var(--font-headline)',
                       fontWeight: 700,
-                      color: item.score >= 90 ? '#507255' : '#D45D43',
+                      color: item.score >= 90 ? 'var(--partner)' : 'var(--ink)',
                       fontSize: '1.1rem',
                     }}
                   >
@@ -126,7 +127,7 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
                   style={{
                     height: '6px',
                     width: '100%',
-                    backgroundColor: '#EFECE5',
+                    backgroundColor: 'var(--border)',
                     borderRadius: '9999px',
                     overflow: 'hidden',
                   }}
@@ -135,7 +136,7 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
                     style={{
                       height: '100%',
                       width: `${item.score}%`,
-                      backgroundColor: item.score >= 90 ? '#507255' : '#D45D43',
+                      backgroundColor: item.score >= 90 ? 'var(--partner)' : 'var(--lemon)',
                       borderRadius: '9999px',
                       transition: 'width 0.8s ease',
                     }}
@@ -143,10 +144,10 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
-                  <p style={{ fontSize: '0.82rem', color: '#63646B' }}>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
                     {item.rationale}
                   </p>
-                  <Badge variant="sage">{item.badge}</Badge>
+                  <Badge variant="lemon">{item.badge}</Badge>
                 </div>
               </div>
             ))}
@@ -156,14 +157,14 @@ export default function TraitMathModal({ isOpen, onClose, candidateId, candidate
           <div
             style={{
               padding: '14px',
-              backgroundColor: 'rgba(80, 114, 85, 0.08)',
+              backgroundColor: 'var(--partner-tint)',
               borderRadius: '12px',
-              border: '1px solid rgba(80, 114, 85, 0.2)',
+              border: '1px solid var(--partner-border)',
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
               fontSize: '0.85rem',
-              color: '#507255',
+              color: 'var(--partner)',
             }}
           >
             <Shield size={20} style={{ flexShrink: 0 }} />

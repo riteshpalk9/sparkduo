@@ -155,31 +155,26 @@ export default function App() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#F7F4EE',
-          color: '#1A1B20',
+          backgroundColor: 'var(--bg)',
+          color: 'var(--ink)',
           gap: '16px',
         }}
       >
-        <div
+        <img
+          src="/logo/sparkduo_logo.png"
+          alt="SparkDuo"
           style={{
-            width: '46px',
-            height: '46px',
-            borderRadius: '14px',
-            backgroundColor: '#D45D43',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 8px 24px rgba(212, 93, 67, 0.3)',
+            width: '56px',
+            height: '56px',
+            borderRadius: '16px',
+            boxShadow: 'var(--shadow-lemon)',
             animation: 'pulse 1.5s infinite ease-in-out',
           }}
-        >
-          <Sparkles size={24} />
+        />
+        <div style={{ fontFamily: 'var(--font-headline)', fontSize: '1.4rem', fontWeight: 800, color: 'var(--ink)' }}>
+          SparkDuo
         </div>
-        <div style={{ fontFamily: 'Fraunces, serif', fontSize: '1.25rem', color: '#1A1B20' }}>
-          Spark<span style={{ color: '#D45D43' }}>Duo</span>
-        </div>
-        <p style={{ fontSize: '0.82rem', color: '#63646B' }}>
+        <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
           Verifying secure intentional dating session...
         </p>
       </div>
@@ -378,7 +373,7 @@ export default function App() {
                 <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.5rem', color: '#1A1B20' }}>
                   Swipe Deck is Paused
                 </h3>
-                <p style={{ color: '#63646B', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
+                <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
                   You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. To use the calibration deck, switch back to Hybrid Mode.
                 </p>
                 <button
@@ -386,12 +381,13 @@ export default function App() {
                   style={{
                     marginTop: '20px',
                     padding: '12px 24px',
-                    borderRadius: '9999px',
-                    backgroundColor: '#D45D43',
-                    color: '#FFFFFF',
+                    borderRadius: 'var(--r-pill)',
+                    backgroundColor: 'var(--lemon)',
+                    color: 'var(--ink)',
                     border: 'none',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: 'pointer',
+                    boxShadow: 'var(--shadow-lemon)',
                   }}
                 >
                   Enable Hybrid Mode
@@ -433,42 +429,42 @@ export default function App() {
       {/* Footer with brand info & links to legal docs */}
       <footer
         style={{
-          borderTop: '1px solid #E5DFD5',
-          backgroundColor: '#FFFFFF',
+          borderTop: '1px solid var(--border)',
+          backgroundColor: 'var(--surface)',
           padding: '24px 20px 84px',
           textAlign: 'center',
           fontSize: '0.82rem',
-          color: '#63646B',
+          color: 'var(--muted)',
         }}
       >
         <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'Fraunces, serif', fontSize: '1.1rem', color: '#1A1B20' }}>
-            <Sparkles size={16} color="#D45D43" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-headline)', fontSize: '1.1rem', color: 'var(--ink)', fontWeight: 700 }}>
+            <img src="/logo/sparkduo_logo.png" alt="SparkDuo" style={{ width: '20px', height: '20px', borderRadius: '5px' }} />
             <span>SparkDuo</span>
-            <span style={{ fontSize: '0.78rem', color: '#63646B', fontFamily: 'inherit' }}>
-              • Artisanal Match & Sunlit Clay
+            <span style={{ fontSize: '0.78rem', color: 'var(--muted)', fontWeight: 500 }}>
+              • 1-Week Intentional Dating ($N=2$)
             </span>
           </div>
           <p style={{ margin: 0 }}>
-            Curated 2-choice introductions, 48-hour mutual scarcity, and transparent trait math.
+            Curated 2-choice introductions, 1-week unhurried cadence, and zero everyday phone distraction.
           </p>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '4px' }}>
             <button
               onClick={() => setActiveTab('onboarding')}
-              style={{ background: 'none', border: 'none', color: '#D45D43', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
+              style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700 }}
             >
               Re-run Onboarding
             </button>
-            <a href="/landing.html" target="_blank" rel="noreferrer" style={{ color: '#63646B', textDecoration: 'none' }}>
+            <a href="/landing.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
               Landing Page
             </a>
-            <a href="/safety.html" target="_blank" rel="noreferrer" style={{ color: '#63646B', textDecoration: 'none' }}>
+            <a href="/safety.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
               Safety Guidelines
             </a>
-            <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#63646B', textDecoration: 'none' }}>
+            <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
               Privacy Policy
             </a>
-            <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: '#63646B', textDecoration: 'none' }}>
+            <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
               Terms of Service
             </a>
           </div>

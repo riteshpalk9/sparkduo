@@ -89,7 +89,7 @@ router.post('/swipe', optionalAuth, async (req, res) => {
         candidate,
         candidateId: candidate.id,
         matchedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString(), // 48-hour decay timer
+        expiresAt: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(), // 1-week decay timer
         source: action === 'super_spark' ? 'Super Spark' : 'Swipe Deck',
         status: 'active',
         unreadCount: 1

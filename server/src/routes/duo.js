@@ -48,7 +48,7 @@ router.get('/current', optionalAuth, async (req, res) => {
       userId,
       candidates: duoPair,
       createdAt: new Date(now).toISOString(),
-      expiresAt: new Date(now + 48 * 3600 * 1000).toISOString(), // 48-hour active cycle
+      expiresAt: new Date(now + 7 * 24 * 3600 * 1000).toISOString(), // 1-week (7-day) intentional cycle
       selectedCandidateId: null,
       status: 'active'
     };
@@ -128,7 +128,7 @@ router.post('/select', optionalAuth, async (req, res) => {
     candidate: chosen,
     candidateId: chosen.id,
     matchedAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
+    expiresAt: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
     source: 'Smart Duo Drop (N=2)',
     status: 'active',
     unreadCount: 1
@@ -143,7 +143,7 @@ router.post('/select', optionalAuth, async (req, res) => {
   const welcomeMsg = {
     matchId,
     sender: 'candidate',
-    text: `Hello ${greetingName}! We were both selected in SparkDuo's 48-hour drop. I'm really drawn to your appreciation for intentional craft!`,
+    text: `Hello ${greetingName}! We were both selected in SparkDuo's weekly drop. I'm really drawn to your appreciation for intentional craft!`,
     timestamp: new Date().toISOString()
   };
 

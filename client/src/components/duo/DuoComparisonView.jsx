@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import DuoCard from './DuoCard';
 import TraitMathModal from './TraitMathModal';
 import { api } from '../../services/api';
-import { Clock, Sparkles, AlertCircle, ArrowRight, Check } from 'lucide-react';
+import { Clock, Sparkles, ArrowRight, Check, Calendar } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export default function DuoComparisonView({ onNavigateToMatches }) {
@@ -10,7 +10,7 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
   const [loading, setLoading] = useState(true);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [mathModalCandidate, setMathModalCandidate] = useState(null);
-  const [timeLeft, setTimeLeft] = useState({ hours: 47, minutes: 54, seconds: 20 });
+  const [timeLeft, setTimeLeft] = useState({ days: 6, hours: 23, minutes: 54, seconds: 20 });
   const [submitting, setSubmitting] = useState(false);
   const [selectionConfirmed, setSelectionConfirmed] = useState(false);
 
@@ -34,17 +34,18 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
     }
   };
 
-  // 48-Hour Decay Countdown
+  // 1-Week (7-Day) Decay Countdown
   useEffect(() => {
     if (!drop?.expiresAt) return;
 
     const interval = setInterval(() => {
       const remainingMs = Math.max(0, new Date(drop.expiresAt).getTime() - Date.now());
-      const hours = Math.floor(remainingMs / (1000 * 60 * 60));
+      const days = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((remainingMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const minutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((remainingMs % (1000 * 60)) / 1000);
 
-      setTimeLeft({ hours, minutes, seconds });
+      setTimeLeft({ days, hours, minutes, seconds });
     }, 1000);
 
     return () => clearInterval(interval);
@@ -62,7 +63,7 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
         particleCount: 80,
         spread: 60,
         origin: { y: 0.6 },
-        colors: ['#D45D43', '#E2A03F', '#507255'],
+        colors: ['#F7E24B', '#1F5F4A', '#7A1F36'],
       });
     } catch (err) {
       console.error('Failed to select candidate:', err);
@@ -73,13 +74,13 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#63646B' }}>
-        <Sparkles size={32} color="#D45D43" style={{ animation: 'spin 3s linear infinite', margin: '0 auto 16px' }} />
-        <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.4rem', color: '#1A1B20' }}>
-          Curating Your 48-Hour Duo Drop...
+      <div style={{ textAlign: 'center', padding: '80px 20px', color: 'var(--muted)' }}>
+        <Sparkles size={32} color="var(--partner)" style={{ animation: 'spin 3s linear infinite', margin: '0 auto 16px' }} />
+        <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.4rem', color: 'var(--ink)' }}>
+          Curating Your 1-Week Duo Drop...
         </h3>
         <p style={{ marginTop: '8px', fontSize: '0.9rem' }}>
-          Evaluating 5-dimension compatibility and contrast equilibrium.
+          Evaluating 5-dimension compatibility and weekly contrast equilibrium.
         </p>
       </div>
     );
@@ -88,45 +89,45 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
   const candidates = drop?.candidates || [];
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '20px 14px 80px' }}>
-      {/* 48-Hour Timer & Scarcity Banner */}
+    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px 16px 80px' }}>
+      {/* 1-Week Timer & Calm Cadence Banner */}
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '20px',
-          padding: '14px 18px',
-          border: '1px solid #E5DFD5',
-          boxShadow: '0 4px 20px rgba(26, 27, 32, 0.04)',
-          marginBottom: '24px',
+          backgroundColor: 'var(--surface)',
+          borderRadius: 'var(--r-card)',
+          padding: '16px 20px',
+          border: '1px solid var(--border)',
+          boxShadow: '0 4px 20px rgba(31, 26, 18, 0.04)',
+          marginBottom: '28px',
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
           <div
             style={{
-              width: '40px',
-              height: '40px',
+              width: '42px',
+              height: '42px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(226, 160, 63, 0.15)',
+              backgroundColor: 'var(--lemon-tint)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#B87820',
+              color: 'var(--chip-text)',
               flexShrink: 0,
             }}
           >
-            <Clock size={20} />
+            <Calendar size={20} />
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: '#63646B', fontWeight: 700, letterSpacing: '0.05em' }}>
-              Current 48-Hour Drop Cycle
+            <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 700, letterSpacing: '0.06em' }}>
+              Current 1-Week Drop Cycle
             </div>
-            <div style={{ fontSize: '0.92rem', color: '#1A1B20', fontWeight: 600 }}>
-              Intentional Mutual Scarcity: Choose with Care
+            <div style={{ fontSize: '0.95rem', color: 'var(--ink)', fontWeight: 700 }}>
+              No everyday distraction of checking your phone
             </div>
           </div>
         </div>
@@ -137,24 +138,27 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: '#F7F4EE',
-            padding: '6px 14px',
-            borderRadius: '9999px',
-            border: '1px solid #E5DFD5',
+            backgroundColor: 'var(--tint)',
+            padding: '6px 16px',
+            borderRadius: 'var(--r-pill)',
+            border: '1px solid var(--border)',
             marginLeft: 'auto',
           }}
         >
-          <span style={{ fontSize: '0.75rem', color: '#63646B', fontWeight: 500 }}>
+          <Clock size={15} color="var(--muted)" />
+          <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 500 }}>
             Remaining:
           </span>
           <span
             style={{
-              fontFamily: 'Fraunces, serif',
+              fontFamily: 'var(--font-headline)',
               fontSize: '1.15rem',
-              fontWeight: 700,
-              color: '#D45D43',
+              fontWeight: 800,
+              color: 'var(--partner)',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
+            {timeLeft.days > 0 ? `${timeLeft.days}d ` : ''}
             {String(timeLeft.hours).padStart(2, '0')}:
             {String(timeLeft.minutes).padStart(2, '0')}:
             {String(timeLeft.seconds).padStart(2, '0')}
@@ -163,71 +167,73 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
       </div>
 
       {/* Editorial Header */}
-      <div style={{ textAlign: 'center', marginBottom: '28px', padding: '0 8px' }}>
-        <h2 style={{ fontSize: 'clamp(1.5rem, 4.5vw, 2.2rem)', fontFamily: 'Fraunces, Georgia, serif', color: '#1A1B20', marginBottom: '8px', lineHeight: 1.25 }}>
-          The 2-Choice Sweet Spot <span style={{ color: '#D45D43' }}>($N = 2$)</span>
+      <div style={{ textAlign: 'center', marginBottom: '32px', padding: '0 8px' }}>
+        <h2 style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.4rem)', fontFamily: 'var(--font-headline)', fontWeight: 800, color: 'var(--ink)', marginBottom: '10px', lineHeight: 1.2 }}>
+          The Weekly 2-Choice Sweet Spot ($N = 2$)
         </h2>
-        <p style={{ maxWidth: '650px', margin: '0 auto', color: '#63646B', fontSize: 'clamp(0.88rem, 2vw, 1rem)', lineHeight: 1.55 }}>
-          No endless swiping. No decision fatigue. We introduce you to two vetted, multi-dimensional individuals.
-          Compare their creative rhythms and pick the one you’d like to focus on for the next 48 hours.
+        <p style={{ maxWidth: '680px', margin: '0 auto', color: 'var(--muted)', fontSize: 'clamp(0.92rem, 2vw, 1.05rem)', lineHeight: 1.6 }}>
+          No endless swiping. No compulsive daily app checks. We introduce you to two deeply vetted candidates every 7 days.
+          Compare their rhythms and choose with care for your unhurried weekly conversation.
         </p>
       </div>
 
-      {/* Confirmation Callout Banner if selected */}
+      {/* Confirmation Callout Banner if selected (Burgundy plan moment styling) */}
       {selectionConfirmed && selectedCandidate && (
         <div
           style={{
-            backgroundColor: 'rgba(80, 114, 85, 0.1)',
-            border: '1.5px solid #507255',
-            borderRadius: '16px',
-            padding: '16px 20px',
-            marginBottom: '28px',
+            backgroundColor: 'var(--burg-tint)',
+            border: '1px solid rgba(122, 31, 54, 0.25)',
+            borderRadius: 'var(--r-card)',
+            padding: '18px 24px',
+            marginBottom: '32px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '12px',
+            gap: '14px',
+            animation: 'pop 400ms var(--spring) both',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div
               style={{
-                width: '32px',
-                height: '32px',
+                width: '36px',
+                height: '36px',
                 borderRadius: '50%',
-                backgroundColor: '#507255',
+                backgroundColor: 'var(--burg)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                fontWeight: 700,
               }}
             >
-              <Check size={18} />
+              <Check size={20} />
             </div>
             <div>
-              <strong style={{ color: '#1A1B20', fontSize: '0.95rem' }}>
+              <strong style={{ color: 'var(--burg-text)', fontSize: '1rem', fontFamily: 'var(--font-headline)' }}>
                 Choice Locked In: {selectedCandidate.name}
               </strong>
-              <div style={{ fontSize: '0.82rem', color: '#507255' }}>
-                Your conversation window is now active. They have been notified!
+              <div style={{ fontSize: '0.85rem', color: 'var(--muted)', marginTop: '2px' }}>
+                Your 1-week conversation window is now active. They have been notified!
               </div>
             </div>
           </div>
           <button
             onClick={onNavigateToMatches}
             style={{
-              padding: '10px 20px',
-              borderRadius: '9999px',
-              backgroundColor: '#507255',
+              padding: '11px 24px',
+              borderRadius: 'var(--r-pill)',
+              backgroundColor: 'var(--burg)',
               color: '#FFFFFF',
               border: 'none',
-              fontSize: '0.85rem',
+              fontSize: '0.9rem',
               fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 4px 12px rgba(80, 114, 85, 0.25)',
+              gap: '8px',
+              boxShadow: '0 4px 14px rgba(122, 31, 54, 0.25)',
             }}
           >
             <span>Open Chat & Rank Date</span>

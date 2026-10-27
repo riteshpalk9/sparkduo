@@ -49,9 +49,9 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 20px', color: '#63646B' }}>
-        <Sparkles size={28} color="#D45D43" style={{ animation: 'spin 2s linear infinite', margin: '0 auto 12px' }} />
-        <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.25rem', color: '#1A1B20' }}>
+      <div style={{ textAlign: 'center', padding: '80px 20px', color: 'var(--muted)' }}>
+        <Sparkles size={28} color="var(--partner)" style={{ animation: 'spin 2s linear infinite', margin: '0 auto 12px' }} />
+        <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.25rem', color: 'var(--ink)' }}>
           Loading Intentional Connections...
         </h4>
       </div>
@@ -64,12 +64,12 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
         style={{
           maxWidth: '600px',
           margin: '30px auto',
-          padding: '40px 20px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '24px',
+          padding: '40px 24px',
+          backgroundColor: 'var(--surface)',
+          borderRadius: 'var(--r-card)',
           textAlign: 'center',
-          border: '1px solid #E5DFD5',
-          boxShadow: '0 8px 24px rgba(26, 27, 32, 0.05)',
+          border: '1px solid var(--border)',
+          boxShadow: 'var(--shadow-card)',
         }}
       >
         <div
@@ -77,38 +77,39 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
             width: '60px',
             height: '60px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(212, 93, 67, 0.12)',
+            backgroundColor: 'var(--lemon-tint)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto 16px',
-            color: '#D45D43',
+            color: 'var(--ink)',
           }}
         >
-          <Compass size={30} />
+          <Compass size={28} />
         </div>
-        <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.5rem', color: '#1A1B20', marginBottom: '10px' }}>
+        <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.5rem', color: 'var(--ink)', marginBottom: '10px' }}>
           No Active Introductions Yet
         </h3>
-        <p style={{ color: '#63646B', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '24px' }}>
-          SparkDuo limits matches to active 48-hour windows to ensure zero ghosting and prompt dates. Pick your match in the Smart Duo drop or calibrate in the swipe deck.
+        <p style={{ color: 'var(--muted)', fontSize: '0.92rem', lineHeight: 1.6, marginBottom: '24px' }}>
+          SparkDuo gives you a calm 1-week connection cycle — giving you ample time to chat and meet without the everyday distraction of checking your phone. Select your pair in the Smart Duo drop or calibrate in the swipe deck.
         </p>
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={onNavigateToDuo}
             style={{
-              padding: '12px 22px',
-              borderRadius: '9999px',
-              backgroundColor: '#D45D43',
-              color: '#FFFFFF',
+              padding: '12px 24px',
+              borderRadius: 'var(--r-pill)',
+              backgroundColor: 'var(--lemon)',
+              color: 'var(--ink)',
               border: 'none',
-              fontWeight: 600,
-              fontSize: '0.88rem',
+              fontWeight: 700,
+              fontSize: '0.9rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: '0 4px 12px rgba(212, 93, 67, 0.25)',
+              boxShadow: 'var(--shadow-lemon)',
+              transition: 'transform 0.15s ease',
             }}
           >
             <span>Review Smart Duo (N=2)</span>
@@ -118,10 +119,10 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
             onClick={onNavigateToDeck}
             style={{
               padding: '12px 20px',
-              borderRadius: '9999px',
-              backgroundColor: '#F7F4EE',
-              color: '#1A1B20',
-              border: '1px solid #E5DFD5',
+              borderRadius: 'var(--r-pill)',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--ink)',
+              border: '1px solid var(--border)',
               fontWeight: 600,
               fontSize: '0.88rem',
               cursor: 'pointer',
@@ -147,12 +148,12 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
         <div
           style={{
             display: 'flex',
-            backgroundColor: '#EFECE5',
+            backgroundColor: 'var(--tint)',
             padding: '4px',
-            borderRadius: '9999px',
+            borderRadius: 'var(--r-pill)',
             marginBottom: '12px',
             gap: '4px',
-            border: '1px solid #E5DFD5',
+            border: '1px solid var(--border)',
           }}
         >
           <button
@@ -160,17 +161,17 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
             style={{
               flex: 1,
               padding: '9px 12px',
-              borderRadius: '9999px',
+              borderRadius: 'var(--r-pill)',
               border: 'none',
-              backgroundColor: mobileView === 'chat' ? '#FFFFFF' : 'transparent',
-              color: mobileView === 'chat' ? '#D45D43' : '#63646B',
+              backgroundColor: mobileView === 'chat' ? 'var(--lemon)' : 'transparent',
+              color: 'var(--ink)',
               fontWeight: 700,
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '6px',
-              boxShadow: mobileView === 'chat' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              boxShadow: mobileView === 'chat' ? 'var(--shadow-lemon)' : 'none',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
             }}
@@ -184,10 +185,10 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
             style={{
               flex: 1,
               padding: '9px 12px',
-              borderRadius: '9999px',
+              borderRadius: 'var(--r-pill)',
               border: 'none',
-              backgroundColor: mobileView === 'list' ? '#FFFFFF' : 'transparent',
-              color: mobileView === 'list' ? '#1A1B20' : '#63646B',
+              backgroundColor: mobileView === 'list' ? 'var(--surface)' : 'transparent',
+              color: mobileView === 'list' ? 'var(--ink)' : 'var(--muted)',
               fontWeight: 700,
               fontSize: '0.82rem',
               display: 'flex',
@@ -199,7 +200,7 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
               transition: 'all 0.15s ease',
             }}
           >
-            <Sparkles size={14} color="#D45D43" />
+            <Sparkles size={14} color="var(--partner)" />
             <span>All Sparks ({matches.length})</span>
           </button>
         </div>
@@ -218,11 +219,11 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
         {(!isMobile || mobileView === 'list') && (
           <div
             style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '20px',
-              border: '1px solid #E5DFD5',
+              backgroundColor: 'var(--surface)',
+              borderRadius: 'var(--r-card)',
+              border: '1px solid var(--border)',
               padding: '16px',
-              boxShadow: '0 4px 16px rgba(26, 27, 32, 0.04)',
+              boxShadow: 'var(--shadow-card)',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
@@ -230,20 +231,20 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
-              <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.15rem', color: '#1A1B20', margin: 0 }}>
+              <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.15rem', color: 'var(--ink)', margin: 0 }}>
                 Active Sparks ({matches.length})
               </h4>
               <span
                 style={{
                   fontSize: '0.72rem',
-                  color: '#63646B',
-                  backgroundColor: '#EFECE5',
+                  color: 'var(--muted)',
+                  backgroundColor: 'var(--tint)',
                   padding: '3px 8px',
-                  borderRadius: '9999px',
+                  borderRadius: 'var(--r-pill)',
                   fontWeight: 600,
                 }}
               >
-                48h Windows
+                1-Week Drops
               </span>
             </div>
 
@@ -251,6 +252,10 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
               {matches.map((match) => {
                 const isSelected = selectedMatch?.id === match.id;
                 const cand = match.candidate;
+                const days = match.remainingDays || 0;
+                const hours = match.remainingHours || 0;
+                const isUrgent = days === 0 && hours <= 12;
+
                 return (
                   <div
                     key={match.id}
@@ -263,8 +268,8 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
                       borderRadius: '16px',
                       cursor: 'pointer',
                       transition: 'all 0.15s',
-                      backgroundColor: (!isMobile && isSelected) ? '#FBECE8' : '#FFFFFF',
-                      border: (!isMobile && isSelected) ? '1.5px solid #D45D43' : '1px solid #E5DFD5',
+                      backgroundColor: (!isMobile && isSelected) ? 'var(--lemon-tint)' : 'var(--surface)',
+                      border: (!isMobile && isSelected) ? '1.5px solid var(--lemon)' : '1px solid var(--border)',
                     }}
                   >
                     <img
@@ -276,32 +281,35 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
                         borderRadius: '50%',
                         objectFit: 'cover',
                         flexShrink: 0,
-                        border: '1.5px solid #D45D43',
+                        border: '2px solid var(--partner)',
                       }}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ fontWeight: 600, fontSize: '0.9rem', color: '#1A1B20' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)' }}>
                           {cand.name}
                         </span>
                         <span
                           style={{
                             fontSize: '0.7rem',
-                            color: match.remainingHours <= 12 ? '#D45D43' : '#B87820',
+                            color: isUrgent ? 'var(--burg)' : 'var(--chip-text)',
+                            backgroundColor: isUrgent ? 'var(--burg-tint)' : 'var(--tint)',
+                            padding: '2px 6px',
+                            borderRadius: 'var(--r-pill)',
                             fontWeight: 700,
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '2px',
+                            gap: '3px',
                           }}
                         >
                           <Clock size={11} />
-                          {match.remainingHours}h
+                          {days > 0 ? `${days}d ${hours}h` : `${hours}h`}
                         </span>
                       </div>
                       <div
                         style={{
                           fontSize: '0.76rem',
-                          color: '#63646B',
+                          color: 'var(--muted)',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -332,10 +340,10 @@ export default function MatchesView({ onNavigateToDuo, onNavigateToDeck }) {
                 style={{
                   padding: '60px 20px',
                   textAlign: 'center',
-                  color: '#63646B',
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: '20px',
-                  border: '1px solid #E5DFD5',
+                  color: 'var(--muted)',
+                  backgroundColor: 'var(--surface)',
+                  borderRadius: 'var(--r-card)',
+                  border: '1px solid var(--border)',
                 }}
               >
                 Select a conversation to begin intentional chatting.

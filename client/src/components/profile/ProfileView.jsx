@@ -83,19 +83,19 @@ export default function ProfileView({ mode, onToggleMode }) {
             height: '90px',
             borderRadius: '50%',
             objectFit: 'cover',
-            border: '3px solid #D45D43',
-            boxShadow: '0 4px 14px rgba(212, 93, 67, 0.25)',
+            border: '3px solid var(--lemon)',
+            boxShadow: 'var(--shadow-lemon)',
           }}
         />
 
         <div style={{ flex: 1, minWidth: '220px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.75rem', color: '#1A1B20', margin: 0 }}>
+            <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.75rem', color: 'var(--ink)', margin: 0 }}>
               {user.name}, {user.age}
             </h3>
             <Badge variant="sage">Verified Dater</Badge>
           </div>
-          <p style={{ color: '#63646B', fontSize: '0.92rem', marginTop: '4px' }}>
+          <p style={{ color: 'var(--muted)', fontSize: '0.92rem', marginTop: '4px' }}>
             {user.profession} • {user.location}
           </p>
           <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
@@ -108,9 +108,9 @@ export default function ProfileView({ mode, onToggleMode }) {
       {/* Mode Switcher Banner (Hybrid vs Duo-Only Focus Mode) */}
       <div
         style={{
-          backgroundColor: '#F7F4EE',
-          borderRadius: '20px',
-          border: '1px solid #E5DFD5',
+          backgroundColor: 'var(--tint)',
+          borderRadius: 'var(--r-card)',
+          border: '1px solid var(--border)',
           padding: '24px',
           marginBottom: '28px',
           display: 'flex',
@@ -122,15 +122,15 @@ export default function ProfileView({ mode, onToggleMode }) {
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sliders size={20} color="#D45D43" />
-            <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.25rem', color: '#1A1B20', margin: 0 }}>
+            <Sliders size={20} color="var(--partner)" />
+            <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.25rem', color: 'var(--ink)', margin: 0 }}>
               Operating Mode: {mode === 'duo_only' ? 'Duo-Only Intentional Focus' : 'Hybrid Coexistence'}
             </h4>
           </div>
-          <p style={{ color: '#63646B', fontSize: '0.88rem', marginTop: '6px', maxWidth: '520px', lineHeight: 1.5 }}>
+          <p style={{ color: 'var(--muted)', fontSize: '0.88rem', marginTop: '6px', maxWidth: '520px', lineHeight: 1.5 }}>
             {mode === 'duo_only'
-              ? 'Infinite swipe deck is completely hidden. You focus exclusively on your 2 curated matches every 48 hours for maximum mental peace.'
-              : 'Classic swipe calibration deck remains active alongside your 48-hour curated Smart Duo drops.'}
+              ? 'Infinite swipe deck is completely hidden. You focus exclusively on your 2 curated matches every week (7 days) for maximum mental peace and no everyday phone distraction.'
+              : 'Classic swipe calibration deck remains active alongside your 1-week curated Smart Duo drops.'}
           </p>
         </div>
 
@@ -138,20 +138,20 @@ export default function ProfileView({ mode, onToggleMode }) {
           onClick={onToggleMode}
           style={{
             padding: '12px 20px',
-            borderRadius: '9999px',
-            backgroundColor: mode === 'duo_only' ? '#507255' : '#D45D43',
-            color: '#FFFFFF',
-            border: 'none',
+            borderRadius: 'var(--r-pill)',
+            backgroundColor: mode === 'duo_only' ? 'var(--lemon)' : 'var(--surface)',
+            color: 'var(--ink)',
+            border: '1px solid var(--border)',
             fontSize: '0.88rem',
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+            boxShadow: mode === 'duo_only' ? 'var(--shadow-lemon)' : 'none',
           }}
         >
-          {mode === 'duo_only' ? <ToggleRight size={20} /> : <ToggleLeft size={20} />}
+          {mode === 'duo_only' ? <ToggleRight size={20} color="var(--ink)" /> : <ToggleLeft size={20} color="var(--muted)" />}
           <span>Switch to {mode === 'duo_only' ? 'Hybrid Mode' : 'Duo-Only Mode'}</span>
         </button>
       </div>
@@ -159,11 +159,11 @@ export default function ProfileView({ mode, onToggleMode }) {
       {/* 4-Tier Intentional Preferences */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '24px',
-          border: '1px solid #E5DFD5',
+          backgroundColor: 'var(--surface)',
+          borderRadius: 'var(--r-card)',
+          border: '1px solid var(--border)',
           padding: '28px',
-          boxShadow: '0 4px 20px rgba(26, 27, 32, 0.05)',
+          boxShadow: 'var(--shadow-card)',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -171,15 +171,15 @@ export default function ProfileView({ mode, onToggleMode }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <h4 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.3rem', color: '#1A1B20', margin: 0 }}>
+            <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.3rem', color: 'var(--ink)', margin: 0 }}>
               The 4-Tier Value Anchors
             </h4>
-            <p style={{ fontSize: '0.85rem', color: '#63646B', marginTop: '2px' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--muted)', marginTop: '2px' }}>
               These foundational choices fuel the 5-dimension matching algorithm.
             </p>
           </div>
           {savedNotice && (
-            <span style={{ fontSize: '0.8rem', color: '#507255', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--partner)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Check size={16} /> Preferences updated!
             </span>
           )}
@@ -187,8 +187,8 @@ export default function ProfileView({ mode, onToggleMode }) {
 
         {/* 1. Weekend Rhythm */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1A1B20', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Coffee size={16} color="#D45D43" />
+          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Coffee size={16} color="var(--partner)" />
             <span>Weekend Energy Rhythm</span>
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
@@ -203,12 +203,12 @@ export default function ProfileView({ mode, onToggleMode }) {
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  border: prefs.weekend === opt.id ? '2px solid #D45D43' : '1px solid #E5DFD5',
-                  backgroundColor: prefs.weekend === opt.id ? '#FBECE8' : '#F7F4EE',
+                  border: prefs.weekend === opt.id ? '2px solid var(--lemon)' : '1px solid var(--border)',
+                  backgroundColor: prefs.weekend === opt.id ? 'var(--lemon-tint)' : 'var(--tint)',
                   fontSize: '0.82rem',
-                  color: '#1A1B20',
+                  color: 'var(--ink)',
                   cursor: 'pointer',
-                  fontWeight: prefs.weekend === opt.id ? 600 : 400,
+                  fontWeight: prefs.weekend === opt.id ? 700 : 400,
                   transition: 'all 0.15s',
                 }}
               >
@@ -220,8 +220,8 @@ export default function ProfileView({ mode, onToggleMode }) {
 
         {/* 2. Conflict Philosophy */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1A1B20', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Compass size={16} color="#507255" />
+          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Compass size={16} color="var(--partner)" />
             <span>Conflict & Communication Philosophy</span>
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
@@ -236,12 +236,12 @@ export default function ProfileView({ mode, onToggleMode }) {
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  border: prefs.conflict === opt.id ? '2px solid #507255' : '1px solid #E5DFD5',
-                  backgroundColor: prefs.conflict === opt.id ? 'rgba(80, 114, 85, 0.1)' : '#F7F4EE',
+                  border: prefs.conflict === opt.id ? '2px solid var(--partner)' : '1px solid var(--border)',
+                  backgroundColor: prefs.conflict === opt.id ? 'var(--lemon-tint)' : 'var(--tint)',
                   fontSize: '0.82rem',
-                  color: '#1A1B20',
+                  color: 'var(--ink)',
                   cursor: 'pointer',
-                  fontWeight: prefs.conflict === opt.id ? 600 : 400,
+                  fontWeight: prefs.conflict === opt.id ? 700 : 400,
                   transition: 'all 0.15s',
                 }}
               >
@@ -253,8 +253,8 @@ export default function ProfileView({ mode, onToggleMode }) {
 
         {/* 3. Primary Life Anchor */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: '#1A1B20', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={16} color="#B87820" />
+          <label style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Sparkles size={16} color="var(--partner)" />
             <span>Primary Life Anchor</span>
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
@@ -269,12 +269,12 @@ export default function ProfileView({ mode, onToggleMode }) {
                 style={{
                   padding: '12px 14px',
                   borderRadius: '12px',
-                  border: prefs.anchor === opt.id ? '2px solid #E2A03F' : '1px solid #E5DFD5',
-                  backgroundColor: prefs.anchor === opt.id ? 'rgba(226, 160, 63, 0.12)' : '#F7F4EE',
+                  border: prefs.anchor === opt.id ? '2px solid var(--lemon)' : '1px solid var(--border)',
+                  backgroundColor: prefs.anchor === opt.id ? 'var(--lemon-tint)' : 'var(--tint)',
                   fontSize: '0.82rem',
-                  color: '#1A1B20',
+                  color: 'var(--ink)',
                   cursor: 'pointer',
-                  fontWeight: prefs.anchor === opt.id ? 600 : 400,
+                  fontWeight: prefs.anchor === opt.id ? 700 : 400,
                   transition: 'all 0.15s',
                 }}
               >

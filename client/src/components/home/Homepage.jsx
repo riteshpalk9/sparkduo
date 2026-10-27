@@ -2,7 +2,7 @@ import React, { useState, useId } from 'react';
 import { 
   Sparkles, ArrowRight, ShieldCheck, Clock, Users, Heart, 
   Compass, Coffee, BookOpen, Music, CheckCircle2, XCircle, 
-  Sliders, Moon, Sun, Lock, Flame, AlertCircle, ChevronRight
+  Moon, Sun, Flame, AlertCircle, Calendar, MessageCircle
 } from 'lucide-react';
 
 export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
@@ -19,10 +19,18 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
   };
 
   // Calculations for the Paradox of Choice interactive simulator
-  // Schwartz Law: Satisfaction inversely proportional to choices
-  const satisfactionScore = Math.max(14, Math.round(100 / (1 + (choicesCount - 2) * 0.055)));
-  const decisionFatigue = Math.min(98, Math.round(12 + Math.pow(choicesCount, 0.72) * 3.4));
-  const regretIndex = Math.min(94, Math.round(8 + Math.log(choicesCount) * 19));
+  // Schwartz Law: Satisfaction inversely proportional to choices; N=1 lacks agency
+  const satisfactionScore = choicesCount === 1 
+    ? 46 
+    : Math.max(14, Math.round(100 / (1 + (choicesCount - 2) * 0.055)));
+  
+  const decisionFatigue = choicesCount === 1 
+    ? 4 
+    : Math.min(98, Math.round(12 + Math.pow(choicesCount, 0.72) * 3.4));
+  
+  const regretIndex = choicesCount === 1 
+    ? 82 
+    : Math.min(94, Math.round(8 + Math.log(choicesCount) * 19));
 
   return (
     <div 
@@ -46,6 +54,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
           borderBottom: '1px solid var(--border)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
+          transition: 'background-color 200ms ease, border-color 200ms ease',
         }}
       >
         <div
@@ -58,51 +67,23 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             justifyContent: 'space-between',
           }}
         >
-          {/* Logo with dual avatar brand mark (Lemon 'A' + Forest 'R') */}
+          {/* Logo with official SparkDuo icon */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', cursor: 'pointer' }}>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <div 
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--lemon)',
-                  color: '#10261E',
-                  fontWeight: 800,
-                  fontSize: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-headline)',
-                }}
-              >
-                A
-              </div>
-              <div 
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--partner)',
-                  color: '#FFFFFF',
-                  fontWeight: 800,
-                  fontSize: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginLeft: '-8px',
-                  border: '2px solid var(--bg)',
-                  fontFamily: 'var(--font-headline)',
-                }}
-              >
-                R
-              </div>
-            </div>
+            <img
+              src="/logo/sparkduo_logo.png"
+              alt="SparkDuo Logo"
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '8px',
+                objectFit: 'contain',
+              }}
+            />
             <span
               style={{
                 fontFamily: 'var(--font-headline)',
                 fontWeight: 800,
-                fontSize: '1.35rem',
+                fontSize: '1.4rem',
                 letterSpacing: '-0.02em',
                 color: 'var(--ink)',
               }}
@@ -116,7 +97,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '24px',
+              gap: '28px',
             }}
             className="hidden-on-mobile"
           >
@@ -124,18 +105,18 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               The Flawed System
             </a>
             <a href="#paradox" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              The Choice Paradox
+              The Choice Paradox (N=1 vs N=2)
             </a>
-            <a href="#how-it-works" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              How It Works
+            <a href="#weekly-cycle" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
+              1-Week Calm Rhythm
             </a>
             <a href="#manifesto" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
               Our Manifesto
             </a>
           </div>
 
-          {/* Right Action Group */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {/* Right Action Group (NO DEMO BUTTON ON NAVIGATION BAR as requested) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -165,64 +146,45 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   color: '#10261E',
                   border: 'none',
                   borderRadius: 'var(--r-pill)',
-                  padding: '9px 18px',
+                  padding: '9px 20px',
                   fontWeight: 600,
                   fontSize: '14px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 2px 8px rgba(247, 226, 75, 0.3)',
+                  boxShadow: '0 2px 10px rgba(247, 226, 75, 0.3)',
                 }}
               >
                 Go to Sparks <ArrowRight size={15} />
               </button>
             ) : (
-              <>
-                <button
-                  onClick={onDemoLogin}
-                  style={{
-                    backgroundColor: 'transparent',
-                    color: 'var(--ink)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--r-pill)',
-                    padding: '8px 16px',
-                    fontWeight: 500,
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                    transition: 'all 150ms ease',
-                  }}
-                  className="hidden-on-mobile"
-                >
-                  Demo (John Doe)
-                </button>
-                <button
-                  onClick={() => onOpenAuth(false)}
-                  style={{
-                    backgroundColor: 'var(--lemon)',
-                    color: '#10261E',
-                    border: 'none',
-                    borderRadius: 'var(--r-pill)',
-                    padding: '9px 20px',
-                    fontWeight: 600,
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 10px rgba(247, 226, 75, 0.3)',
-                    transition: 'transform 120ms ease',
-                  }}
-                >
-                  Log In
-                </button>
-              </>
+              <button
+                onClick={() => onOpenAuth(false)}
+                style={{
+                  backgroundColor: 'var(--lemon)',
+                  color: '#10261E',
+                  border: 'none',
+                  borderRadius: 'var(--r-pill)',
+                  padding: '9px 22px',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 10px rgba(247, 226, 75, 0.3)',
+                  transition: 'transform 120ms ease',
+                }}
+              >
+                Sign In
+              </button>
             )}
           </div>
         </div>
       </nav>
 
-      {/* 2. HERO SECTION — TINDER-LEVEL MINIMALIST CONFIDENCE */}
+      {/* 2. HERO SECTION */}
       <section style={{ maxWidth: '1160px', margin: '0 auto', padding: '64px 24px 72px', textAlign: 'center' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: 'var(--r-pill)', backgroundColor: 'var(--lemon-tint)', color: 'var(--chip-text)', fontSize: '13px', fontWeight: 600, marginBottom: '24px' }}>
-          <Sparkles size={14} /> The Intentional 2-Choice Dating Platform ($N=2$)
+          <Sparkles size={14} /> The 1-Week Intentional Dating Platform ($N=2$)
         </div>
 
         <h1
@@ -233,7 +195,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             lineHeight: 1.08,
             letterSpacing: '-0.03em',
             color: 'var(--ink)',
-            maxWidth: '900px',
+            maxWidth: '920px',
             margin: '0 auto 24px',
           }}
         >
@@ -261,11 +223,11 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             fontSize: 'clamp(1.05rem, 2vw, 1.25rem)',
             color: 'var(--muted)',
             lineHeight: 1.6,
-            maxWidth: '680px',
+            maxWidth: '700px',
             margin: '0 auto 36px',
           }}
         >
-          Less cataloging, more chemistry. SparkDuo replaces infinite superficial swiping with exactly two curated profiles every 48 hours. No ghosting, no pay-to-win boosts, no slot-machine loops.
+          Less cataloging, more chemistry. SparkDuo replaces infinite superficial swiping with exactly two curated profiles every 7 days. <strong>A calm 1-week cycle means no everyday distraction of checking your phone.</strong>
         </p>
 
         <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '44px' }}>
@@ -276,7 +238,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               color: '#10261E',
               border: 'none',
               borderRadius: 'var(--r-pill)',
-              padding: '16px 32px',
+              padding: '16px 34px',
               fontFamily: 'var(--font-body)',
               fontWeight: 600,
               fontSize: '17px',
@@ -326,17 +288,17 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckCircle2 size={16} color="var(--partner)" /> Exactly 2 choices per 48h
+            <CheckCircle2 size={16} color="var(--partner)" /> Exactly 2 choices per week
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Clock size={16} color="var(--partner)" /> 48-Hour decay timer (zero ghosting)
+            <Calendar size={16} color="var(--partner)" /> 1-Week unhurried cycle (no daily phone addiction)
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ShieldCheck size={16} color="var(--partner)" /> 100% transparent trait mathematics
           </div>
         </div>
 
-        {/* 3. INTERACTIVE HERO DUO PREVIEW CARD (from brand_preview.html) */}
+        {/* 3. INTERACTIVE HERO DUO PREVIEW CARD (1-Week Cycle) */}
         <div style={{ maxWidth: '780px', margin: '48px auto 0', textAlign: 'left' }}>
           <div
             style={{
@@ -350,15 +312,15 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <h2 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '24px', margin: 0, color: 'var(--ink)' }}>
-                  Your Duo is here
+                  Your Weekly Duo is here
                 </h2>
                 <p style={{ margin: '2px 0 0', color: 'var(--muted)', fontSize: '14px' }}>
-                  Two thoughtful humans selected for this cycle. Compare traits, say hello.
+                  Two thoughtful humans selected for this 7-day cycle. Compare traits, say hello.
                 </p>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="chip" style={{ backgroundColor: 'var(--lemon-tint)', color: 'var(--chip-text)', padding: '5px 12px', borderRadius: 'var(--r-pill)', fontSize: '13px', fontWeight: 600 }}>
-                  ⏳ 47h 58m left
+                  ⏳ 6d 22h left in weekly drop
                 </span>
               </div>
             </div>
@@ -528,7 +490,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               </div>
             </div>
 
-            {/* Burgundy Plan Moment Indicator (Brand Rule: burgundy only for the plan moment) */}
+            {/* Burgundy Plan Moment Indicator */}
             {previewPlanUnlocked && (
               <div 
                 style={{
@@ -540,7 +502,6 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   alignItems: 'center',
                   gap: '12px',
                   border: '1px solid rgba(122, 31, 54, 0.2)',
-                  animation: 'pop 400ms var(--spring) both',
                 }}
               >
                 <div 
@@ -560,7 +521,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   ✓
                 </div>
                 <div style={{ flex: 1, fontSize: '14px', color: 'var(--burg-text)', fontWeight: 600 }}>
-                  Mutual Connection Confirmed: 48-Hour Unhurried Window Initiated.
+                  Weekly Connection Confirmed: 1-Week Unhurried Window Initiated.
                 </div>
                 <button
                   onClick={() => onOpenAuth(true)}
@@ -647,7 +608,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               }}
             >
               <div style={{ width: '42px', height: '42px', borderRadius: '50%', backgroundColor: 'var(--tint)', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Flame size={22} color="#D45D43" />
+                <Flame size={22} color="var(--burg)" />
               </div>
               <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '20px', margin: 0, color: 'var(--ink)' }}>
                 The "Designed to Keep You" Business Model
@@ -682,14 +643,14 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 When you have 200 matches sitting in your archive, no single person feels valuable. Conversations die within three messages because people hoard matches without ever intending to meet.
               </p>
               <p style={{ fontSize: '15px', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
-                Ghosting has become the default because infinite replacement illusion makes everyone feel disposable.
+                Ghosting has become the default because the illusion of infinite replacement makes everyone feel disposable.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. THE SCIENCE: THE PARADOX OF CHOICE INTERACTIVE SIMULATOR */}
+      {/* 5. THE SCIENCE: THE PARADOX OF CHOICE INTERACTIVE SIMULATOR (Includes N=1) */}
       <section id="paradox" style={{ borderTop: '1px solid var(--border)', padding: '80px 24px', backgroundColor: 'var(--bg)' }}>
         <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 48px' }}>
@@ -706,10 +667,10 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 color: 'var(--ink)',
               }}
             >
-              The Paradox of Choice: Satisfaction is inversely proportional to your options.
+              The Paradox of Choice: Why N=2 is the Golden Ratio.
             </h2>
             <p style={{ fontSize: '17px', color: 'var(--muted)', lineHeight: 1.6 }}>
-              In seminal psychological research by Barry Schwartz (<em>The Paradox of Choice</em>), subjects presented with 24 options experienced heightened regret, hyper-criticism, and paralysis compared to those choosing between 2 options.
+              In seminal psychological research by Barry Schwartz (<em>The Paradox of Choice</em>), subjects with zero choice ($N=1$) felt no personal agency, while subjects with 50+ options experienced paralysis and buyer's remorse.
             </p>
           </div>
 
@@ -732,29 +693,33 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   Adjust Active Candidate Choices (N):
                 </label>
                 <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '14px' }}>
-                  Drag slider to see how cognitive burnout shifts from SparkDuo ($N=2$) to Tinder ($N=100$)
+                  Slide from N=1 (Zero Choice) to N=2 (SparkDuo) up to N=100 (Tinder/Bumble)
                 </p>
               </div>
               <div 
                 style={{
                   padding: '8px 20px',
                   borderRadius: 'var(--r-pill)',
-                  backgroundColor: choicesCount === 2 ? 'var(--lemon)' : 'var(--tint)',
+                  backgroundColor: choicesCount === 2 ? 'var(--lemon)' : choicesCount === 1 ? 'var(--tint)' : 'var(--tint)',
                   color: choicesCount === 2 ? '#10261E' : 'var(--ink)',
                   fontWeight: 800,
-                  fontSize: '22px',
+                  fontSize: '20px',
                   fontFamily: 'var(--font-headline)',
                 }}
               >
-                {choicesCount === 2 ? 'N = 2 (SparkDuo)' : `N = ${choicesCount} Choices (Tinder/Bumble)`}
+                {choicesCount === 1 
+                  ? 'N = 1 (No Choice / Direct Assignment)' 
+                  : choicesCount === 2 
+                    ? 'N = 2 (The SparkDuo Sweet Spot)' 
+                    : `N = ${choicesCount} Choices (Choice Overload)`}
               </div>
             </div>
 
-            {/* Range Slider */}
+            {/* Range Slider starting from N=1 */}
             <input 
               id={sliderId}
               type="range"
-              min="2"
+              min="1"
               max="100"
               step="1"
               value={choicesCount}
@@ -763,7 +728,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 width: '100%',
                 height: '8px',
                 borderRadius: '8px',
-                accentColor: choicesCount === 2 ? 'var(--partner)' : '#D45D43',
+                accentColor: choicesCount === 2 ? 'var(--partner)' : choicesCount === 1 ? 'var(--muted)' : 'var(--burg)',
                 cursor: 'pointer',
                 marginBottom: '36px',
               }}
@@ -774,70 +739,74 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               {/* Satisfaction Score */}
               <div style={{ padding: '20px', borderRadius: 'var(--r-card)', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
                 <p style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>
-                  Relationship Chemistry & Satisfaction
+                  Perceived Satisfaction & Buy-In
                 </p>
-                <div style={{ fontSize: '36px', fontWeight: 800, fontFamily: 'var(--font-headline)', color: satisfactionScore > 65 ? 'var(--partner)' : '#D45D43' }}>
+                <div style={{ fontSize: '36px', fontWeight: 800, fontFamily: 'var(--font-headline)', color: satisfactionScore > 65 ? 'var(--partner)' : choicesCount === 1 ? 'var(--muted)' : 'var(--burg)' }}>
                   {satisfactionScore}%
                 </div>
                 <div style={{ width: '100%', height: '6px', borderRadius: '3px', backgroundColor: 'var(--border)', marginTop: '8px', overflow: 'hidden' }}>
-                  <div style={{ width: `${satisfactionScore}%`, height: '100%', backgroundColor: satisfactionScore > 65 ? 'var(--partner)' : '#D45D43', transition: 'width 200ms ease' }} />
+                  <div style={{ width: `${satisfactionScore}%`, height: '100%', backgroundColor: satisfactionScore > 65 ? 'var(--partner)' : choicesCount === 1 ? 'var(--muted)' : 'var(--burg)', transition: 'width 200ms ease' }} />
                 </div>
                 <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--muted)' }}>
-                  {choicesCount === 2 ? 'Optimal presence & gratitude' : 'Critical nitpicking & buyer’s remorse'}
+                  {choicesCount === 1 ? 'Low buy-in; feels forced by algorithm' : choicesCount === 2 ? 'Optimal presence & gratitude' : 'Critical nitpicking & buyer’s remorse'}
                 </p>
               </div>
 
               {/* Decision Paralysis */}
               <div style={{ padding: '20px', borderRadius: 'var(--r-card)', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
                 <p style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>
-                  Decision Paralysis & Cognitive Exhaustion
+                  Decision Fatigue & Mental Load
                 </p>
-                <div style={{ fontSize: '36px', fontWeight: 800, fontFamily: 'var(--font-headline)', color: decisionFatigue < 30 ? 'var(--partner)' : '#D45D43' }}>
+                <div style={{ fontSize: '36px', fontWeight: 800, fontFamily: 'var(--font-headline)', color: decisionFatigue < 30 ? 'var(--partner)' : 'var(--burg)' }}>
                   {decisionFatigue}%
                 </div>
                 <div style={{ width: '100%', height: '6px', borderRadius: '3px', backgroundColor: 'var(--border)', marginTop: '8px', overflow: 'hidden' }}>
-                  <div style={{ width: `${decisionFatigue}%`, height: '100%', backgroundColor: decisionFatigue < 30 ? 'var(--partner)' : '#D45D43', transition: 'width 200ms ease' }} />
+                  <div style={{ width: `${decisionFatigue}%`, height: '100%', backgroundColor: decisionFatigue < 30 ? 'var(--partner)' : 'var(--burg)', transition: 'width 200ms ease' }} />
                 </div>
                 <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--muted)' }}>
-                  {choicesCount === 2 ? 'Zero fatigue; relaxed evaluation' : 'Severe mental burnout from infinite cards'}
+                  {choicesCount === 1 ? 'Zero decision made' : choicesCount === 2 ? 'Relaxed evaluation of 2 people' : 'Severe burnout from endless cards'}
                 </p>
               </div>
 
-              {/* Grass is Greener FOMO */}
+              {/* Resentment / Regret */}
               <div style={{ padding: '20px', borderRadius: 'var(--r-card)', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
                 <p style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 600, color: 'var(--muted)' }}>
-                  "Grass is Greener" Regret Syndrome
+                  {choicesCount === 1 ? 'Lack of Agency & Resentment' : 'Regret & "Grass is Greener" FOMO'}
                 </p>
-                <div style={{ fontSize: '36px', fontWeight: 800, fontFamily: 'var(--font-headline)', color: regretIndex < 25 ? 'var(--partner)' : '#D45D43' }}>
+                <div style={{ fontSize: '36px', fontWeight: 800, fontFamily: 'var(--font-headline)', color: regretIndex < 25 ? 'var(--partner)' : 'var(--burg)' }}>
                   {regretIndex}%
                 </div>
                 <div style={{ width: '100%', height: '6px', borderRadius: '3px', backgroundColor: 'var(--border)', marginTop: '8px', overflow: 'hidden' }}>
-                  <div style={{ width: `${regretIndex}%`, height: '100%', backgroundColor: regretIndex < 25 ? 'var(--partner)' : '#D45D43', transition: 'width 200ms ease' }} />
+                  <div style={{ width: `${regretIndex}%`, height: '100%', backgroundColor: regretIndex < 25 ? 'var(--partner)' : 'var(--burg)', transition: 'width 200ms ease' }} />
                 </div>
                 <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--muted)' }}>
-                  {choicesCount === 2 ? 'Committed focus on who is in front of you' : 'Always wondering if a 5% better match is 1 swipe away'}
+                  {choicesCount === 1 ? 'Zero comparison creates resistance' : choicesCount === 2 ? 'Committed investment in chosen match' : 'Constantly wondering if someone better is 1 swipe away'}
                 </p>
               </div>
             </div>
 
-            {/* Scientific Explanation Box */}
+            {/* Scientific Explanation Box based on N */}
             <div 
               style={{
                 backgroundColor: choicesCount === 2 ? 'var(--lemon-tint)' : 'var(--tint)',
                 borderRadius: '16px',
-                padding: '16px 20px',
+                padding: '18px 22px',
                 color: choicesCount === 2 ? 'var(--chip-text)' : 'var(--tag-text)',
                 fontSize: '14px',
                 lineHeight: 1.6,
               }}
             >
-              {choicesCount === 2 ? (
+              {choicesCount === 1 ? (
                 <span>
-                  <strong>The $N=2$ Sweet Spot:</strong> When given exactly two options, human cognition operates at peak discernment. You don't ask "is this person flawless?", you ask "which of these two distinct souls resonates with my values?". This eliminates anxiety and fosters genuine mutual investment.
+                  <strong>N = 1 (Zero Choice / Forced Assignment):</strong> When an app gives you exactly 1 person, you have no choice at all. It feels like an algorithm dictating your love life with zero personal agency. Cognitive research proves humans need at least two distinct paths to feel conviction and personal responsibility for their romantic choices.
+                </span>
+              ) : choicesCount === 2 ? (
+                <span>
+                  <strong>N = 2 (The Intentional Sweet Spot):</strong> When presented with exactly two thoughtful options, cognitive discernment reaches its peak. You don't ask "is this person 100% flawless?", you ask "which of these two distinct souls resonates with my values?". This unlocks deep presence, mutual respect, and genuine chemistry.
                 </span>
               ) : (
                 <span>
-                  <strong>Choice Overload in Action:</strong> At {choicesCount} choices, the brain shifts from human connection into "commodity sorting mode." You unconsciously scan for reasons to disqualify people (an awkward photo angle, a trivial typo) and dread missing out on thousands of unseen profiles.
+                  <strong>N = {choicesCount} (Choice Overload):</strong> At {choicesCount} choices, the human mind enters "catalog sorting mode." You unconsciously seek reasons to disqualify people (an unphotogenic angle, a trivial hobby) and feel chronic FOMO, convinced an ideal partner is just one more swipe away.
                 </span>
               )}
             </div>
@@ -845,12 +814,12 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
         </div>
       </section>
 
-      {/* 6. HOW SPARKDUO WORKS — THE INTENTIONAL ARCHITECTURE */}
-      <section id="how-it-works" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--surface)', padding: '80px 24px' }}>
+      {/* 6. THE 1-WEEK CALM RHYTHM (Point 5: No everyday phone distraction) */}
+      <section id="weekly-cycle" style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--surface)', padding: '80px 24px' }}>
         <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 56px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)' }}>
-              The SparkDuo Architecture
+          <div style={{ textAlign: 'center', maxWidth: '760px', margin: '0 auto 56px' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--partner)' }}>
+              Unhurried 7-Day Cadence
             </span>
             <h2
               style={{
@@ -862,63 +831,50 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 color: 'var(--ink)',
               }}
             >
-              Fewer choices. Real chemistry. Actual dates.
+              Next drop in 1 week: No everyday distraction of checking your phone.
             </h2>
             <p style={{ fontSize: '17px', color: 'var(--muted)', lineHeight: 1.6 }}>
-              Four foundational pillars designed to take you from a digital introduction to sitting across a café table within 48 hours.
+              Dating apps thrive on intermittent dopamine spikes — nudging you to check notifications 20 times a day. SparkDuo replaces notification anxiety with a calm, weekly rhythm.
             </p>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
-            {/* Pillar 1 */}
+            {/* Reason 1 */}
             <div style={{ padding: '28px', backgroundColor: 'var(--bg)', borderRadius: 'var(--r-card)', border: '1px solid var(--border)' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: 'var(--lemon)', color: '#10261E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
-                1
+              <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--lemon)', color: '#10261E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
+                <Calendar size={18} />
               </div>
               <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '20px', margin: '0 0 10px', color: 'var(--ink)' }}>
-                The 48-Hour Smart Duo ($N=2$)
+                One Calm Drop Every 7 Days
               </h3>
               <p style={{ fontSize: '15px', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
-                Every 48 hours, our psychological engine pairs you with exactly two contrasting, deeply compatible candidates. No endless catalog, no infinite queue.
+                You get your curated 2-choice Duo once a week. You don't have to check the app every morning or night wondering if you missed a match.
               </p>
             </div>
 
-            {/* Pillar 2 */}
+            {/* Reason 2 */}
             <div style={{ padding: '28px', backgroundColor: 'var(--bg)', borderRadius: 'var(--r-card)', border: '1px solid var(--border)' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: 'var(--lemon)', color: '#10261E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
-                2
+              <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--lemon)', color: '#10261E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
+                <Clock size={18} />
               </div>
               <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '20px', margin: '0 0 10px', color: 'var(--ink)' }}>
-                Decaying 48h Timer (Zero Ghosting)
+                Space for Thoughtful Replies
               </h3>
               <p style={{ fontSize: '15px', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
-                Matches don't linger for weeks as stale trophies. You have a relaxed 48-hour window to converse, share audio notes, and propose an in-person date before the spark expires.
+                With a full 7-day window, you have space to listen to audio voice notes and reply when you are relaxed, not rushed on a 2-minute subway ride.
               </p>
             </div>
 
-            {/* Pillar 3 */}
+            {/* Reason 3 */}
             <div style={{ padding: '28px', backgroundColor: 'var(--bg)', borderRadius: 'var(--r-card)', border: '1px solid var(--border)' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: 'var(--lemon)', color: '#10261E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
-                3
+              <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'var(--burg)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
+                <Coffee size={18} />
               </div>
               <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '20px', margin: '0 0 10px', color: 'var(--ink)' }}>
-                Transparent Trait Mathematics
+                Natural Progression to In-Person
               </h3>
               <p style={{ fontSize: '15px', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
-                No mysterious black-box AI. Daters inspect the exact 5-dimension psychological trait breakdown: Core Anchor, Conflict Resolution, Weekend Rhythm, and Intent Tier.
-              </p>
-            </div>
-
-            {/* Pillar 4: The Burgundy Moment */}
-            <div style={{ padding: '28px', backgroundColor: 'var(--bg)', borderRadius: 'var(--r-card)', border: '1px solid var(--border)' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: 'var(--burg)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '16px', marginBottom: '16px' }}>
-                4
-              </div>
-              <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '20px', margin: '0 0 10px', color: 'var(--ink)' }}>
-                "It's a Plan" Date Consensus
-              </h3>
-              <p style={{ fontSize: '15px', color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>
-                Instead of awkward "so what do you want to do?", both daters rank 3 low-pressure activities. When consensus aligns, our signature Burgundy badge unlocks: <em>"It's a plan."</em>
+                7 days aligns perfectly with real life: talk early in the week, lock in date consensus by Thursday, and meet for artisanal pour-over or matcha on the weekend.
               </p>
             </div>
           </div>
@@ -948,7 +904,12 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               {
                 feature: 'Profile Volume',
                 old: 'Infinite (200 - 1,000 swipes/day)',
-                spark: 'Exactly 2 curated profiles per 48h',
+                spark: 'Exactly 2 curated profiles per 7 days',
+              },
+              {
+                feature: 'Cycle Cadence',
+                old: 'Hourly notifications & compulsive checks',
+                spark: '1-Week rhythm: zero everyday phone distraction',
               },
               {
                 feature: 'Business Model',
@@ -964,11 +925,6 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 feature: 'Male Experience',
                 old: 'Sub-1% match rate; pay-to-win boost traps',
                 spark: 'Equal visibility, meaningful match velocity',
-              },
-              {
-                feature: 'Ghosting Prevention',
-                old: 'Matches sit indefinitely as archived trophies',
-                spark: '48h decaying timer (+24h grace extension)',
               },
               {
                 feature: 'Matching Algorithm',
@@ -995,7 +951,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               >
                 <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{row.feature}</div>
                 <div style={{ color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <XCircle size={15} color="#D45D43" style={{ flexShrink: 0 }} /> {row.old}
+                  <XCircle size={15} color="var(--burg)" style={{ flexShrink: 0 }} /> {row.old}
                 </div>
                 <div style={{ color: 'var(--ink)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <CheckCircle2 size={15} color="var(--partner)" style={{ flexShrink: 0 }} /> {row.spark}
@@ -1030,7 +986,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               We believe romance cannot survive in a casino. When human beings are reduced to cards to be flipped through in under 800 milliseconds, intimacy is replaced by dopamine withdrawal.
             </p>
             <p>
-              We refuse to build an app that penalizes you for being thoughtful. We refuse to sell you $29.99 boosts to unlock the attention an algorithm suppressed. We refuse to let your matches linger as dead notifications.
+              We refuse to build an app that penalizes you for being thoughtful. We refuse to sell you $29.99 boosts to unlock attention an algorithm suppressed. We refuse to let your matches linger as dead notifications.
             </p>
             <p>
               SparkDuo is built on a quiet radical premise: <strong>Two people, given enough space, time, and mutual intent, can discover whether they belong together.</strong> Everything else is noise.
@@ -1065,19 +1021,16 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
       <footer style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg)', padding: '48px 24px 36px' }}>
         <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <div style={{ width: '22px', height: '22px', borderRadius: '50%', backgroundColor: 'var(--lemon)', color: '#10261E', fontWeight: 800, fontSize: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                A
-              </div>
-              <div style={{ width: '22px', height: '22px', borderRadius: '50%', backgroundColor: 'var(--partner)', color: '#FFFFFF', fontWeight: 800, fontSize: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: '-6px' }}>
-                R
-              </div>
-            </div>
-            <span style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '1.1rem', color: 'var(--ink)' }}>
+            <img
+              src="/logo/sparkduo_logo.png"
+              alt="SparkDuo"
+              style={{ width: '24px', height: '24px', borderRadius: '6px', objectFit: 'contain' }}
+            />
+            <span style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '1.15rem', color: 'var(--ink)' }}>
               SparkDuo
             </span>
             <span style={{ color: 'var(--muted)', fontSize: '13px', marginLeft: '12px' }}>
-              Fewer, better choices. Less cataloging, more chemistry.
+              Fewer, better choices. 1-week intentional rhythm.
             </span>
           </div>
 
@@ -1086,7 +1039,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             <span>•</span>
             <span>Privacy Pledge</span>
             <span>•</span>
-            <span>Zero Ghosting Guarantee</span>
+            <span>Zero Everyday Distraction</span>
           </div>
         </div>
       </footer>

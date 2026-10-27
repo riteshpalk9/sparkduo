@@ -3,24 +3,29 @@ import React from 'react';
 export default function Badge({ children, variant = 'subtle', icon = null, className = '' }) {
   const styles = {
     sage: {
-      backgroundColor: 'rgba(80, 114, 85, 0.1)',
-      color: '#507255',
-      borderColor: 'rgba(80, 114, 85, 0.25)',
+      backgroundColor: 'var(--tint)',
+      color: 'var(--partner)',
+      borderColor: 'var(--border)',
     },
     clay: {
-      backgroundColor: 'rgba(212, 93, 67, 0.12)',
-      color: '#D45D43',
-      borderColor: 'rgba(212, 93, 67, 0.3)',
+      backgroundColor: 'var(--lemon-tint)',
+      color: 'var(--chip-text)',
+      borderColor: 'var(--lemon)',
     },
     ochre: {
-      backgroundColor: 'rgba(226, 160, 63, 0.12)',
-      color: '#B87820',
-      borderColor: 'rgba(226, 160, 63, 0.3)',
+      backgroundColor: 'var(--tint)',
+      color: 'var(--tag-text)',
+      borderColor: 'var(--border)',
     },
     subtle: {
-      backgroundColor: '#EFECE5',
-      color: '#63646B',
-      borderColor: '#E5DFD5',
+      backgroundColor: 'var(--tint)',
+      color: 'var(--muted)',
+      borderColor: 'var(--border)',
+    },
+    burgundy: {
+      backgroundColor: 'var(--burg-tint)',
+      color: 'var(--burg)',
+      borderColor: 'var(--burg)',
     },
   };
 
