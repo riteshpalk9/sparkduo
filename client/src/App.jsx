@@ -34,6 +34,24 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isRegisterInitial, setIsRegisterInitial] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sparkduo_theme');
+      if (saved) return saved;
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('sparkduo_theme', theme);
+    } catch (e) {}
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  };
 
   const setActiveTab = (tab) => {
     const cleanTab = tab === 'chat' ? 'matches' : tab;
@@ -181,71 +199,18 @@ export default function App() {
     );
   }
 
-  // 2. Unauthenticated: Render the Homepage with seamless AuthModal triggers
-  if (!user) {
-    return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--bg)',
-        }}
-      >
-        <Homepage
-          onOpenAuth={(isReg) => {
-            setIsRegisterInitial(isReg);
-            setIsAuthModalOpen(true);
-          }}
-          onDemoLogin={handleDemoLogin}
-          user={null}
-          onGoToApp={() => {
-            setIsRegisterInitial(false);
-            setIsAuthModalOpen(true);
-          }}
-        />
-
-        <AuthModal
-          isOpen={isAuthModalOpen}
-          canClose={true}
-          onClose={() => setIsAuthModalOpen(false)}
-          onAuthSuccess={handleAuthSuccess}
-          initialIsRegister={isRegisterInitial}
-        />
-
-        {toastMessage && (
-          <div
-            style={{
-              position: 'fixed',
-              bottom: '24px',
-              right: '24px',
-              zIndex: 1100,
-              backgroundColor: 'var(--ink)',
-              color: 'var(--bg)',
-              padding: '14px 20px',
-              borderRadius: '16px',
-              boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
-              fontSize: '0.88rem',
-            }}
-          >
-            {toastMessage}
-          </div>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div
       style={{
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#F7F4EE',
-        color: '#1A1B20',
+        backgroundColor: 'var(--bg)',
+        color: 'var(--ink)',
+        transition: 'background-color 200ms ease, color 200ms ease',
       }}
     >
-      {/* Top Main Navigation */}
+      {/* Top Single Header: Handles both logged-in and logged-out states with theme changer */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -253,12 +218,17 @@ export default function App() {
         onToggleMode={handleToggleMode}
         unreadMatchesCount={unreadMatchesCount}
         user={user}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenAuth={(isReg) => {
+          setIsRegisterInitial(Boolean(isReg));
+          setIsAuthModalOpen(true);
+        }}
         onLogout={handleLogout}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
-      {/* Mode Notification Banner if Duo-Only is active */}
-      {mode === 'duo_only' && (
+      {/* Mode Notification Banner if Duo-Only is active (only for logged-in user) */}
+      {user && mode === 'duo_only' && (
         <div
           style={{
             backgroundColor: 'rgba(80, 114, 85, 0.12)',
@@ -322,18 +292,37 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, paddingBottom: '60px' }}>
-        {activeTab === 'home' && (
+      <main style={{ flex: 1, paddingBottom: user ? '60px' : '0' }}>
+        {!user ? (
           <Homepage
             onOpenAuth={(isReg) => {
-              setIsRegisterInitial(isReg);
+              setIsRegisterInitial(Boolean(isReg));
               setIsAuthModalOpen(true);
             }}
             onDemoLogin={handleDemoLogin}
-            user={user}
-            onGoToApp={() => setActiveTab('duo')}
+            user={null}
+            onGoToApp={() => {
+              setIsRegisterInitial(false);
+              setIsAuthModalOpen(true);
+            }}
+            theme={theme}
+            toggleTheme={handleToggleTheme}
           />
-        )}
+        ) : (
+          <>
+            {activeTab === 'home' && (
+              <Homepage
+                onOpenAuth={(isReg) => {
+                  setIsRegisterInitial(Boolean(isReg));
+                  setIsAuthModalOpen(true);
+                }}
+                onDemoLogin={handleDemoLogin}
+                user={user}
+                onGoToApp={() => setActiveTab('duo')}
+                theme={theme}
+                toggleTheme={handleToggleTheme}
+              />
+            )}
 
         {activeTab === 'duo' && (
           <DuoComparisonView
@@ -424,49 +413,82 @@ export default function App() {
             }}
           />
         )}
+          </>
+        )}
       </main>
 
-      {/* Footer with brand info & links to legal docs */}
+      {/* Keeper Single Footer: Enriched with Homepage editorial & legal details */}
       <footer
         style={{
           borderTop: '1px solid var(--border)',
           backgroundColor: 'var(--surface)',
-          padding: '24px 20px 84px',
+          padding: user ? '36px 20px 84px' : '40px 20px 40px',
           textAlign: 'center',
-          fontSize: '0.82rem',
+          fontSize: '0.84rem',
           color: 'var(--muted)',
+          transition: 'background-color 200ms ease, border-color 200ms ease',
         }}
       >
-        <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-headline)', fontSize: '1.1rem', color: 'var(--ink)', fontWeight: 700 }}>
-            <img src="/logo/sparkduo_logo.png" alt="SparkDuo" style={{ width: '20px', height: '20px', borderRadius: '5px' }} />
+        <div style={{ maxWidth: '1080px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
+          {/* Brand Row */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--font-headline)', fontSize: '1.2rem', color: 'var(--ink)', fontWeight: 800 }}>
+            <img src="/logo/sparkduo_logo.png" alt="SparkDuo" style={{ width: '26px', height: '26px', borderRadius: '7px', objectFit: 'contain' }} />
             <span>SparkDuo</span>
-            <span style={{ fontSize: '0.78rem', color: 'var(--muted)', fontWeight: 500 }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600 }}>
               • 1-Week Intentional Dating ($N=2$)
             </span>
           </div>
-          <p style={{ margin: 0 }}>
-            Curated 2-choice introductions, 1-week unhurried cadence, and zero everyday phone distraction.
+
+          <p style={{ margin: 0, maxWidth: '640px', lineHeight: 1.5, color: 'var(--muted)' }}>
+            Fewer, better choices. 1-week intentional rhythm. Zero everyday phone distraction. Curated 2-choice introductions designed for real human connection.
           </p>
-          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '4px' }}>
+
+          {/* Nav & Legal Links */}
+          <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: '4px' }}>
+            {user ? (
+              <button
+                onClick={() => setActiveTab('onboarding')}
+                style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
+              >
+                Re-run Onboarding
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setIsRegisterInitial(false);
+                  setIsAuthModalOpen(true);
+                }}
+                style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
+              >
+                Sign In
+              </button>
+            )}
             <button
-              onClick={() => setActiveTab('onboarding')}
-              style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700 }}
+              onClick={() => {
+                if (user) {
+                  setActiveTab('home');
+                } else {
+                  window.location.hash = 'manifesto';
+                }
+              }}
+              style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 500 }}
             >
-              Re-run Onboarding
+              Our Manifesto
             </button>
-            <a href="/landing.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-              Landing Page
-            </a>
             <a href="/safety.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
               Safety Guidelines
             </a>
             <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-              Privacy Policy
+              Privacy Pledge & Policy
             </a>
             <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
               Terms of Service
             </a>
+          </div>
+
+          {/* Copyright Notice */}
+          <div style={{ fontSize: '0.78rem', color: 'var(--muted)', opacity: 0.85, marginTop: '6px' }}>
+            © 2026 SparkDuo Inc. All rights reserved. • The Intentional Dating Standard ($N=2$)
           </div>
         </div>
       </footer>
@@ -474,8 +496,10 @@ export default function App() {
       {/* Authentication Modal (Sign In / Register / Demo) */}
       <AuthModal
         isOpen={isAuthModalOpen}
+        canClose={true}
         onClose={() => setIsAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
+        initialIsRegister={isRegisterInitial}
       />
     </div>
   );

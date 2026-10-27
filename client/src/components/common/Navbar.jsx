@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Compass } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Compass, Sun, Moon } from 'lucide-react';
 
 export default function Navbar({
   activeTab,
@@ -9,11 +9,13 @@ export default function Navbar({
   unreadMatchesCount = 0,
   user,
   onOpenAuth,
-  onLogout
+  onLogout,
+  theme = 'light',
+  onToggleTheme,
 }) {
   return (
     <>
-      {/* Top Main Navigation Header */}
+      {/* Top Main Navigation Header (Single unified header) */}
       <header
         style={{
           position: 'sticky',
@@ -37,9 +39,16 @@ export default function Navbar({
             gap: '12px',
           }}
         >
-          {/* Brand Logo with actual official logo from client/dist/logo */}
+          {/* Brand Logo */}
           <div
-            onClick={() => setActiveTab('duo')}
+            onClick={() => {
+              if (user && setActiveTab) {
+                setActiveTab('duo');
+              } else if (setActiveTab) {
+                setActiveTab('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -89,200 +98,249 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Desktop Navigation Tabs (Hidden on mobile) */}
-          <nav
-            className="hide-on-mobile"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              backgroundColor: 'var(--tint)',
-              padding: '4px',
-              borderRadius: 'var(--r-pill)',
-              border: '1px solid var(--border)',
-              gap: '4px',
-            }}
-          >
-            <button
-              onClick={() => setActiveTab('duo')}
+          {/* Desktop Navigation: Logged In App Tabs vs Logged Out Editorial Links */}
+          {user ? (
+            <nav
+              className="hide-on-mobile"
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
+                backgroundColor: 'var(--tint)',
+                padding: '4px',
                 borderRadius: 'var(--r-pill)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-body)',
-                transition: 'all 0.15s ease',
-                backgroundColor: activeTab === 'duo' ? 'var(--lemon)' : 'transparent',
-                color: activeTab === 'duo' ? '#10261E' : 'var(--muted)',
-                boxShadow: activeTab === 'duo' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                border: '1px solid var(--border)',
+                gap: '4px',
               }}
             >
-              <Sparkles size={16} />
-              <span>Smart Duo (N=2)</span>
-            </button>
+              <button
+                onClick={() => setActiveTab('duo')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 16px',
+                  borderRadius: 'var(--r-pill)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-body)',
+                  transition: 'all 0.15s ease',
+                  backgroundColor: activeTab === 'duo' ? 'var(--lemon)' : 'transparent',
+                  color: activeTab === 'duo' ? '#10261E' : 'var(--muted)',
+                  boxShadow: activeTab === 'duo' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                }}
+              >
+                <Sparkles size={16} />
+                <span>Smart Duo (N=2)</span>
+              </button>
 
-            {/* Swipe Deck */}
-            <button
-              onClick={() => setActiveTab('deck')}
+              {/* Swipe Deck */}
+              <button
+                onClick={() => setActiveTab('deck')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 16px',
+                  borderRadius: 'var(--r-pill)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-body)',
+                  transition: 'all 0.15s ease',
+                  backgroundColor: activeTab === 'deck' ? 'var(--lemon)' : 'transparent',
+                  color: activeTab === 'deck' ? '#10261E' : 'var(--muted)',
+                  boxShadow: activeTab === 'deck' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                  opacity: mode === 'duo_only' ? 0.6 : 1,
+                }}
+                title={mode === 'duo_only' ? 'Hidden in Duo-Only focus mode' : 'Classic Calibration Deck'}
+              >
+                <Layers size={16} />
+                <span>Swipe Deck</span>
+                {mode === 'duo_only' && (
+                  <span style={{ fontSize: '0.65rem', backgroundColor: 'var(--border)', padding: '2px 6px', borderRadius: '4px' }}>
+                    Paused
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => setActiveTab('matches')}
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 16px',
+                  borderRadius: 'var(--r-pill)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-body)',
+                  transition: 'all 0.15s ease',
+                  backgroundColor: (activeTab === 'matches' || activeTab === 'chat') ? 'var(--lemon)' : 'transparent',
+                  color: (activeTab === 'matches' || activeTab === 'chat') ? '#10261E' : 'var(--muted)',
+                  boxShadow: (activeTab === 'matches' || activeTab === 'chat') ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                }}
+              >
+                <MessageSquare size={16} />
+                <span>Chat & Sparks</span>
+                {unreadMatchesCount > 0 && (
+                  <span
+                    style={{
+                      backgroundColor: 'var(--partner)',
+                      color: '#FFFFFF',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      width: '18px',
+                      height: '18px',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {unreadMatchesCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => setActiveTab('profile')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 16px',
+                  borderRadius: 'var(--r-pill)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-body)',
+                  transition: 'all 0.15s ease',
+                  backgroundColor: activeTab === 'profile' ? 'var(--lemon)' : 'transparent',
+                  color: activeTab === 'profile' ? '#10261E' : 'var(--muted)',
+                  boxShadow: activeTab === 'profile' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                }}
+              >
+                <User size={16} />
+                <span>Profile</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('home')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 16px',
+                  borderRadius: 'var(--r-pill)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-body)',
+                  transition: 'all 0.15s ease',
+                  backgroundColor: activeTab === 'home' ? 'var(--lemon)' : 'transparent',
+                  color: activeTab === 'home' ? '#10261E' : 'var(--muted)',
+                  boxShadow: activeTab === 'home' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                }}
+              >
+                <Compass size={16} />
+                <span>Manifesto</span>
+              </button>
+            </nav>
+          ) : (
+            <div
+              className="hide-on-mobile"
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: 'var(--r-pill)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-body)',
-                transition: 'all 0.15s ease',
-                backgroundColor: activeTab === 'deck' ? 'var(--lemon)' : 'transparent',
-                color: activeTab === 'deck' ? '#10261E' : 'var(--muted)',
-                boxShadow: activeTab === 'deck' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
-                opacity: mode === 'duo_only' ? 0.6 : 1,
-              }}
-              title={mode === 'duo_only' ? 'Hidden in Duo-Only focus mode' : 'Classic Calibration Deck'}
-            >
-              <Layers size={16} />
-              <span>Swipe Deck</span>
-              {mode === 'duo_only' && (
-                <span style={{ fontSize: '0.65rem', backgroundColor: 'var(--border)', padding: '2px 6px', borderRadius: '4px' }}>
-                  Paused
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab('matches')}
-              style={{
-                position: 'relative',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: 'var(--r-pill)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-body)',
-                transition: 'all 0.15s ease',
-                backgroundColor: (activeTab === 'matches' || activeTab === 'chat') ? 'var(--lemon)' : 'transparent',
-                color: (activeTab === 'matches' || activeTab === 'chat') ? '#10261E' : 'var(--muted)',
-                boxShadow: (activeTab === 'matches' || activeTab === 'chat') ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
+                gap: '24px',
               }}
             >
-              <MessageSquare size={16} />
-              <span>Chat & Sparks</span>
-              {unreadMatchesCount > 0 && (
-                <span
-                  style={{
-                    backgroundColor: 'var(--partner)',
-                    color: '#FFFFFF',
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    width: '18px',
-                    height: '18px',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {unreadMatchesCount}
-                </span>
-              )}
-            </button>
+              <a href="#problem" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 500, transition: 'color 150ms' }}>
+                The Flawed System
+              </a>
+              <a href="#paradox" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 500, transition: 'color 150ms' }}>
+                The Choice Paradox
+              </a>
+              <a href="#weekly-cycle" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 500, transition: 'color 150ms' }}>
+                1-Week Calm Rhythm
+              </a>
+              <a href="#manifesto" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '14px', fontWeight: 500, transition: 'color 150ms' }}>
+                Our Manifesto
+              </a>
+            </div>
+          )}
 
-            <button
-              onClick={() => setActiveTab('profile')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: 'var(--r-pill)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-body)',
-                transition: 'all 0.15s ease',
-                backgroundColor: activeTab === 'profile' ? 'var(--lemon)' : 'transparent',
-                color: activeTab === 'profile' ? '#10261E' : 'var(--muted)',
-                boxShadow: activeTab === 'profile' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
-              }}
-            >
-              <User size={16} />
-              <span>Profile</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('home')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
-                borderRadius: 'var(--r-pill)',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-body)',
-                transition: 'all 0.15s ease',
-                backgroundColor: activeTab === 'home' ? 'var(--lemon)' : 'transparent',
-                color: activeTab === 'home' ? '#10261E' : 'var(--muted)',
-                boxShadow: activeTab === 'home' ? '0 2px 8px rgba(247, 226, 75, 0.3)' : 'none',
-              }}
-            >
-              <Compass size={16} />
-              <span>Manifesto</span>
-            </button>
-          </nav>
-
-          {/* Mode Switcher Pill */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: 'var(--surface)',
-              padding: '5px 12px',
-              borderRadius: 'var(--r-pill)',
-              border: '1px solid var(--border)',
-              boxShadow: '0 2px 6px rgba(31, 26, 18, 0.03)',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 600 }}>
-              {mode === 'duo_only' ? '🎯 Duo Focus' : '⚖️ Hybrid'}
-            </span>
-            <button
-              onClick={onToggleMode}
-              style={{
-                padding: '3px 9px',
-                borderRadius: 'var(--r-pill)',
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                border: 'none',
-                cursor: 'pointer',
-                backgroundColor: mode === 'duo_only' ? 'var(--tint)' : 'var(--lemon)',
-                color: '#10261E',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              {mode === 'duo_only' ? 'Hybrid' : 'Focus'}
-            </button>
-          </div>
-
-          {/* User Auth Pill / Login Trigger */}
+          {/* Right Action Controls: Logged In vs Logged Out */}
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+              {/* Mode Switcher Pill */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: 'var(--surface)',
+                  padding: '5px 12px',
+                  borderRadius: 'var(--r-pill)',
+                  border: '1px solid var(--border)',
+                  boxShadow: '0 2px 6px rgba(31, 26, 18, 0.03)',
+                  flexShrink: 0,
+                }}
+              >
+                <span style={{ fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 600 }}>
+                  {mode === 'duo_only' ? '🎯 Duo Focus' : '⚖️ Hybrid'}
+                </span>
+                <button
+                  onClick={onToggleMode}
+                  style={{
+                    padding: '3px 9px',
+                    borderRadius: 'var(--r-pill)',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    border: 'none',
+                    cursor: 'pointer',
+                    backgroundColor: mode === 'duo_only' ? 'var(--tint)' : 'var(--lemon)',
+                    color: '#10261E',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {mode === 'duo_only' ? 'Hybrid' : 'Focus'}
+                </button>
+              </div>
+
+              {/* Theme Changer on Logged In Header */}
+              <button
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--ink)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 150ms ease',
+                  flexShrink: 0,
+                  boxShadow: '0 1px 4px rgba(31, 26, 18, 0.04)',
+                }}
+              >
+                {theme === 'dark' ? <Sun size={17} color="#F7E24B" /> : <Moon size={17} />}
+              </button>
+
+              {/* User Profile Pill */}
               <button
                 onClick={() => setActiveTab('profile')}
                 style={{
@@ -307,6 +365,8 @@ export default function Navbar({
                 />
                 <span className="hide-on-mobile">{user.name?.split(' ')[0]}</span>
               </button>
+
+              {/* Logout Button */}
               <button
                 onClick={onLogout}
                 style={{
@@ -328,103 +388,134 @@ export default function Navbar({
               </button>
             </div>
           ) : (
-            <button
-              onClick={onOpenAuth}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                backgroundColor: 'var(--lemon)',
-                color: '#10261E',
-                border: 'none',
-                padding: '8px 18px',
-                borderRadius: 'var(--r-pill)',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(247, 226, 75, 0.3)',
-              }}
-            >
-              <LogIn size={14} />
-              <span>Sign In</span>
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+              {/* Theme Changer on Logged Out Header */}
+              <button
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--ink)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 150ms ease',
+                  flexShrink: 0,
+                  boxShadow: '0 1px 4px rgba(31, 26, 18, 0.04)',
+                }}
+              >
+                {theme === 'dark' ? <Sun size={17} color="#F7E24B" /> : <Moon size={17} />}
+              </button>
+
+              {/* Sign In Button */}
+              <button
+                onClick={() => onOpenAuth && onOpenAuth(false)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: 'var(--lemon)',
+                  color: '#10261E',
+                  border: 'none',
+                  padding: '8px 18px',
+                  borderRadius: 'var(--r-pill)',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(247, 226, 75, 0.3)',
+                  transition: 'transform 120ms ease',
+                }}
+              >
+                <LogIn size={15} />
+                <span>Sign In</span>
+              </button>
+            </div>
           )}
         </div>
       </header>
 
-      {/* Floating Bottom Navigation Bar for Mobile Screens (<= 768px) */}
-      <nav className="mobile-bottom-bar show-on-mobile" style={{ backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}>
-        <button
-          onClick={() => setActiveTab('duo')}
-          className={`mobile-nav-item ${activeTab === 'duo' ? 'active' : ''}`}
-        >
-          <div className="nav-icon-wrapper">
-            <Sparkles size={18} />
-          </div>
-          <span>Smart Duo</span>
-        </button>
+      {/* Floating Bottom Navigation Bar for Mobile Screens (<= 768px) - Only when logged in */}
+      {user && (
+        <nav className="mobile-bottom-bar show-on-mobile" style={{ backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}>
+          <button
+            onClick={() => setActiveTab('duo')}
+            className={`mobile-nav-item ${activeTab === 'duo' ? 'active' : ''}`}
+          >
+            <div className="nav-icon-wrapper">
+              <Sparkles size={18} />
+            </div>
+            <span>Smart Duo</span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('deck')}
-          className={`mobile-nav-item ${activeTab === 'deck' ? 'active' : ''}`}
-        >
-          <div className="nav-icon-wrapper">
-            <Layers size={18} />
-          </div>
-          <span>{mode === 'duo_only' ? 'Paused' : 'Deck'}</span>
-        </button>
+          <button
+            onClick={() => setActiveTab('deck')}
+            className={`mobile-nav-item ${activeTab === 'deck' ? 'active' : ''}`}
+          >
+            <div className="nav-icon-wrapper">
+              <Layers size={18} />
+            </div>
+            <span>{mode === 'duo_only' ? 'Paused' : 'Deck'}</span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('matches')}
-          className={`mobile-nav-item ${(activeTab === 'matches' || activeTab === 'chat') ? 'active' : ''}`}
-        >
-          <div className="nav-icon-wrapper" style={{ position: 'relative' }}>
-            <MessageSquare size={18} />
-            {unreadMatchesCount > 0 && (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '-2px',
-                  right: '-4px',
-                  backgroundColor: 'var(--partner)',
-                  color: '#FFFFFF',
-                  fontSize: '0.62rem',
-                  fontWeight: 700,
-                  width: '15px',
-                  height: '15px',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {unreadMatchesCount}
-              </span>
-            )}
-          </div>
-          <span>Chat</span>
-        </button>
+          <button
+            onClick={() => setActiveTab('matches')}
+            className={`mobile-nav-item ${(activeTab === 'matches' || activeTab === 'chat') ? 'active' : ''}`}
+          >
+            <div className="nav-icon-wrapper" style={{ position: 'relative' }}>
+              <MessageSquare size={18} />
+              {unreadMatchesCount > 0 && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '-2px',
+                    right: '-4px',
+                    backgroundColor: 'var(--partner)',
+                    color: '#FFFFFF',
+                    fontSize: '0.62rem',
+                    fontWeight: 700,
+                    width: '15px',
+                    height: '15px',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {unreadMatchesCount}
+                </span>
+              )}
+            </div>
+            <span>Chat</span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('profile')}
-          className={`mobile-nav-item ${activeTab === 'profile' ? 'active' : ''}`}
-        >
-          <div className="nav-icon-wrapper">
-            <User size={18} />
-          </div>
-          <span>Profile</span>
-        </button>
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`mobile-nav-item ${activeTab === 'profile' ? 'active' : ''}`}
+          >
+            <div className="nav-icon-wrapper">
+              <User size={18} />
+            </div>
+            <span>Profile</span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('home')}
-          className={`mobile-nav-item ${activeTab === 'home' ? 'active' : ''}`}
-        >
-          <div className="nav-icon-wrapper">
-            <Compass size={18} />
-          </div>
-          <span>About</span>
-        </button>
-      </nav>
+          <button
+            onClick={() => setActiveTab('home')}
+            className={`mobile-nav-item ${activeTab === 'home' ? 'active' : ''}`}
+          >
+            <div className="nav-icon-wrapper">
+              <Compass size={18} />
+            </div>
+            <span>About</span>
+          </button>
+        </nav>
+      )}
     </>
   );
 }
+

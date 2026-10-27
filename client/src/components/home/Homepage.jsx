@@ -5,18 +5,11 @@ import {
   Moon, Sun, Flame, AlertCircle, Calendar, MessageCircle
 } from 'lucide-react';
 
-export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
+export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, theme = 'light', toggleTheme }) {
   const [choicesCount, setChoicesCount] = useState(2);
   const [previewSelectedId, setPreviewSelectedId] = useState(null);
   const [previewPlanUnlocked, setPreviewPlanUnlocked] = useState(false);
-  const [theme, setTheme] = useState('light');
   const sliderId = useId();
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(nextTheme);
-    document.documentElement.setAttribute('data-theme', nextTheme);
-  };
 
   // Calculations for the Paradox of Choice interactive simulator
   // Schwartz Law: Satisfaction inversely proportional to choices; N=1 lacks agency
@@ -44,144 +37,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
         transition: 'background-color 200ms ease, color 200ms ease',
       }}
     >
-      {/* 1. MINIMAL EDITORIAL NAVBAR */}
-      <nav
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 100,
-          backgroundColor: 'var(--bg)',
-          borderBottom: '1px solid var(--border)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          transition: 'background-color 200ms ease, border-color 200ms ease',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: '1160px',
-            margin: '0 auto',
-            padding: '14px 24px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          {/* Logo with official SparkDuo icon */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', cursor: 'pointer' }}>
-            <img
-              src="/logo/sparkduo_logo.png"
-              alt="SparkDuo Logo"
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                objectFit: 'contain',
-              }}
-            />
-            <span
-              style={{
-                fontFamily: 'var(--font-headline)',
-                fontWeight: 800,
-                fontSize: '1.4rem',
-                letterSpacing: '-0.02em',
-                color: 'var(--ink)',
-              }}
-            >
-              SparkDuo
-            </span>
-          </div>
-
-          {/* Desktop Nav Links */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '28px',
-            }}
-            className="hidden-on-mobile"
-          >
-            <a href="#problem" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              The Flawed System
-            </a>
-            <a href="#paradox" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              The Choice Paradox
-            </a>
-            <a href="#weekly-cycle" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              1-Week Calm Rhythm
-            </a>
-            <a href="#manifesto" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              Our Manifesto
-            </a>
-          </div>
-
-          {/* Right Action Group (NO DEMO BUTTON ON NAVIGATION BAR as requested) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle dark mode"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                border: '1px solid var(--border)',
-                backgroundColor: 'var(--surface)',
-                color: 'var(--ink)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                transition: 'all 150ms ease',
-              }}
-            >
-              {theme === 'dark' ? <Sun size={17} color="#F7E24B" /> : <Moon size={17} />}
-            </button>
-
-            {user ? (
-              <button
-                onClick={onGoToApp}
-                style={{
-                  backgroundColor: 'var(--lemon)',
-                  color: '#10261E',
-                  border: 'none',
-                  borderRadius: 'var(--r-pill)',
-                  padding: '9px 20px',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 10px rgba(247, 226, 75, 0.3)',
-                }}
-              >
-                Go to Sparks <ArrowRight size={15} />
-              </button>
-            ) : (
-              <button
-                onClick={() => onOpenAuth(false)}
-                style={{
-                  backgroundColor: 'var(--lemon)',
-                  color: '#10261E',
-                  border: 'none',
-                  borderRadius: 'var(--r-pill)',
-                  padding: '9px 22px',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 10px rgba(247, 226, 75, 0.3)',
-                  transition: 'transform 120ms ease',
-                }}
-              >
-                Sign In
-              </button>
-            )}
-          </div>
-        </div>
-      </nav>
-
-      {/* 2. HERO SECTION */}
+      {/* HERO SECTION */}
       <section style={{ maxWidth: '1160px', margin: '0 auto', padding: '64px 24px 72px', textAlign: 'center' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: 'var(--r-pill)', backgroundColor: 'var(--lemon-tint)', color: 'var(--chip-text)', fontSize: '13px', fontWeight: 600, marginBottom: '24px' }}>
           <Sparkles size={14} /> The 1-Week Intentional Dating Platform ($N=2$)
@@ -1016,33 +872,6 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
           </div>
         </div>
       </section>
-
-      {/* 9. MINIMAL EDITORIAL FOOTER */}
-      <footer style={{ borderTop: '1px solid var(--border)', backgroundColor: 'var(--bg)', padding: '48px 24px 36px' }}>
-        <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img
-              src="/logo/sparkduo_logo.png"
-              alt="SparkDuo"
-              style={{ width: '24px', height: '24px', borderRadius: '6px', objectFit: 'contain' }}
-            />
-            <span style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '1.15rem', color: 'var(--ink)' }}>
-              SparkDuo
-            </span>
-            <span style={{ color: 'var(--muted)', fontSize: '13px', marginLeft: '12px' }}>
-              Fewer, better choices. 1-week intentional rhythm.
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: '20px', fontSize: '13px', color: 'var(--muted)' }}>
-            <span>© 2026 SparkDuo Inc.</span>
-            <span>•</span>
-            <span>Privacy Pledge</span>
-            <span>•</span>
-            <span>Zero Everyday Distraction</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
