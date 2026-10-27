@@ -1,0 +1,9 @@
+{
+  "appId": "app.sparkduo.dating",
+  "appName": "SparkDuo",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "backgroundColor": "#FAF9F6"
+}

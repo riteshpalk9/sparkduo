@@ -14,6 +14,8 @@ import {
   Heart,
   Layers,
   HelpCircle,
+  Smartphone,
+  Download,
 } from 'lucide-react';
 
 export default function NavDrawer({
@@ -58,6 +60,42 @@ export default function NavDrawer({
   const handleNav = (tab) => {
     if (setActiveTab) setActiveTab(tab);
     onClose();
+  };
+
+  const [installPrompt, setInstallPrompt] = React.useState(null);
+  const [isInstalled, setIsInstalled] = React.useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      setIsInstalled(true);
+    }
+
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setInstallPrompt(null);
+        setIsInstalled(true);
+      }
+    } else {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        alert('To install SparkDuo on your device:\n1. Tap the Share button at the bottom of Safari.\n2. Tap "Add to Home Screen".');
+      } else {
+        alert('SparkDuo can be installed on your device!\nOn Chrome/Edge, look for the install icon in your address bar or browser menu.');
+      }
+    }
   };
 
   return (
@@ -487,6 +525,49 @@ export default function NavDrawer({
                   <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
                 </button>
               </div>
+
+              {/* Install App / Add to Home Screen */}
+              {!isInstalled && (
+                <button
+                  onClick={handleInstallApp}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '11px 14px',
+                    borderRadius: '12px',
+                    border: '1px solid var(--lemon)',
+                    backgroundColor: 'var(--tint)',
+                    color: 'var(--ink)',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div
+                      style={{
+                        width: '32px',
+                        height: '32px',
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--lemon)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#10261E',
+                        boxShadow: 'var(--shadow-lemon)',
+                      }}
+                    >
+                      <Smartphone size={16} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 700 }}>Install SparkDuo App</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Add to Home Screen / Desktop</div>
+                    </div>
+                  </div>
+                  <Download size={16} color="var(--ink)" />
+                </button>
+              )}
 
               {/* Safety & Intentional Guidelines */}
               <a

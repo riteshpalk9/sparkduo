@@ -127,7 +127,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               transition: 'all 150ms ease',
             }}
           >
-            Explore as John Doe (1-Click Demo)
+            Explore Demo Account
           </button>
         </div>
 
