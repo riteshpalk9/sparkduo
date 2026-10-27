@@ -6,18 +6,19 @@ import MatchesView from './components/matches/MatchesView';
 import ProfileView from './components/profile/ProfileView';
 import OnboardingWizard from './components/onboarding/OnboardingWizard';
 import AuthModal from './components/auth/AuthModal';
+import Homepage from './components/home/Homepage';
 import { api } from './services/api';
-import { Sparkles, Layers, MessageSquare, User, Info, ShieldCheck, Heart } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, Info, ShieldCheck, Heart, Compass } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTabState] = useState(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.replace('#', '');
-      if (['chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(hash)) {
+      if (['home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(hash)) {
         return hash === 'chat' ? 'matches' : hash;
       }
       const saved = localStorage.getItem('sparkduo_active_tab');
-      if (saved && ['chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(saved)) {
+      if (saved && ['home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(saved)) {
         return saved === 'chat' ? 'matches' : saved;
       }
     }
@@ -32,6 +33,7 @@ export default function App() {
   const [unreadMatchesCount, setUnreadMatchesCount] = useState(0);
   const [toastMessage, setToastMessage] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isRegisterInitial, setIsRegisterInitial] = useState(false);
 
   const setActiveTab = (tab) => {
     const cleanTab = tab === 'chat' ? 'matches' : tab;
@@ -97,6 +99,19 @@ export default function App() {
     localStorage.removeItem('sparkduo_token');
     setUser(null);
     showToast('Signed out of SparkDuo.');
+  };
+
+  const handleDemoLogin = async () => {
+    try {
+      const res = await api.demoLogin();
+      if (res.token) {
+        localStorage.setItem('sparkduo_token', res.token);
+        handleAuthSuccess(res.user, res.token);
+        showToast('Logged in as John Doe (Demo Account)');
+      }
+    } catch (e) {
+      showToast('Demo login failed. Please try again.');
+    }
   };
 
   const loadMatchesCount = async () => {
@@ -171,7 +186,7 @@ export default function App() {
     );
   }
 
-  // 2. Mandatory Auth Gate: No one can enter without logging in!
+  // 2. Unauthenticated: Render the Homepage with seamless AuthModal triggers
   if (!user) {
     return (
       <div
@@ -179,14 +194,30 @@ export default function App() {
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
-          backgroundColor: '#F7F4EE',
+          backgroundColor: 'var(--bg)',
         }}
       >
-        <AuthModal
-          isOpen={true}
-          canClose={false}
-          onAuthSuccess={handleAuthSuccess}
+        <Homepage
+          onOpenAuth={(isReg) => {
+            setIsRegisterInitial(isReg);
+            setIsAuthModalOpen(true);
+          }}
+          onDemoLogin={handleDemoLogin}
+          user={null}
+          onGoToApp={() => {
+            setIsRegisterInitial(false);
+            setIsAuthModalOpen(true);
+          }}
         />
+
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          canClose={true}
+          onClose={() => setIsAuthModalOpen(false)}
+          onAuthSuccess={handleAuthSuccess}
+          initialIsRegister={isRegisterInitial}
+        />
+
         {toastMessage && (
           <div
             style={{
@@ -194,8 +225,8 @@ export default function App() {
               bottom: '24px',
               right: '24px',
               zIndex: 1100,
-              backgroundColor: '#1A1B20',
-              color: '#F7F4EE',
+              backgroundColor: 'var(--ink)',
+              color: 'var(--bg)',
               padding: '14px 20px',
               borderRadius: '16px',
               boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
@@ -297,6 +328,18 @@ export default function App() {
 
       {/* Main Content Area */}
       <main style={{ flex: 1, paddingBottom: '60px' }}>
+        {activeTab === 'home' && (
+          <Homepage
+            onOpenAuth={(isReg) => {
+              setIsRegisterInitial(isReg);
+              setIsAuthModalOpen(true);
+            }}
+            onDemoLogin={handleDemoLogin}
+            user={user}
+            onGoToApp={() => setActiveTab('duo')}
+          />
+        )}
+
         {activeTab === 'duo' && (
           <DuoComparisonView
             onNavigateToMatches={() => setActiveTab('matches')}

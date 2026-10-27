@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { api } from '../../services/api';
 import { Sparkles, Mail, Lock, User, MapPin, Briefcase, X, ArrowRight, Eye, EyeOff, ShieldCheck, Heart } from 'lucide-react';
 
-export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = true }) {
-  const [isRegister, setIsRegister] = useState(false);
+export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = true, initialIsRegister = false }) {
+  const [isRegister, setIsRegister] = useState(initialIsRegister);
+
+  React.useEffect(() => {
+    setIsRegister(initialIsRegister);
+  }, [initialIsRegister, isOpen]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');

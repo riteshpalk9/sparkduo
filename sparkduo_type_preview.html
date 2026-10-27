@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SparkDuo typography options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500&family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10261E; --muted:#587064; --bg:#F4F9F5; --surface:#FFFFFF; --border:#D7E6DB;
+  --lemon:#F7E24B; --lemon-tint:#FFF6B8; --chip-text:#5C4A00; --forest:#1F5F4A; --forest-tint:#E3F0E8; --burgundy:#7A1F36;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#EAF3EE; --muted:#9DB5A8; --bg:#0F1A15; --surface:#17261F; --border:#2A4035;
+    --lemon-tint:#3A3510; --chip-text:#F7E24B; --forest:#7CC4A8; --forest-tint:#1E3A2F; --burgundy:#E08AA0;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#EAF3EE; --muted:#9DB5A8; --bg:#0F1A15; --surface:#17261F; --border:#2A4035;
+  --lemon-tint:#3A3510; --chip-text:#F7E24B; --forest:#7CC4A8; --forest-tint:#1E3A2F; --burgundy:#E08AA0;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1.page{font-size:22px;margin:0 0 6px;font-family:system-ui,sans-serif}
+p.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.opt{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px}
+.tag{font-size:12px;color:var(--muted);margin:0 0 2px;text-transform:uppercase;letter-spacing:.06em}
+.name{font-size:15px;font-weight:500;margin:0 0 14px}
+.avatars{display:flex;margin-bottom:12px}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px}
+.av.a{background:var(--lemon);color:#10261E}
+.av.b{background:#1F5F4A;color:#fff;margin-left:-10px}
+.head{margin:0 0 6px;font-size:28px;line-height:1.1}
+.body{margin:0 0 12px;font-size:16px;color:var(--ink)}
+.chip{display:inline-block;font-size:13px;padding:4px 12px;border-radius:999px;background:var(--lemon-tint);color:var(--chip-text);font-variant-numeric:tabular-nums}
+.btn{margin-top:14px;background:var(--lemon);color:#10261E;text-align:center;padding:12px;border-radius:999px;font-weight:500;font-size:16px}
+.link{margin:12px 0 0;text-align:center;color:var(--forest);font-size:15px}
+.accent{margin:14px 0 0;font-size:14px;color:var(--burgundy)}
+.scale{margin-top:16px;border-top:1px solid var(--border);padding-top:12px;color:var(--muted);font-size:13px}
+/* Option A */
+.A .head{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+.A .body,.A .btn,.A .chip,.A .link{font-family:"DM Sans",system-ui,sans-serif}
+/* Option B */
+.B .head{font-family:"Fraunces",Georgia,serif;font-weight:600}
+.B .body,.B .btn,.B .chip,.B .link{font-family:"Figtree",system-ui,sans-serif}
+/* Option C */
+.C .head{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+.C .body,.C .btn,.C .chip,.C .link{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="page">SparkDuo typography options</h1>
+  <p class="lead">Same screen, three font pairings, shown in the locked colours. Look at the headline, the body text and the timer.</p>
+  <div class="grid">
+
+    <section class="opt A">
+      <p class="tag">Option A</p>
+      <p class="name">Bricolage Grotesque + DM Sans</p>
+      <div class="avatars"><div class="av a">A</div><div class="av b">R</div></div>
+      <h2 class="head">Your Duo is here</h2>
+      <p class="body">Two people picked for you this round. Say hi before the clock runs out.</p>
+      <span class="chip">71h 12m left</span>
+      <div class="btn">Start chat</div>
+      <p class="link">Not for me</p>
+      <p class="accent">It’s a plan, Saturday at 4 pm</p>
+      <p class="scale">Playful grotesque headlines with a clean, friendly body. Most distinctive and least like other dating apps.</p>
+    </section>
+
+    <section class="opt B">
+      <p class="tag">Option B</p>
+      <p class="name">Fraunces + Figtree</p>
+      <div class="avatars"><div class="av a">A</div><div class="av b">R</div></div>
+      <h2 class="head">Your Duo is here</h2>
+      <p class="body">Two people picked for you this round. Say hi before the clock runs out.</p>
+      <span class="chip">71h 12m left</span>
+      <div class="btn">Start chat</div>
+      <p class="link">Not for me</p>
+      <p class="accent">It’s a plan, Saturday at 4 pm</p>
+      <p class="scale">Soft serif headlines. Warm and charming, but serif headlines are the direction Hinge and Tinder are already moving in.</p>
+    </section>
+
+    <section class="opt C">
+      <p class="tag">Option C</p>
+      <p class="name">Plus Jakarta Sans only</p>
+      <div class="avatars"><div class="av a">A</div><div class="av b">R</div></div>
+      <h2 class="head">Your Duo is here</h2>
+      <p class="body">Two people picked for you this round. Say hi before the clock runs out.</p>
+      <span class="chip">71h 12m left</span>
+      <div class="btn">Start chat</div>
+      <p class="link">Not for me</p>
+      <p class="accent">It’s a plan, Saturday at 4 pm</p>
+      <p class="scale">One friendly geometric sans in two weights. Simplest and fastest to load, but the least personality.</p>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

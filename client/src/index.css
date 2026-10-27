@@ -4,24 +4,78 @@
    ============================================================ */
 
 :root {
-  --spark-canvas: #F7F4EE;
-  --spark-dark: #1A1B20;
-  --spark-surface: #FFFFFF;
-  --spark-surface-dark: #24262D;
-  --spark-subtle: #EFECE5;
-  --spark-border: #E5DFD5;
-  --spark-clay: #D45D43;
-  --spark-clay-hover: #BF4F37;
-  --spark-ochre: #E2A03F;
-  --spark-sage: #507255;
-  --spark-tint: #FBECE8;
-  
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  /* Brand Tokens (from brand.md) */
+  --ink: #1F1A12;
+  --muted: #6B6252;
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --border: #E8E5DD;
+  --lemon: #F7E24B;
+  --lemon-hover: #EED739;
+  --lemon-tint: #FFF3B0;
+  --chip-text: #5C4A00;
+  --partner: #1F5F4A;
+  --forest-text: #1F5F4A;
+  --tint: #F0EEE8;
+  --tag-text: #4A4332;
+  --burg: #7A1F36;
+  --burg-text: #7A1F36;
+  --burg-tint: #F6E3E8;
+  --r-card: 24px;
+  --r-input: 14px;
+  --r-sheet: 28px;
+  --r-pill: 9999px;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --std: cubic-bezier(.2, .8, .2, 1);
+  --font-headline: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
 
-  --shadow-card: 0 10px 30px -4px rgba(26, 27, 32, 0.08), 0 2px 6px -1px rgba(26, 27, 32, 0.04);
-  --shadow-spark: 0 16px 36px -6px rgba(212, 93, 67, 0.22);
-  --shadow-ochre: 0 0 24px -2px rgba(226, 160, 63, 0.3);
+  /* Legacy mappings for app compatibility */
+  --spark-canvas: #FAF9F6;
+  --spark-dark: #1F1A12;
+  --spark-surface: #FFFFFF;
+  --spark-surface-dark: #221E16;
+  --spark-subtle: #F0EEE8;
+  --spark-border: #E8E5DD;
+  --spark-clay: #1F5F4A;
+  --spark-clay-hover: #164636;
+  --spark-ochre: #F7E24B;
+  --spark-sage: #1F5F4A;
+  --spark-tint: #FFF3B0;
+  
+  --font-display: "Bricolage Grotesque", Georgia, serif;
+  --font-ui: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  --shadow-card: 0 10px 30px -4px rgba(31, 26, 18, 0.06), 0 2px 6px -1px rgba(31, 26, 18, 0.03);
+  --shadow-spark: 0 16px 36px -6px rgba(31, 95, 74, 0.2);
+  --shadow-lemon: 0 8px 24px -4px rgba(247, 226, 75, 0.35);
+}
+
+[data-theme="dark"], .dark-theme {
+  --ink: #F4EFE2;
+  --muted: #B5AB95;
+  --bg: #181510;
+  --surface: #221E16;
+  --border: #3A3426;
+  --lemon: #F7E24B;
+  --lemon-hover: #FFF176;
+  --lemon-tint: #3A3510;
+  --chip-text: #F7E24B;
+  --partner: #2F7F63;
+  --forest-text: #7CC4A8;
+  --tint: #2C2719;
+  --tag-text: #D9CFB6;
+  --burg: #A8324F;
+  --burg-text: #E8A0B2;
+  --burg-tint: #3A1A24;
+  
+  --spark-canvas: #181510;
+  --spark-dark: #F4EFE2;
+  --spark-surface: #221E16;
+  --spark-surface-dark: #12100C;
+  --spark-subtle: #2C2719;
+  --spark-border: #3A3426;
+  --spark-clay: #7CC4A8;
 }
 
 * {

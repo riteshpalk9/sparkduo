@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Layers, MessageSquare, User, ShieldCheck, Flame, Sliders, LogIn, LogOut } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, ShieldCheck, Flame, Sliders, LogIn, LogOut, Compass } from 'lucide-react';
 
 export default function Navbar({ 
   activeTab, 
@@ -216,6 +216,28 @@ export default function Navbar({
               <User size={16} />
               <span>Profile</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('home')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 16px',
+                borderRadius: '9999px',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                transition: 'all 0.2s',
+                backgroundColor: activeTab === 'home' ? '#FFFFFF' : 'transparent',
+                color: activeTab === 'home' ? 'var(--partner)' : '#63646B',
+                boxShadow: activeTab === 'home' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              }}
+            >
+              <Compass size={16} />
+              <span>Manifesto</span>
+            </button>
           </nav>
 
           {/* Mode Switcher Pill */}
@@ -387,6 +409,16 @@ export default function Navbar({
             <User size={18} />
           </div>
           <span>Profile</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('home')}
+          className={`mobile-nav-item ${activeTab === 'home' ? 'active' : ''}`}
+        >
+          <div className="nav-icon-wrapper">
+            <Compass size={18} />
+          </div>
+          <span>About</span>
         </button>
       </nav>
     </>
