@@ -28,8 +28,8 @@
       }
     },
     "mode": "hybrid",
-    "calibrationProgress": 88,
-    "swipesCount": 7
+    "calibrationProgress": 100,
+    "swipesCount": 8
   },
   "candidates": [
     {
@@ -400,6 +400,12 @@
       "action": "super_spark",
       "userId": "usr_1792843734001",
       "timestamp": "2026-10-27T18:01:30.352Z"
+    },
+    {
+      "candidateId": "maya",
+      "action": "pass",
+      "userId": "usr_john_doe",
+      "timestamp": "2026-10-27T20:05:17.127Z"
     }
   ],
   "duoDrop": {
@@ -2205,8 +2211,8 @@
         }
       },
       "mode": "hybrid",
-      "calibrationProgress": 88,
-      "swipesCount": 7
+      "calibrationProgress": 100,
+      "swipesCount": 8
     },
     "usr_1792844361873": {
       "id": "usr_1792844361873",

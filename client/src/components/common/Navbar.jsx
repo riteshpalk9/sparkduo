@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Sun, Moon } from 'lucide-react';
 
 export default function Navbar({
@@ -13,20 +13,65 @@ export default function Navbar({
   theme = 'light',
   onToggleTheme,
 }) {
+  const [isVisible, setIsVisible] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = Math.max(0, window.scrollY);
+      setIsScrolled(currentScrollY > 20);
+
+      // Always show near top of the page
+      if (currentScrollY <= 60) {
+        setIsVisible(true);
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      // Ignore micro-scroll fluctuations
+      if (Math.abs(currentScrollY - lastScrollY.current) < 8) {
+        return;
+      }
+
+      // Hide when scrolling down, show when scrolling up
+      if (currentScrollY > lastScrollY.current) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Ensure navbar is visible when switching tabs
+  useEffect(() => {
+    setIsVisible(true);
+  }, [activeTab]);
+
   return (
     <>
-      {/* Top Main Navigation Header (Single unified header) */}
+      {/* Top Main Navigation Header (Auto-hiding on scroll down, slides in on scroll up) */}
       <header
         style={{
           position: 'sticky',
           top: 0,
+          left: 0,
+          right: 0,
           zIndex: 50,
           backgroundColor: 'var(--bg)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           borderBottom: '1px solid var(--border)',
           padding: '12px 20px',
-          transition: 'background-color 200ms ease, border-color 200ms ease',
+          transform: isVisible ? 'translateY(0)' : 'translateY(-100%)',
+          transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
+          boxShadow: isScrolled ? '0 4px 20px rgba(0, 0, 0, 0.04)' : 'none',
+          willChange: 'transform',
         }}
       >
         <div
