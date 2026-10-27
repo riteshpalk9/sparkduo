@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Sun, Moon } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Sun, Moon, Menu } from 'lucide-react';
+import NavDrawer from './NavDrawer';
 
 export default function Navbar({
   activeTab,
@@ -11,10 +12,12 @@ export default function Navbar({
   onLogout,
   theme = 'light',
   onToggleTheme,
+  drawerDirection = 'right',
 }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(64);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const headerRef = useRef(null);
   const lastScrollY = useRef(0);
 
@@ -155,7 +158,7 @@ export default function Navbar({
               </span>
               <div
                 style={{
-                  fontSize: '0.65rem',
+                  fontSize: '0.55rem',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   color: 'var(--muted)',
@@ -326,107 +329,9 @@ export default function Navbar({
             </div>
           )}
 
-          {/* Right Action Controls: Logged In vs Logged Out */}
-          {user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-              {/* Theme Changer on Logged In Header */}
-              <button
-                onClick={onToggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  border: '1px solid var(--border)',
-                  backgroundColor: 'var(--surface)',
-                  color: 'var(--ink)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 150ms ease',
-                  flexShrink: 0,
-                  boxShadow: '0 1px 4px rgba(31, 26, 18, 0.04)',
-                }}
-              >
-                {theme === 'dark' ? <Sun size={17} color="#F7E24B" /> : <Moon size={17} />}
-              </button>
-
-              {/* User Profile Pill */}
-              <button
-                onClick={() => setActiveTab('profile')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: 'var(--surface)',
-                  padding: '4px 12px',
-                  borderRadius: 'var(--r-pill)',
-                  border: '1px solid var(--border)',
-                  cursor: 'pointer',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  color: 'var(--ink)',
-                  boxShadow: '0 2px 6px rgba(31, 26, 18, 0.03)',
-                }}
-              >
-                <img
-                  src={user.photo || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80'}
-                  alt={user.name}
-                  style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }}
-                />
-                <span className="hide-on-mobile">{user.name?.split(' ')[0]}</span>
-              </button>
-
-              {/* Logout Button */}
-              <button
-                onClick={onLogout}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--muted)',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  padding: '6px',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                title="Log out"
-              >
-                <LogOut size={16} />
-              </button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-              {/* Theme Changer on Logged Out Header */}
-              <button
-                onClick={onToggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  border: '1px solid var(--border)',
-                  backgroundColor: 'var(--surface)',
-                  color: 'var(--ink)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 150ms ease',
-                  flexShrink: 0,
-                  boxShadow: '0 1px 4px rgba(31, 26, 18, 0.04)',
-                }}
-              >
-                {theme === 'dark' ? <Sun size={17} color="#F7E24B" /> : <Moon size={17} />}
-              </button>
-
-              {/* Sign In Button */}
+          {/* Right Action Controls: Hamburger Drawer Trigger & Auth */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            {!user && (
               <button
                 onClick={() => onOpenAuth && onOpenAuth(false)}
                 style={{
@@ -438,7 +343,7 @@ export default function Navbar({
                   border: 'none',
                   padding: '8px 18px',
                   borderRadius: 'var(--r-pill)',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
                   boxShadow: '0 2px 8px rgba(247, 226, 75, 0.3)',
@@ -448,8 +353,31 @@ export default function Navbar({
                 <LogIn size={15} />
                 <span>Sign In</span>
               </button>
-            </div>
-          )}
+            )}
+
+            {/* Hamburger Option Icon Button */}
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              aria-label="Open side menu"
+              title="Menu & settings"
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--ink)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                transition: 'all 150ms ease',
+                boxShadow: '0 1px 4px rgba(31, 26, 18, 0.04)',
+              }}
+            >
+              <Menu size={20} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -521,6 +449,20 @@ export default function Navbar({
           </button>
         </nav>
       )}
+
+      {/* Side Navigation Drawer */}
+      <NavDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        direction={drawerDirection}
+        user={user}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        onLogout={onLogout}
+        onOpenAuth={onOpenAuth}
+      />
     </>
   );
 }

@@ -169,7 +169,7 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
       {/* Editorial Header */}
       <div style={{ textAlign: 'center', marginBottom: '32px', padding: '0 8px' }}>
         <h2 style={{ fontSize: 'clamp(1.75rem, 4.5vw, 2.4rem)', fontFamily: 'var(--font-headline)', fontWeight: 800, color: 'var(--ink)', marginBottom: '10px', lineHeight: 1.2 }}>
-          The Weekly 2-Choice Sweet Spot ($N = 2$)
+          The Weekly 2-Choice Sweet Spot
         </h2>
         <p style={{ maxWidth: '680px', margin: '0 auto', color: 'var(--muted)', fontSize: 'clamp(0.92rem, 2vw, 1.05rem)', lineHeight: 1.6 }}>
           No endless swiping. No compulsive daily app checks. We introduce you to two deeply vetted candidates every 7 days.
