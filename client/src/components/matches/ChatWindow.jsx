@@ -64,13 +64,10 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       isInitialLoadRef.current = true;
       loadMessages();
       loadDateStatus();
-
-      // Silent polling every 3.5s for real-time reactions and candidate messages
-      pollIntervalRef.current = setInterval(() => {
-        refreshMessagesSilently();
-      }, 3500);
     }
-    return () => clearInterval(pollIntervalRef.current);
+    return () => {
+      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+    };
   }, [match?.id]);
 
   // Cleanly scroll only when message count actually increases or on initial load
@@ -249,6 +246,9 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       );
 
       await api.toggleReaction(match.id, messageId, emoji);
+      if (emoji === '❤️' || emoji === '✨') {
+        setTimeout(refreshMessagesSilently, 1600);
+      }
     } catch (err) {
       console.error('Failed to toggle reaction:', err);
       refreshMessagesSilently();
@@ -1022,6 +1022,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
         consensusActivity={consensusActivity}
         onScheduled={() => {
           refreshMessagesSilently();
+          setTimeout(refreshMessagesSilently, 2000);
         }}
       />
     </div>

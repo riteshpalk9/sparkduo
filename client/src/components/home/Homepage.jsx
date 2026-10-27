@@ -1,7 +1,7 @@
 import React, { useState, useId } from 'react';
-import { 
-  Sparkles, ArrowRight, ShieldCheck, Clock, Users, Heart, 
-  Compass, Coffee, BookOpen, Music, CheckCircle2, XCircle, 
+import {
+  Sparkles, ArrowRight, ShieldCheck, Clock, Users, Heart,
+  Compass, Coffee, BookOpen, Music, CheckCircle2, XCircle,
   Moon, Sun, Flame, AlertCircle, Calendar, MessageCircle
 } from 'lucide-react';
 
@@ -20,20 +20,20 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
 
   // Calculations for the Paradox of Choice interactive simulator
   // Schwartz Law: Satisfaction inversely proportional to choices; N=1 lacks agency
-  const satisfactionScore = choicesCount === 1 
-    ? 46 
+  const satisfactionScore = choicesCount === 1
+    ? 46
     : Math.max(14, Math.round(100 / (1 + (choicesCount - 2) * 0.055)));
-  
-  const decisionFatigue = choicesCount === 1 
-    ? 4 
+
+  const decisionFatigue = choicesCount === 1
+    ? 4
     : Math.min(98, Math.round(12 + Math.pow(choicesCount, 0.72) * 3.4));
-  
-  const regretIndex = choicesCount === 1 
-    ? 82 
+
+  const regretIndex = choicesCount === 1
+    ? 82
     : Math.min(94, Math.round(8 + Math.log(choicesCount) * 19));
 
   return (
-    <div 
+    <div
       className={theme === 'dark' ? 'dark-theme' : ''}
       style={{
         backgroundColor: 'var(--bg)',
@@ -105,7 +105,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               The Flawed System
             </a>
             <a href="#paradox" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
-              The Choice Paradox (N=1 vs N=2)
+              The Choice Paradox
             </a>
             <a href="#weekly-cycle" style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', fontWeight: 500, transition: 'color 150ms' }}>
               1-Week Calm Rhythm
@@ -202,7 +202,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
           Dating apps were built to keep you swiping. <br />
           <span style={{ position: 'relative', display: 'inline-block' }}>
             We were built to get you off your phone.
-            <span 
+            <span
               style={{
                 position: 'absolute',
                 bottom: '4px',
@@ -252,7 +252,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
           >
             Start with a fresh account <ArrowRight size={18} />
           </button>
-          
+
           <button
             onClick={onDemoLogin}
             style={{
@@ -328,7 +328,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             {/* The Duo Candidates Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
               {/* Candidate A: Maya */}
-              <div 
+              <div
                 style={{
                   border: previewSelectedId === 'maya' ? '2px solid var(--lemon)' : '1px solid var(--border)',
                   borderRadius: 'var(--r-card)',
@@ -341,7 +341,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div 
+                  <div
                     style={{
                       width: '44px',
                       height: '44px',
@@ -409,7 +409,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
               </div>
 
               {/* Candidate B: Marcus */}
-              <div 
+              <div
                 style={{
                   border: previewSelectedId === 'marcus' ? '2px solid var(--lemon)' : '1px solid var(--border)',
                   borderRadius: 'var(--r-card)',
@@ -422,7 +422,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div 
+                  <div
                     style={{
                       width: '44px',
                       height: '44px',
@@ -492,7 +492,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
 
             {/* Burgundy Plan Moment Indicator */}
             {previewPlanUnlocked && (
-              <div 
+              <div
                 style={{
                   marginTop: '16px',
                   padding: '12px 18px',
@@ -504,7 +504,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   border: '1px solid rgba(122, 31, 54, 0.2)',
                 }}
               >
-                <div 
+                <div
                   style={{
                     width: '28px',
                     height: '28px',
@@ -686,7 +686,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '14px' }}>
               <div>
-                <label 
+                <label
                   htmlFor={sliderId}
                   style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '20px', color: 'var(--ink)', display: 'block' }}
                 >
@@ -696,7 +696,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   Slide from N=1 (Zero Choice) to N=2 (SparkDuo) up to N=100 (Tinder/Bumble)
                 </p>
               </div>
-              <div 
+              <div
                 style={{
                   padding: '8px 20px',
                   borderRadius: 'var(--r-pill)',
@@ -707,16 +707,16 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
                   fontFamily: 'var(--font-headline)',
                 }}
               >
-                {choicesCount === 1 
-                  ? 'N = 1 (No Choice / Direct Assignment)' 
-                  : choicesCount === 2 
-                    ? 'N = 2 (The SparkDuo Sweet Spot)' 
+                {choicesCount === 1
+                  ? 'N = 1 (No Choice / Direct Assignment)'
+                  : choicesCount === 2
+                    ? 'N = 2 (The SparkDuo Sweet Spot)'
                     : `N = ${choicesCount} Choices (Choice Overload)`}
               </div>
             </div>
 
             {/* Range Slider starting from N=1 */}
-            <input 
+            <input
               id={sliderId}
               type="range"
               min="1"
@@ -786,7 +786,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp }) {
             </div>
 
             {/* Scientific Explanation Box based on N */}
-            <div 
+            <div
               style={{
                 backgroundColor: choicesCount === 2 ? 'var(--lemon-tint)' : 'var(--tint)',
                 borderRadius: '16px',

@@ -69,7 +69,7 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
   let match = null;
   try {
     match = await Match.findOne({ id: matchId }).lean();
-  } catch (e) {}
+  } catch (e) { }
 
   if (!match) {
     const matches = db.getMatches(userId);
@@ -87,7 +87,7 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
   let messages = [];
   try {
     messages = await Message.find({ matchId }).sort({ timestamp: 1 }).lean();
-  } catch (e) {}
+  } catch (e) { }
 
   if (!messages || messages.length === 0) {
     messages = db.getMessages(matchId);
@@ -118,7 +118,7 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
   let match = null;
   try {
     match = await Match.findOne({ id: matchId }).lean();
-  } catch (e) {}
+  } catch (e) { }
   if (!match) {
     match = db.getMatches(userId).find(m => m.id === matchId) || db.getMatches('usr_john_doe').find(m => m.id === matchId);
   }
@@ -137,20 +137,14 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
 
   try {
     await Message.create(userMsgData);
-  } catch (e) {}
+  } catch (e) { }
   const userMsg = db.addMessage(matchId, userMsgData);
 
-  // 2. Select smart contextual reply from candidate's repertoire
+  // 2. Select smart contextual reply based on actual user sentence, candidate persona, and date status
   const candidate = match.candidate;
-  const replies = candidate.simulatedReplies || [
-    "I appreciate your perspective on that! Unhurried conversations make all the difference.",
-    "Totally agree with you on that. Should we pick one of the date activities to meet in person?",
-    "That resonates deeply with me. What's your favorite spot in the neighborhood?"
-  ];
-  const replyIndex = Math.floor(Math.random() * replies.length);
-  const replyText = replies[replyIndex];
+  const replyText = generateSmartCandidateReply(text.trim(), candidate, matchId, db);
 
-  // Simulated candidate reply
+  // Simulated candidate reply with natural typing delay
   setTimeout(async () => {
     const candidateMsgData = {
       matchId,
@@ -160,7 +154,7 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
     };
     try {
       await Message.create(candidateMsgData);
-    } catch (e) {}
+    } catch (e) { }
     db.addMessage(matchId, candidateMsgData);
   }, 1200);
 
@@ -170,6 +164,131 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
     willReply: true
   });
 });
+
+/**
+ * Intelligent contextual response generator for candidates
+ * Understands what sentence the user actually typed and responds in-character
+ */
+function generateSmartCandidateReply(userText, candidate, matchId, db) {
+  const text = (userText || '').toLowerCase().trim();
+  const candName = candidate?.name || 'Your match';
+  const candId = (candidate?.id || '').toLowerCase();
+  const activeInvite = db.getDateInvite(matchId);
+  const isDateConfirmed = activeInvite && activeInvite.status === 'confirmed';
+
+  // 1. If date is already confirmed and user talks about the date/meetup/excited
+  if (isDateConfirmed && (text.includes('date') || text.includes('excited') || text.includes('see you') || text.includes('meet') || text.includes('friday') || text.includes('saturday') || text.includes('sunday') || text.includes('ready') || text.includes('looking forward') || text.includes('venue') || text.includes('calendar'))) {
+    return `I'm genuinely looking forward to it! Meeting at ${activeInvite.venueName} on ${activeInvite.dateTime} is going to be so refreshing. Can't wait ✨🥂`;
+  }
+
+  // 2. Questions about favorite space / spots in the city
+  if (text.includes('favorite space') || text.includes('favorite spot') || text.includes('place in the city') || text.includes('favorite place') || text.includes('space in the city')) {
+    if (candId.includes('maya')) {
+      return "The light court at the Rookery downtown—the way Frank Lloyd Wright's skylight diffuses morning sun through ironwork is pure magic. And for quiet afternoons, City Lit Books in Logan Square. What's your absolute sanctuary space?";
+    }
+    if (candId.includes('julian')) {
+      return "The quiet acoustics of the Fine Arts Building courtyard, and the outdoor bouldering wall at Montrose Beach during sunset. Where do you find yourself drifting when you need to recharge?";
+    }
+    if (candId.includes('elena')) {
+      return "The community greenhouse conservatories and the lakeside prairie trails at dawn. What's your go-to corner of the city?";
+    }
+    if (candId.includes('marcus')) {
+      return "The minimalist acoustics of the MCA galleries during off-peak hours, or quiet record vaults in Pilsen. What space inspires you the most?";
+    }
+    if (candId.includes('sophia')) {
+      return "The rooftop greenhouse in Pilsen overlooking the skyline at golden hour. You can see the whole city breathing. What's your favorite pocket of the city?";
+    }
+    return "There's a quiet corner at the local independent bookstore cafe with natural wood tables where time completely slows down. What's your favorite sanctuary in the city?";
+  }
+
+  // 3. Questions about ceramics, pottery, craft, art
+  if (text.includes('ceramic') || text.includes('clay') || text.includes('pottery') || text.includes('cups') || text.includes('stoneware') || text.includes('porcelain') || text.includes('throw')) {
+    if (candId.includes('maya')) {
+      return "Stoneware all the way! I love raw, unglazed iron-flecked clay with satin white interior slips. There's something deeply grounding about drinking morning pour-overs from a vessel with genuine tactile weight. Do you have a favorite mug or handmade object you use every day?";
+    }
+    return "I love raw, tactile textures—there's so much character in things made patiently with care. Do you appreciate handmade craft?";
+  }
+
+  // 4. Questions about architecture, design, daylight, photography
+  if (text.includes('architecture') || text.includes('daylight') || text.includes('building') || text.includes('draft') || text.includes('loft') || text.includes('photo') || text.includes('design')) {
+    if (candId.includes('maya')) {
+      return "I focus on passive solar layouts and raw materials like reclaimed timber and cast concrete. Daylight changes everything about how a room feels emotionally. With your visual background in architectural photography, how do you think about natural light when capturing a space?";
+    }
+    if (candId.includes('marcus')) {
+      return "Design to me is about sensory calm. We live in such visual and auditory clutter that stripping away the noise creates room to actually think and feel. How does visual composition impact your state of mind?";
+    }
+    return "Design and light shape our emotions so subtly yet profoundly every single day. What kind of spaces or aesthetics make you feel most at ease?";
+  }
+
+  // 5. Questions about science, neuroscience, cello, music, bouldering
+  if (text.includes('neuro') || text.includes('brain') || text.includes('cello') || text.includes('music') || text.includes('science') || text.includes('boulder') || text.includes('climb')) {
+    if (candId.includes('julian')) {
+      return "Bach's Cello Suite No. 1 has this mathematical purity that mirrors neural oscillation patterns so closely. And bouldering forces your brain into pure presence—you can't overthink when you're hanging by three fingers! Do you play any instruments or have a flow-state hobby?";
+    }
+    return "Music and focus have this amazing way of silencing everyday chatter. What's an album or activity that puts you into a complete flow state?";
+  }
+
+  // 6. Greetings ("hi", "hello", "hey", "good morning", "good evening")
+  if (text === 'hi' || text === 'hello' || text === 'hey' || text.startsWith('hey ') || text.startsWith('hi ') || text.startsWith('hello ') || text.includes('good morning') || text.includes('good evening')) {
+    return `Hey John! Great to connect with you. I was really drawn to your visual work and intentional outlook. What caught your eye first when our SparkDuo weekly drop paired us up?`;
+  }
+
+  // 7. Questions like "how are you", "how was your day", "how's your day", "doing today"
+  if (text.includes('how are you') || text.includes("how's your day") || text.includes('how is your day') || text.includes('doing today') || text.includes('how was your day') || text.includes("what's up")) {
+    if (candId.includes('maya')) {
+      return "My day's been lovely! Spent the morning drafting an open-concept timber loft with south-facing skylights, and now taking an unhurried tea break before studio time. How has your day been unfolding?";
+    }
+    if (candId.includes('julian')) {
+      return "Doing really well! Had a great run of data in the lab earlier, and looking forward to an evening cello session. How is your week treating you?";
+    }
+    if (candId.includes('elena')) {
+      return "Restorative and grounded! Took a morning trail walk and checked on the winter vineyard cover crops. How has your day been?";
+    }
+    if (candId.includes('marcus')) {
+      return "Calm and productive! Testing new acoustic baffle textures in the workshop today. How has your day treated you?";
+    }
+    return "Doing really well, thank you for asking! Enjoying an unhurried day and taking things one step at a time. How has yours been going?";
+  }
+
+  // 8. Questions about work / what do you do / career / projects
+  if (text.includes('what do you do') || text.includes('your job') || text.includes('your career') || text.includes('your work') || text.includes('what projects') || text.includes('working on')) {
+    if (candId.includes('maya')) {
+      return "I design residential spaces that maximize daylight by trade, and on weekends I hand-throw stoneware ceramic cups at Penguin Foot studio. What creative projects or visual work have you been immersed in recently?";
+    }
+    if (candId.includes('julian')) {
+      return "I research synaptic plasticity and sensory processing in the lab, and play cello in a chamber quartet on weekends. What's your favorite creative outlet outside of work?";
+    }
+    return `I work in ${candidate.profession.toLowerCase()}, and I try to balance focused craft with slow, intentional living. What projects have been giving you energy lately?`;
+  }
+
+  // 9. Questions about weekend / morning / routine / coffee / pour-over
+  if (text.includes('weekend') || text.includes('morning') || text.includes('coffee') || text.includes('pour-over') || text.includes('routine') || text.includes('saturday') || text.includes('sunday')) {
+    return "My ideal weekend morning is waking up without a sharp alarm, hand-grinding single-origin Ethiopian beans on a Kalita Wave, and sitting in the sun with a notebook before looking at any screens. Are you a slow morning person too?";
+  }
+
+  // 10. Questions about communication style / conflict / dating apps
+  if (text.includes('conflict') || text.includes('communication') || text.includes('direct') || text.includes('dating app') || text.includes('swiping') || text.includes('apps') || text.includes('ghosting')) {
+    return "I value direct, same-day vulnerability so much. Most apps train people to treat matches like disposable options, which is so exhausting. Having a calm 1-week cycle with just 1 intentional person feels completely different. Have you noticed that shift too?";
+  }
+
+  // 11. Asking about meeting / date / hang out
+  if (text.includes('meet') || text.includes('drink') || text.includes('coffee together') || text.includes('hang out') || text.includes('get together') || text.includes('date')) {
+    if (isDateConfirmed) {
+      return `We're already locked in for ${activeInvite.activityTitle} on ${activeInvite.dateTime} at ${activeInvite.venueName}! Really looking forward to it ✨`;
+    }
+    return "I'd really love that! Meeting in person with unhurried time is so much better than weeks of texting. Whenever you feel ready, take a look at the curated date activities above and let's propose a time!";
+  }
+
+  // 12. Contextual fallback: warm, intelligent, mirroring the user's sentence
+  const reflectiveReplies = [
+    `I really appreciate you sharing that. It's so rare to have conversations that feel genuine and deliberate. What drew your curiosity toward that?`,
+    `That resonates deeply with me. Unhurried conversations make all the difference in actually understanding someone. Tell me more about your thoughts on that!`,
+    `That's such a thoughtful perspective! I feel like so much modern interaction rushes past the subtle details. How long have you felt that way?`,
+    `I love that! There's an authentic calm in how you see things. What else gives you that sense of presence?`
+  ];
+  const idx = Math.abs(userText.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)) % reflectiveReplies.length;
+  return reflectiveReplies[idx];
+}
 
 /**
  * POST /api/matches/:matchId/messages/:messageId/react
@@ -212,7 +331,7 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
   let match = null;
   try {
     match = await Match.findOne({ id: matchId }).lean();
-  } catch (e) {}
+  } catch (e) { }
   if (!match) {
     match = db.getMatches().find(m => m.id === matchId);
   }
@@ -236,7 +355,7 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
 
   try {
     await Message.create(voiceMsgData);
-  } catch (e) {}
+  } catch (e) { }
   const voiceMsg = db.addMessage(matchId, voiceMsgData);
 
   // Candidate sends a voice note response!
@@ -253,7 +372,7 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
     };
     try {
       await Message.create(candidateVoice);
-    } catch (e) {}
+    } catch (e) { }
     db.addMessage(matchId, candidateVoice);
   }, 2200);
 
@@ -274,7 +393,7 @@ router.post('/:matchId/extend', optionalAuth, async (req, res) => {
   let match = null;
   try {
     match = await Match.findOne({ id: matchId });
-  } catch (e) {}
+  } catch (e) { }
   if (!match) {
     match = db.getMatches(userId).find(m => m.id === matchId) || db.getMatches('usr_john_doe').find(m => m.id === matchId);
   }

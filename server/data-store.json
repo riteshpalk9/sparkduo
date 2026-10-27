@@ -1031,9 +1031,9 @@
         ]
       },
       "candidateId": "maya",
-      "matchedAt": "2026-10-24T12:20:56.412Z",
-      "expiresAt": "2026-10-26T12:20:56.412Z",
-      "source": "Swipe Deck",
+      "matchedAt": "2026-10-27T12:00:00.000Z",
+      "expiresAt": "2026-11-03T12:00:00.000Z",
+      "source": "Weekly Smart Duo",
       "status": "active",
       "unreadCount": 1
     }
@@ -1043,7 +1043,7 @@
       {
         "id": "msg_m1",
         "sender": "candidate",
-        "text": "Hello John! We were both selected in SparkDuo's 48-hour drop. Really drawn to your appreciation for intentional ceramic craft and daylight design!",
+        "text": "Hello John! We were both selected in SparkDuo's weekly drop. Really drawn to your appreciation for intentional ceramic craft and daylight design!",
         "timestamp": "2026-10-24T05:05:00.000Z",
         "reactions": {
           "✨": [
@@ -1059,24 +1059,7 @@
         "duration": 22,
         "transcript": "Hey John! Thought I'd send a quick voice memo—was just finishing throwing a batch of speckled stoneware mugs at the studio. Would love to hear what projects you're working on!",
         "waveform": [
-          25,
-          65,
-          85,
-          40,
-          95,
-          70,
-          50,
-          90,
-          60,
-          45,
-          75,
-          80,
-          55,
-          35,
-          70,
-          90,
-          60,
-          40
+          25, 65, 85, 40, 95, 70, 50, 90, 60, 45, 75, 80, 55, 35, 70, 90, 60, 40
         ],
         "text": "🎙️ Voice Note (0:22)",
         "timestamp": "2026-10-24T05:12:00.000Z",
@@ -1087,37 +1070,55 @@
         }
       },
       {
-        "id": "msg_1792826603156_qof5",
-        "timestamp": "2026-10-24T07:23:23.156Z",
+        "id": "msg_maya_q1",
+        "timestamp": "2026-10-24T07:23:23.000Z",
+        "reactions": {
+          "✨": [
+            "candidate"
+          ]
+        },
+        "sender": "user",
+        "text": "I noticed you draft daylight architecture—what's your absolute favorite space in the city?"
+      },
+      {
+        "id": "msg_maya_a1",
+        "timestamp": "2026-10-24T07:24:45.000Z",
+        "reactions": {
+          "❤️": [
+            "user"
+          ]
+        },
+        "sender": "candidate",
+        "text": "The light court at the Rookery downtown—the way Frank Lloyd Wright's skylight diffuses morning sun through ironwork is pure magic. And for quiet afternoons, City Lit Books in Logan Square. What's your absolute sanctuary space?"
+      },
+      {
+        "id": "msg_maya_u2",
+        "timestamp": "2026-10-24T08:15:10.000Z",
         "reactions": {},
         "sender": "user",
-        "text": "hi"
+        "text": "Garfield Park Conservatory on rainy mornings, and quiet coffee shops with natural wood tables where you can just sit with a notebook."
       },
       {
-        "id": "msg_1792826604364_mmrt",
-        "timestamp": "2026-10-24T07:23:24.364Z",
-        "reactions": {},
+        "id": "msg_maya_a2",
+        "timestamp": "2026-10-24T08:16:30.000Z",
+        "reactions": {
+          "✨": [
+            "user",
+            "candidate"
+          ]
+        },
         "sender": "candidate",
-        "text": "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork."
+        "text": "Garfield Park Conservatory under the glass roof is heaven. That sounds like such a kindred rhythm! We should definitely check out City Lit Books together."
       },
       {
-        "id": "msg_1792826607966_jh63",
-        "timestamp": "2026-10-24T07:23:27.966Z",
-        "reactions": {},
-        "sender": "user",
-        "text": "hello"
-      },
-      {
-        "id": "msg_1792826609170_5vk9",
-        "timestamp": "2026-10-24T07:23:29.170Z",
-        "reactions": {},
-        "sender": "candidate",
-        "text": "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork."
-      },
-      {
-        "id": "msg_1792835502503_tvtm",
+        "id": "msg_maya_inv1",
         "timestamp": "2026-10-24T09:51:42.503Z",
-        "reactions": {},
+        "reactions": {
+          "🥂": [
+            "user",
+            "candidate"
+          ]
+        },
         "sender": "user",
         "type": "date_invite",
         "text": "📅 Proposed Date: \"Artisanal Pour-Over & Independent Bookstore Stroll\" at City Lit Books & Cafe (Friday 6:00 PM)",
@@ -1128,284 +1129,23 @@
           "dateTime": "Friday 6:00 PM",
           "venueName": "City Lit Books & Cafe",
           "venueAddress": "2523 N Kedzie Blvd, Logan Square",
-          "note": "",
+          "note": "Looking forward to browsing architectural monographs and grabbing pour-overs!",
           "status": "confirmed",
           "proposer": "user",
           "proposedAt": "2026-10-24T09:51:42.501Z"
         }
       },
       {
-        "id": "msg_1792835504315_2zwa",
+        "id": "msg_maya_inv_accept",
         "timestamp": "2026-10-24T09:51:44.315Z",
-        "reactions": {},
-        "sender": "candidate",
-        "text": "That sounds wonderful! Friday 6:00 PM at City Lit Books & Cafe is perfect for me. I've locked it in my calendar ✨🥂"
-      },
-      {
-        "id": "msg_1792835505400_7w5m",
-        "timestamp": "2026-10-24T09:51:45.400Z",
-        "reactions": {},
-        "sender": "system",
-        "text": "🎉 Mutual Date Consensus! You both picked: \"Artisanal Pour-Over & Independent Bookstore Stroll\". Take the next step and propose a time & spot below!",
-        "activity": {
-          "id": "date_maya_1",
-          "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
-          "tag": "Low-Pressure • High Conversation",
-          "icon": "☕",
-          "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
-          "matchNote": "Matches your shared morning energy and creative anchor."
-        }
-      },
-      {
-        "id": "msg_1792835507311_g1dk",
-        "timestamp": "2026-10-24T09:51:47.311Z",
-        "reactions": {},
-        "sender": "system",
-        "text": "🎉 Mutual Date Consensus! You both picked: \"Artisanal Pour-Over & Independent Bookstore Stroll\". Take the next step and propose a time & spot below!",
-        "activity": {
-          "id": "date_maya_1",
-          "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
-          "tag": "Low-Pressure • High Conversation",
-          "icon": "☕",
-          "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
-          "matchNote": "Matches your shared morning energy and creative anchor."
-        }
-      },
-      {
-        "id": "msg_1792835721479_kepk",
-        "timestamp": "2026-10-24T09:55:21.479Z",
-        "reactions": {},
-        "sender": "user",
-        "type": "voice",
-        "duration": 24,
-        "transcript": "Hey Maya Lin, was just listening to the track you recommended—absolutely stunning!",
-        "waveform": [
-          30,
-          65,
-          45,
-          90,
-          75,
-          40,
-          85,
-          95,
-          60,
-          40,
-          70,
-          85,
-          55,
-          30,
-          50,
-          80,
-          60,
-          45
-        ],
-        "text": "🎙️ Voice Note (0:24)"
-      },
-      {
-        "id": "msg_1792835723683_9918",
-        "timestamp": "2026-10-24T09:55:23.683Z",
-        "reactions": {},
-        "sender": "candidate",
-        "type": "voice",
-        "duration": 32,
-        "transcript": "Loved listening to that! So much easier than typing out long paragraphs during the day.",
-        "waveform": [
-          40,
-          80,
-          60,
-          100,
-          85,
-          50,
-          70,
-          90,
-          75,
-          50,
-          85,
-          95,
-          60,
-          45,
-          65,
-          75,
-          50,
-          35
-        ],
-        "text": "🎙️ Voice Note (0:32)"
-      },
-      {
-        "id": "msg_1792835724072_v0zl",
-        "timestamp": "2026-10-24T09:55:24.072Z",
-        "reactions": {},
-        "sender": "user",
-        "type": "voice",
-        "duration": 24,
-        "transcript": "Hey Maya Lin, was just listening to the track you recommended—absolutely stunning!",
-        "waveform": [
-          30,
-          65,
-          45,
-          90,
-          75,
-          40,
-          85,
-          95,
-          60,
-          40,
-          70,
-          85,
-          55,
-          30,
-          50,
-          80,
-          60,
-          45
-        ],
-        "text": "🎙️ Voice Note (0:24)"
-      },
-      {
-        "id": "msg_1792835726282_xsy4",
-        "timestamp": "2026-10-24T09:55:26.282Z",
-        "reactions": {},
-        "sender": "candidate",
-        "type": "voice",
-        "duration": 32,
-        "transcript": "Loved listening to that! So much easier than typing out long paragraphs during the day.",
-        "waveform": [
-          40,
-          80,
-          60,
-          100,
-          85,
-          50,
-          70,
-          90,
-          75,
-          50,
-          85,
-          95,
-          60,
-          45,
-          65,
-          75,
-          50,
-          35
-        ],
-        "text": "🎙️ Voice Note (0:32)"
-      },
-      {
-        "id": "msg_1792836884319_ieex",
-        "timestamp": "2026-10-24T10:14:44.319Z",
-        "reactions": {},
-        "sender": "user",
-        "type": "voice",
-        "duration": 3,
-        "transcript": "Voice memo (3s)",
-        "waveform": [
-          30,
-          65,
-          45,
-          90,
-          75,
-          40,
-          85,
-          95,
-          60,
-          40,
-          70,
-          85,
-          55,
-          30,
-          50,
-          80,
-          60,
-          45
-        ],
-        "text": "🎙️ Voice Note (0:24)"
-      },
-      {
-        "id": "msg_1792836886527_i7b5",
-        "timestamp": "2026-10-24T10:14:46.527Z",
         "reactions": {
-          "✨": [
-            "user",
-            "candidate"
-          ],
           "❤️": [
             "user",
             "candidate"
-          ],
-          "🔥": [
-            "user"
-          ],
-          "☕": [
-            "user"
-          ],
-          "🥂": [
-            "user"
           ]
         },
         "sender": "candidate",
-        "type": "voice",
-        "duration": 32,
-        "transcript": "Loved listening to that! So much easier than typing out long paragraphs during the day.",
-        "waveform": [
-          40,
-          80,
-          60,
-          100,
-          85,
-          50,
-          70,
-          90,
-          75,
-          50,
-          85,
-          95,
-          60,
-          45,
-          65,
-          75,
-          50,
-          35
-        ],
-        "text": "🎙️ Voice Note (0:32)"
-      },
-      {
-        "id": "msg_1793117959627_rnf4",
-        "timestamp": "2026-10-27T16:19:19.627Z",
-        "reactions": {},
-        "sender": "system",
-        "text": "🥂 Date officially confirmed! \"Artisanal Pour-Over & Independent Bookstore Stroll\" at City Lit Books & Cafe on Friday 6:00 PM.",
-        "confirmedInvite": {
-          "id": "inv_1792835502501",
-          "matchId": "match_maya",
-          "activityTitle": "Artisanal Pour-Over & Independent Bookstore Stroll",
-          "dateTime": "Friday 6:00 PM",
-          "venueName": "City Lit Books & Cafe",
-          "venueAddress": "2523 N Kedzie Blvd, Logan Square",
-          "note": "",
-          "status": "confirmed",
-          "proposer": "user",
-          "proposedAt": "2026-10-24T09:51:42.501Z"
-        }
-      },
-      {
-        "id": "msg_1793117960878_jyhx",
-        "timestamp": "2026-10-27T16:19:20.878Z",
-        "reactions": {},
-        "sender": "system",
-        "text": "🥂 Date officially confirmed! \"Artisanal Pour-Over & Independent Bookstore Stroll\" at City Lit Books & Cafe on Friday 6:00 PM.",
-        "confirmedInvite": {
-          "id": "inv_1792835502501",
-          "matchId": "match_maya",
-          "activityTitle": "Artisanal Pour-Over & Independent Bookstore Stroll",
-          "dateTime": "Friday 6:00 PM",
-          "venueName": "City Lit Books & Cafe",
-          "venueAddress": "2523 N Kedzie Blvd, Logan Square",
-          "note": "",
-          "status": "confirmed",
-          "proposer": "user",
-          "proposedAt": "2026-10-24T09:51:42.501Z"
-        }
+        "text": "That sounds wonderful! Friday 6:00 PM at City Lit Books & Cafe is perfect for me. I've locked it in my calendar ✨🥂"
       }
     ],
     "match_marcus": [
@@ -1433,11 +1173,75 @@
     ],
     "match_chloe": [
       {
-        "id": "msg_1792835421815_p2vz",
-        "timestamp": "2026-10-24T09:50:21.815Z",
-        "reactions": {},
+        "id": "msg_chloe_1",
+        "timestamp": "2026-10-27T10:00:00.000Z",
+        "reactions": {
+          "✨": [
+            "user",
+            "candidate"
+          ]
+        },
         "sender": "candidate",
         "text": "Hey John! Really excited we connected. I noticed we both love slow weekend mornings and direct conversations."
+      },
+      {
+        "id": "msg_chloe_2",
+        "timestamp": "2026-10-27T10:15:00.000Z",
+        "reactions": {
+          "🚲": [
+            "candidate"
+          ]
+        },
+        "sender": "user",
+        "text": "Hey Chloe! That lakeshore gravel ride sounds like an amazing morning. What route do you usually take?"
+      },
+      {
+        "id": "msg_chloe_3",
+        "timestamp": "2026-10-27T10:18:00.000Z",
+        "reactions": {
+          "❤️": [
+            "user"
+          ]
+        },
+        "sender": "candidate",
+        "text": "I love cruising down south past Promontory Point when the breeze is calm, and picking up cardamom buns at the pop-up bakery. It's so quiet compared to the north side!"
+      },
+      {
+        "id": "msg_chloe_inv",
+        "timestamp": "2026-10-27T17:31:02.247Z",
+        "reactions": {
+          "🥂": [
+            "user",
+            "candidate"
+          ]
+        },
+        "sender": "user",
+        "type": "date_invite",
+        "text": "📅 Proposed Date: \"Lakeshore Gravel Bike Cruise & Bakery Pitstop\" at South Shore Beach (Saturday 10:30 AM)",
+        "invite": {
+          "id": "inv_1793122262245",
+          "matchId": "match_chloe",
+          "activityTitle": "Lakeshore Gravel Bike Cruise & Bakery Pitstop",
+          "dateTime": "Saturday 10:30 AM",
+          "venueName": "South Shore Cultural Center Beach Cafe",
+          "venueAddress": "7059 S South Shore Dr",
+          "note": "Looking forward to an easy cruise and cardamom buns in the morning sun!",
+          "status": "confirmed",
+          "proposer": "user",
+          "proposedAt": "2026-10-27T17:31:02.245Z"
+        }
+      },
+      {
+        "id": "msg_chloe_accept",
+        "timestamp": "2026-10-27T17:31:04.061Z",
+        "reactions": {
+          "✨": [
+            "user",
+            "candidate"
+          ]
+        },
+        "sender": "candidate",
+        "text": "That sounds wonderful! Saturday 10:30 AM at the South Shore Beach Cafe is locked in my calendar ✨🥂"
       }
     ],
     "match_maya_361873": [
@@ -1557,6 +1361,24 @@
         "matchNote": "Matches your shared morning energy and creative anchor."
       },
       "submittedAt": "2026-10-24T09:51:47.309Z"
+    },
+    "match_chloe": {
+      "userRankings": [
+        "date_chloe_1",
+        "date_chloe_2",
+        "date_chloe_3"
+      ],
+      "candidateTopPick": "date_chloe_1",
+      "hasConsensus": true,
+      "matchedActivity": {
+        "id": "date_chloe_1",
+        "title": "Lakeshore Gravel Bike Cruise & Bakery Pitstop",
+        "tag": "Active Outdoor • Breeze & Sunshine",
+        "icon": "🚲",
+        "description": "Ride along the quiet south lakefront path with fresh cardamom buns at a lakeside pop-up.",
+        "matchNote": "Combines shared active rhythm with relaxed treats."
+      },
+      "submittedAt": "2026-10-27T17:31:04.789Z"
     }
   },
   "dateInvites": {
@@ -1571,6 +1393,18 @@
       "status": "confirmed",
       "proposer": "user",
       "proposedAt": "2026-10-24T09:51:42.501Z"
+    },
+    "match_chloe": {
+      "id": "inv_1793122262245",
+      "matchId": "match_chloe",
+      "activityTitle": "Artisanal Pour-Over & Independent Bookstore Stroll",
+      "dateTime": "Saturday 3:00 PM",
+      "venueName": "Penguin Foot Clay Studio",
+      "venueAddress": "2514 W Armitage Ave, Bucktown",
+      "note": "",
+      "status": "confirmed",
+      "proposer": "user",
+      "proposedAt": "2026-10-27T17:31:02.245Z"
     }
   },
   "users": {
