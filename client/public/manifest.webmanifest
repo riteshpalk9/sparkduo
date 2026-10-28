@@ -3,6 +3,8 @@
   "short_name": "SparkDuo",
   "description": "Artisanal 2-choice introductions, 1-week calm rhythm, and zero everyday distraction.",
   "start_url": "/",
+  "scope": "/",
+  "id": "/",
   "display": "standalone",
   "background_color": "#FAF9F6",
   "theme_color": "#FAF9F6",
