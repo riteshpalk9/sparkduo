@@ -206,7 +206,7 @@ export default function Navbar({
                 }}
               >
                 <Sparkles size={16} />
-                <span>Smart Duo (N=2)</span>
+                <span>Smart Duo</span>
               </button>
 
               {/* Swipe Deck */}
