@@ -3,7 +3,7 @@
  * Interacts with the Node.js/Express backend API on http://localhost:5000/api
  */
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 async function request(endpoint, options = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;

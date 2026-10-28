@@ -13,7 +13,9 @@
     "cap:ios": "vite build && cap add ios && cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.5.3",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",
