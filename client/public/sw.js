@@ -30,8 +30,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Ignore API requests - always network only
-  if (event.request.url.includes('/api/')) return;
+  const url = event.request.url;
+
+  // Do not intercept API, Vite dev internals, or hot-reload modules
+  if (
+    url.includes('/api/') ||
+    url.includes('/@vite/') ||
+    url.includes('/@react-refresh') ||
+    url.includes('hot-update') ||
+    url.includes('/src/')
+  ) {
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
