@@ -211,6 +211,9 @@ export function CallProvider({ children, currentUser }) {
   const [connectionStatus, setConnectionStatus] = useState('');
   const [isSimulatedPeer, setIsSimulatedPeer] = useState(false);
   const [isRemoteVideoOff, setIsRemoteVideoOff] = useState(false);
+  const [videoUpgradeRequest, setVideoUpgradeRequest] = useState(null);
+  const [isWaitingForUpgradeResponse, setIsWaitingForUpgradeResponse] = useState(false);
+  const [upgradeStatusMessage, setUpgradeStatusMessage] = useState(null);
 
   // References to keep callbacks current and track hardware resources
   const peerConnectionRef = useRef(null);
@@ -574,6 +577,28 @@ export function CallProvider({ children, currentUser }) {
       setIsRemoteVideoOff(Boolean(isVideoMuted));
     };
 
+    const handleUpgradeRequest = (data) => {
+      console.log('[Video Upgrade] Received invitation to switch to video:', data);
+      setVideoUpgradeRequest(data);
+      playIncomingChime();
+    };
+
+    const handleUpgradeResponse = async ({ accepted }) => {
+      console.log('[Video Upgrade] Partner responded to upgrade:', accepted);
+      setIsWaitingForUpgradeResponse(false);
+      if (accepted) {
+        setCallType('video');
+        setIsRemoteVideoOff(false);
+        setUpgradeStatusMessage('✨ Video Date accepted!');
+        setTimeout(() => setUpgradeStatusMessage(null), 3500);
+        await turnCameraOn();
+      } else {
+        const partnerName = activeCandidateRef.current?.name || callerData?.callerInfo?.name || 'Partner';
+        setUpgradeStatusMessage(`${partnerName} prefers to keep this on voice for now`);
+        setTimeout(() => setUpgradeStatusMessage(null), 4000);
+      }
+    };
+
     socket.on('call:incoming', handleIncomingCall);
     socket.on('call:accepted', handleCallAccepted);
     socket.on('call:rejected', handleCallRejected);
@@ -582,6 +607,8 @@ export function CallProvider({ children, currentUser }) {
     socket.on('webrtc:answer', handleWebRTCAnswer);
     socket.on('webrtc:ice-candidate', handleWebRTCCandidate);
     socket.on('call:video-toggle', handleRemoteVideoToggle);
+    socket.on('call:upgrade-request', handleUpgradeRequest);
+    socket.on('call:upgrade-response', handleUpgradeResponse);
 
     return () => {
       socket.off('call:incoming', handleIncomingCall);
@@ -592,6 +619,8 @@ export function CallProvider({ children, currentUser }) {
       socket.off('webrtc:answer', handleWebRTCAnswer);
       socket.off('webrtc:ice-candidate', handleWebRTCCandidate);
       socket.off('call:video-toggle', handleRemoteVideoToggle);
+      socket.off('call:upgrade-request', handleUpgradeRequest);
+      socket.off('call:upgrade-response', handleUpgradeResponse);
     };
   }, []);
 
@@ -967,166 +996,254 @@ export function CallProvider({ children, currentUser }) {
   };
 
   /**
-   * In-Call Control: Turn Local Camera On / Off (Google Meet style hardware release)
+   * Helper to turn camera on and connect to WebRTC (used by toggleVideo and upgrade flows)
    */
-  const toggleVideo = async () => {
+  const turnCameraOn = async () => {
     const pc = peerConnectionRef.current;
-    const currentStream = localStreamRef.current;
+    try {
+      const videoStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: isFrontCamera ? 'user' : 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+      });
+      const newVideoTrack = videoStream.getVideoTracks()[0];
+      if (!newVideoTrack) return;
 
-    if (!isVideoMuted) {
-      // -------------------------------------------------------------
-      // CAMERA IS CURRENTLY ON -> TURN OFF & RELEASE HARDWARE
-      // -------------------------------------------------------------
-      // 1. Detach video track from WebRTC senders
+      liveTracksRef.current.add(newVideoTrack);
+
+      let streamObj = localStreamRef.current;
+      if (!streamObj) {
+        streamObj = new MediaStream([newVideoTrack]);
+        localStreamRef.current = streamObj;
+      } else {
+        streamObj.getVideoTracks().forEach((t) => streamObj.removeTrack(t));
+        streamObj.addTrack(newVideoTrack);
+      }
+      setLocalStream(new MediaStream(streamObj.getTracks()));
+      setCallType('video');
+      setIsVideoMuted(false);
+
+      // Attach new video track to WebRTC peer connection & renegotiate if needed
       if (pc) {
-        try {
-          if (typeof pc.getSenders === 'function') {
-            pc.getSenders().forEach((s) => {
-              if (s.track && s.track.kind === 'video') {
-                s.replaceTrack(null);
-              }
-            });
+        let videoTransceiver = null;
+        if (typeof pc.getTransceivers === 'function') {
+          videoTransceiver = pc.getTransceivers().find(
+            (t) => t.receiver?.track?.kind === 'video' || t.sender?.track?.kind === 'video'
+          );
+        }
+
+        let needsRenegotiation = false;
+
+        if (videoTransceiver) {
+          if (videoTransceiver.direction !== 'sendrecv') {
+            videoTransceiver.direction = 'sendrecv';
+            needsRenegotiation = true;
           }
+          if (videoTransceiver.currentDirection !== 'sendrecv') {
+            needsRenegotiation = true;
+          }
+          await videoTransceiver.sender.replaceTrack(newVideoTrack);
+        } else {
           const videoSender = getVideoSender(pc);
           if (videoSender) {
-            await videoSender.replaceTrack(null);
+            await videoSender.replaceTrack(newVideoTrack);
+            needsRenegotiation = true;
+          } else {
+            pc.addTrack(newVideoTrack, streamObj);
+            needsRenegotiation = true;
           }
-        } catch (e) {
-          console.warn('[WebRTC] Error detaching video track:', e);
+        }
+
+        if (needsRenegotiation && pc.signalingState === 'stable') {
+          try {
+            console.log('[WebRTC] Renegotiating SDP offer after turning camera on');
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            const socket = getSocket();
+            const mId = activeMatchRef.current?.id || callerData?.matchId;
+            socket.emit('webrtc:offer', {
+              matchId: mId,
+              sdp: offer,
+              targetUserId: targetUserIdRef.current,
+            });
+          } catch (renegErr) {
+            console.warn('[WebRTC] Renegotiation error on camera toggle:', renegErr);
+          }
         }
       }
 
-      // 2. Completely STOP physical camera hardware tracks across registry & stream
-      // (Releases OS hardware sensor & immediately turns off green privacy indicator)
-      liveTracksRef.current.forEach((track) => {
-        if (track.kind === 'video') {
-          try {
-            track.enabled = false;
-            track.stop();
-          } catch (e) {}
-          liveTracksRef.current.delete(track);
-        }
-      });
-
-      stopCameraPreview();
-
-      if (currentStream) {
-        const videoTracks = currentStream.getVideoTracks();
-        videoTracks.forEach((track) => {
-          try {
-            track.enabled = false;
-            track.stop();
-          } catch (e) {}
-          currentStream.removeTrack(track);
-        });
-        setLocalStream(new MediaStream(currentStream.getTracks()));
-      }
-
-      setIsVideoMuted(true);
-
-      // 3. Notify remote peer of camera mute state in real-time
+      // Notify remote peer to switch to live video in real-time
       try {
         const socket = getSocket();
         const mId = activeMatchRef.current?.id || callerData?.matchId;
         socket.emit('call:video-toggle', {
           matchId: mId,
-          isVideoMuted: true,
+          isVideoMuted: false,
           targetUserId: targetUserIdRef.current,
         });
       } catch (e) {}
+    } catch (err) {
+      console.error('[Video Toggle] Failed to acquire camera:', err);
+    }
+  };
 
-    } else {
-      // -------------------------------------------------------------
-      // CAMERA IS CURRENTLY OFF -> ACQUIRE CAMERA HARDWARE & STREAM
-      // -------------------------------------------------------------
+  /**
+   * Helper to turn camera off and completely release hardware
+   */
+  const turnCameraOff = async () => {
+    const pc = peerConnectionRef.current;
+    const currentStream = localStreamRef.current;
+
+    // 1. Detach video track from WebRTC senders
+    if (pc) {
       try {
-        const videoStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: isFrontCamera ? 'user' : 'environment',
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-        });
-        const newVideoTrack = videoStream.getVideoTracks()[0];
-        if (!newVideoTrack) return;
-
-        liveTracksRef.current.add(newVideoTrack);
-
-        let streamObj = localStreamRef.current;
-        if (!streamObj) {
-          streamObj = new MediaStream([newVideoTrack]);
-          localStreamRef.current = streamObj;
-        } else {
-          streamObj.addTrack(newVideoTrack);
-        }
-        setLocalStream(new MediaStream(streamObj.getTracks()));
-        setCallType('video');
-        setIsVideoMuted(false);
-
-        // Attach new video track to WebRTC peer connection & renegotiate if needed
-        if (pc) {
-          let videoTransceiver = null;
-          if (typeof pc.getTransceivers === 'function') {
-            videoTransceiver = pc.getTransceivers().find(
-              (t) => t.receiver?.track?.kind === 'video' || t.sender?.track?.kind === 'video'
-            );
-          }
-
-          let needsRenegotiation = false;
-
-          if (videoTransceiver) {
-            // Ensure transceiver is set to send and receive
-            if (videoTransceiver.direction !== 'sendrecv') {
-              videoTransceiver.direction = 'sendrecv';
-              needsRenegotiation = true;
+        if (typeof pc.getSenders === 'function') {
+          pc.getSenders().forEach((s) => {
+            if (s.track && s.track.kind === 'video') {
+              s.replaceTrack(null);
             }
-            if (videoTransceiver.currentDirection !== 'sendrecv') {
-              needsRenegotiation = true;
-            }
-            await videoTransceiver.sender.replaceTrack(newVideoTrack);
-          } else {
-            const videoSender = getVideoSender(pc);
-            if (videoSender) {
-              await videoSender.replaceTrack(newVideoTrack);
-              needsRenegotiation = true;
-            } else {
-              pc.addTrack(newVideoTrack, streamObj);
-              needsRenegotiation = true;
-            }
-          }
-
-          // If the connection was not previously negotiated to send video, renegotiate now!
-          if (needsRenegotiation && pc.signalingState === 'stable') {
-            try {
-              console.log('[WebRTC] Renegotiating SDP offer after turning camera on');
-              const offer = await pc.createOffer();
-              await pc.setLocalDescription(offer);
-              const socket = getSocket();
-              const mId = activeMatchRef.current?.id || callerData?.matchId;
-              socket.emit('webrtc:offer', {
-                matchId: mId,
-                sdp: offer,
-                targetUserId: targetUserIdRef.current,
-              });
-            } catch (renegErr) {
-              console.warn('[WebRTC] Renegotiation error on camera toggle:', renegErr);
-            }
-          }
-        }
-
-        // Notify remote peer to switch to live video in real-time
-        try {
-          const socket = getSocket();
-          const mId = activeMatchRef.current?.id || callerData?.matchId;
-          socket.emit('call:video-toggle', {
-            matchId: mId,
-            isVideoMuted: false,
-            targetUserId: targetUserIdRef.current,
           });
-        } catch (e) {}
-      } catch (err) {
-        console.error('[Video Toggle] Failed to acquire camera:', err);
+        }
+        const videoSender = getVideoSender(pc);
+        if (videoSender) {
+          await videoSender.replaceTrack(null);
+        }
+      } catch (e) {
+        console.warn('[WebRTC] Error detaching video track:', e);
       }
+    }
+
+    // 2. Completely STOP physical camera hardware tracks across registry & stream
+    liveTracksRef.current.forEach((track) => {
+      if (track.kind === 'video') {
+        try {
+          track.enabled = false;
+          track.stop();
+        } catch (e) {}
+        liveTracksRef.current.delete(track);
+      }
+    });
+
+    stopCameraPreview();
+
+    if (currentStream) {
+      const videoTracks = currentStream.getVideoTracks();
+      videoTracks.forEach((track) => {
+        try {
+          track.enabled = false;
+          track.stop();
+        } catch (e) {}
+        currentStream.removeTrack(track);
+      });
+      setLocalStream(new MediaStream(currentStream.getTracks()));
+    }
+
+    setIsVideoMuted(true);
+
+    // 3. Notify remote peer of camera mute state in real-time
+    try {
+      const socket = getSocket();
+      const mId = activeMatchRef.current?.id || callerData?.matchId;
+      socket.emit('call:video-toggle', {
+        matchId: mId,
+        isVideoMuted: true,
+        targetUserId: targetUserIdRef.current,
+      });
+    } catch (e) {}
+  };
+
+  /**
+   * Request Upgrade from Voice Call to Video Date (Option 2 invitation flow)
+   */
+  const requestVideoUpgrade = () => {
+    if (isWaitingForUpgradeResponse) return;
+    const socket = getSocket();
+    const mId = activeMatchRef.current?.id || callerData?.matchId;
+    if (!mId) return;
+
+    setIsWaitingForUpgradeResponse(true);
+    setUpgradeStatusMessage('Video invitation sent...');
+
+    // Auto-dismiss waiting indicator after 20s if no response
+    setTimeout(() => {
+      setIsWaitingForUpgradeResponse((prev) => {
+        if (prev) {
+          setUpgradeStatusMessage(null);
+          return false;
+        }
+        return prev;
+      });
+    }, 20000);
+
+    // If simulated AI peer (Maya, Julian, etc.), auto-accept after 2.2s
+    if (isSimulatedPeer) {
+      setTimeout(async () => {
+        setIsWaitingForUpgradeResponse(false);
+        setCallType('video');
+        setIsRemoteVideoOff(false);
+        setUpgradeStatusMessage('✨ Video Date accepted!');
+        setTimeout(() => setUpgradeStatusMessage(null), 3500);
+
+        const simStream = createSimulatedCandidateMedia(activeCandidateRef.current, 'video');
+        simulatedStreamRef.current = simStream;
+        remoteStreamRef.current = simStream;
+        setRemoteStream(simStream);
+
+        await turnCameraOn();
+      }, 2200);
+      return;
+    }
+
+    socket.emit('call:upgrade-request', {
+      matchId: mId,
+      targetUserId: targetUserIdRef.current,
+      callerInfo: {
+        name: currentUser?.name || 'You',
+        photo: currentUser?.photo || '',
+      },
+    });
+  };
+
+  /**
+   * Respond to Video Upgrade Invitation (Accept or Decline)
+   */
+  const respondToVideoUpgrade = async (accept) => {
+    const req = videoUpgradeRequest;
+    setVideoUpgradeRequest(null);
+    const socket = getSocket();
+    const mId = req?.matchId || activeMatchRef.current?.id || callerData?.matchId;
+
+    socket.emit('call:upgrade-response', {
+      matchId: mId,
+      targetUserId: req?.from || targetUserIdRef.current,
+      accepted: Boolean(accept),
+    });
+
+    if (accept) {
+      setCallType('video');
+      setIsRemoteVideoOff(false);
+      setUpgradeStatusMessage('✨ Switched to Video Date!');
+      setTimeout(() => setUpgradeStatusMessage(null), 3500);
+      await turnCameraOn();
+    }
+  };
+
+  /**
+   * In-Call Control: Turn Local Camera On / Off (Google Meet style hardware release)
+   */
+  const toggleVideo = async () => {
+    // If in a voice call, tapping the camera button invites partner to upgrade to Video Date!
+    if (callType === 'audio') {
+      requestVideoUpgrade();
+      return;
+    }
+
+    if (!isVideoMuted) {
+      await turnCameraOff();
+    } else {
+      await turnCameraOn();
     }
   };
 
@@ -1291,6 +1408,9 @@ export function CallProvider({ children, currentUser }) {
       setConnectionStatus('');
       setIsSimulatedPeer(false);
       setIsRemoteVideoOff(false);
+      setVideoUpgradeRequest(null);
+      setIsWaitingForUpgradeResponse(false);
+      setUpgradeStatusMessage(null);
       targetUserIdRef.current = null;
     };
 
@@ -1320,6 +1440,9 @@ export function CallProvider({ children, currentUser }) {
         callDuration,
         connectionStatus,
         isSimulatedPeer,
+        videoUpgradeRequest,
+        isWaitingForUpgradeResponse,
+        upgradeStatusMessage,
         startCall,
         acceptCall,
         rejectCall,
@@ -1327,6 +1450,8 @@ export function CallProvider({ children, currentUser }) {
         toggleMute,
         toggleVideo,
         flipCamera,
+        requestVideoUpgrade,
+        respondToVideoUpgrade,
         startCameraPreview,
         stopCameraPreview,
       }}

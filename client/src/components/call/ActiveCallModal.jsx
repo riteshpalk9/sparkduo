@@ -31,6 +31,10 @@ export default function ActiveCallModal() {
     callDuration,
     connectionStatus,
     isSimulatedPeer,
+    videoUpgradeRequest,
+    isWaitingForUpgradeResponse,
+    upgradeStatusMessage,
+    respondToVideoUpgrade,
     endCall,
     toggleMute,
     toggleVideo,
@@ -200,6 +204,35 @@ export default function ActiveCallModal() {
           <span>{isConnecting ? 'Calling' : formatDuration(callDuration)}</span>
         </div>
       </div>
+
+      {/* Upgrade to Video Date Status Notification Pill */}
+      {upgradeStatusMessage && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '86px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            padding: '10px 22px',
+            backgroundColor: 'rgba(26, 27, 32, 0.94)',
+            backdropFilter: 'blur(16px)',
+            borderRadius: 'var(--r-pill)',
+            border: '1px solid rgba(247, 226, 75, 0.45)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+            color: '#FAF9F6',
+            fontSize: '0.86rem',
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            zIndex: 60,
+            animation: 'fadeIn 0.2s ease',
+          }}
+        >
+          <Sparkles size={16} color="var(--lemon)" />
+          <span>{upgradeStatusMessage}</span>
+        </div>
+      )}
 
       {/* Dedicated Remote Audio Player (Ensures incoming voice is ALWAYS heard in all modes) */}
       <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: 'none' }} />
@@ -406,6 +439,111 @@ export default function ActiveCallModal() {
         )}
       </div>
 
+      {/* Video Date Upgrade Invitation Card (Option 2 consent-first UX) */}
+      {videoUpgradeRequest && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '124px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '92%',
+            maxWidth: '430px',
+            backgroundColor: '#1C1D22',
+            borderRadius: '24px',
+            border: '2px solid var(--lemon)',
+            boxShadow: '0 24px 60px rgba(0,0,0,0.8)',
+            padding: '22px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            zIndex: 100,
+            animation: 'modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        >
+          <div
+            style={{
+              width: '46px',
+              height: '46px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(247, 226, 75, 0.15)',
+              border: '1.5px solid var(--lemon)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--lemon)',
+              marginBottom: '12px',
+            }}
+          >
+            <Video size={24} />
+          </div>
+          <h4
+            style={{
+              fontFamily: 'var(--font-headline)',
+              fontSize: '1.14rem',
+              fontWeight: 800,
+              color: '#FAF9F6',
+              margin: '0 0 6px',
+            }}
+          >
+            Switch to a Video Date? ✨
+          </h4>
+          <p
+            style={{
+              fontSize: '0.84rem',
+              color: '#B0B1B6',
+              margin: '0 0 18px',
+              lineHeight: 1.45,
+            }}
+          >
+            {partner.name} invited you to turn on cameras and see each other face-to-face.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+            <button
+              onClick={() => respondToVideoUpgrade(false)}
+              style={{
+                flex: 1,
+                padding: '12px',
+                borderRadius: 'var(--r-pill)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                color: '#FAF9F6',
+                fontSize: '0.86rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              Stay on Voice
+            </button>
+            <button
+              onClick={() => respondToVideoUpgrade(true)}
+              style={{
+                flex: 1.3,
+                padding: '12px',
+                borderRadius: 'var(--r-pill)',
+                border: 'none',
+                backgroundColor: 'var(--lemon)',
+                color: 'var(--ink)',
+                fontSize: '0.88rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: 'var(--shadow-lemon)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <Video size={16} />
+              <span>Switch to Video</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* SparkDuo Icebreaker Prompts Drawer (For awkward silences) */}
       <div
         style={{
@@ -523,26 +661,57 @@ export default function ActiveCallModal() {
           {isMicMuted ? <MicOff size={22} /> : <Mic size={22} />}
         </button>
 
-        {/* Video Toggle Button (Turn camera on/off) */}
+        {/* Video Toggle Button (Turn camera on/off or Invite to Video Date) */}
         <button
           onClick={toggleVideo}
-          title={isVideoMuted ? 'Turn Camera On' : 'Turn Camera Off'}
+          title={
+            callType === 'audio'
+              ? isWaitingForUpgradeResponse
+                ? 'Waiting for partner response...'
+                : 'Invite to Switch to Video Date'
+              : isVideoMuted
+              ? 'Turn Camera On'
+              : 'Turn Camera Off'
+          }
           style={{
             width: '56px',
             height: '56px',
             borderRadius: '50%',
-            border: 'none',
-            backgroundColor: isVideoMuted ? '#E03131' : 'rgba(255, 255, 255, 0.16)',
+            border: isWaitingForUpgradeResponse ? '2px solid var(--lemon)' : 'none',
+            backgroundColor:
+              callType === 'audio'
+                ? isWaitingForUpgradeResponse
+                  ? 'rgba(247, 226, 75, 0.22)'
+                  : 'rgba(255, 255, 255, 0.16)'
+                : isVideoMuted
+                ? '#E03131'
+                : 'rgba(255, 255, 255, 0.16)',
             color: '#FFFFFF',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-            transition: 'all 0.15s ease',
+            boxShadow: isWaitingForUpgradeResponse
+              ? '0 0 20px rgba(247, 226, 75, 0.5)'
+              : '0 8px 24px rgba(0,0,0,0.3)',
+            transition: 'all 0.18s ease',
+            position: 'relative',
           }}
         >
-          {isVideoMuted ? <VideoOff size={22} /> : <Video size={22} />}
+          {callType === 'audio' ? (
+            <>
+              <Video size={22} color={isWaitingForUpgradeResponse ? 'var(--lemon)' : '#FFFFFF'} />
+              <Sparkles
+                size={12}
+                color="var(--lemon)"
+                style={{ position: 'absolute', top: '10px', right: '10px' }}
+              />
+            </>
+          ) : isVideoMuted ? (
+            <VideoOff size={22} />
+          ) : (
+            <Video size={22} />
+          )}
         </button>
 
         {/* Flip Camera Button (mobile front/back) */}

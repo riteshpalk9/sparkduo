@@ -204,7 +204,38 @@ export function initSocketService(httpServer) {
       }
     });
 
-    // 8. Call End (Hang up)
+    // 8. In-Call Video Upgrade Request (Voice -> Video Date Invitation)
+    socket.on('call:upgrade-request', ({ matchId, targetUserId, callerInfo }) => {
+      console.log(`[Video Upgrade Request] User ${userId} requested upgrade to video in match ${matchId}`);
+      const callData = activeCalls.get(matchId);
+      const target = targetUserId || (callData?.callerId === userId ? callData?.calleeId : callData?.callerId);
+      const payload = { matchId, from: userId, callerInfo };
+
+      socket.to(`call_${matchId}`).emit('call:upgrade-request', payload);
+      socket.to(`match_${matchId}`).emit('call:upgrade-request', payload);
+      if (target) {
+        socket.to(`user_${target}`).emit('call:upgrade-request', payload);
+      }
+    });
+
+    // 9. In-Call Video Upgrade Response (Partner Accepts or Declines)
+    socket.on('call:upgrade-response', ({ matchId, targetUserId, accepted }) => {
+      console.log(`[Video Upgrade Response] User ${userId} responded to upgrade (accepted: ${accepted}) in match ${matchId}`);
+      const callData = activeCalls.get(matchId);
+      if (callData && accepted) {
+        callData.callType = 'video';
+      }
+      const target = targetUserId || (callData?.callerId === userId ? callData?.calleeId : callData?.callerId);
+      const payload = { matchId, from: userId, accepted: Boolean(accepted) };
+
+      socket.to(`call_${matchId}`).emit('call:upgrade-response', payload);
+      socket.to(`match_${matchId}`).emit('call:upgrade-response', payload);
+      if (target) {
+        socket.to(`user_${target}`).emit('call:upgrade-response', payload);
+      }
+    });
+
+    // 10. Call End (Hang up)
     socket.on('call:end', async ({ matchId, duration = 0, callType = 'video' }) => {
       console.log(`[Call End] Match ${matchId} ended (duration: ${duration}s)`);
       const callData = activeCalls.get(matchId);
