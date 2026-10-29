@@ -2,9 +2,5 @@
   "appId": "app.sparkduo.dating",
   "appName": "SparkDuo",
   "webDir": "dist",
-  "server": {
-    "url": "http://10.61.164.235:5173",
-    "cleartext": true
-  },
   "backgroundColor": "#FAF9F6"
 }
