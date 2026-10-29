@@ -3,7 +3,30 @@
  * Interacts with the Node.js/Express backend API on http://localhost:5000/api
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+// Dynamically determine the backend API base URL
+const getApiBaseUrl = () => {
+  // 1. Explicit production/staging URL via environment variable
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+
+  // 2. Running inside native Android / iOS Capacitor APK wrapper
+  const isCapacitor = typeof window !== 'undefined' && (
+    window.Capacitor?.isNativePlatform?.() ||
+    window.location.protocol === 'capacitor:' ||
+    (window.location.hostname === 'localhost' && !window.location.port)
+  );
+
+  if (isCapacitor) {
+    // When inside phone app, connect directly to PC backend over local network
+    return 'http://10.61.164.235:5000/api';
+  }
+
+  // 3. Web browser (proxied by Vite or relative domain)
+  return '/api';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 async function request(endpoint, options = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
@@ -20,11 +43,19 @@ async function request(endpoint, options = {}) {
 
   try {
     const res = await fetch(`${API_BASE_URL}${endpoint}`, config);
-    if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.error || `HTTP error ${res.status}`);
+    const contentType = res.headers.get('content-type') || '';
+
+    if (!contentType.includes('application/json')) {
+      const errorHtml = await res.text().catch(() => '');
+      console.error(`Non-JSON response from ${API_BASE_URL}${endpoint}:`, errorHtml.slice(0, 150));
+      throw new Error(`Cannot reach backend at ${API_BASE_URL}. Ensure your phone and PC are on the same Wi-Fi.`);
     }
-    return await res.json();
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `HTTP error ${res.status}`);
+    }
+    return data;
   } catch (err) {
     console.error(`API Error on ${endpoint}:`, err);
     throw err;
