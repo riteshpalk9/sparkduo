@@ -18,13 +18,18 @@ import {
   Heart,
   CheckCheck,
   Trash2,
-  Square
+  Square,
+  Phone,
+  Video
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useCall } from '../../context/CallContext';
+import { getSocket } from '../../services/socket';
 
 const EMOJI_OPTIONS = ['❤️', '🔥', '✨', '☕', '🥂'];
 
 export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
+  const { startCall } = useCall();
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -64,6 +69,23 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       isInitialLoadRef.current = true;
       loadMessages();
       loadDateStatus();
+
+      // Listen for live call log and system messages over socket
+      const socket = getSocket();
+      socket.emit('match:join', { matchId: match.id });
+
+      const handleSystemMsg = (msg) => {
+        if (msg && msg.matchId === match.id) {
+          setMessages((prev) => [...prev, msg]);
+          scrollToBottom(true);
+        }
+      };
+      socket.on('chat:system_message', handleSystemMsg);
+
+      return () => {
+        socket.emit('match:leave', { matchId: match.id });
+        socket.off('chat:system_message', handleSystemMsg);
+      };
     }
     return () => {
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
@@ -380,6 +402,56 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
             paddingBottom: isMobile ? '2px' : 0,
           }}
         >
+          {/* Voice Call Button */}
+          <button
+            onClick={() => startCall({ match, candidate, type: 'audio' })}
+            title="Start Voice Vibe Check"
+            style={{
+              padding: isMobile ? '6px 10px' : '7px 12px',
+              borderRadius: 'var(--r-pill)',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--ink)',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
+            <Phone size={13} color="var(--forest)" />
+            <span>{isMobile ? 'Call' : 'Voice Call'}</span>
+          </button>
+
+          {/* Video Date Button */}
+          <button
+            onClick={() => startCall({ match, candidate, type: 'video' })}
+            title="Start Virtual Video Date"
+            style={{
+              padding: isMobile ? '6px 11px' : '7px 13px',
+              borderRadius: 'var(--r-pill)',
+              border: 'none',
+              backgroundColor: 'var(--burg)',
+              color: '#ffffff',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              whiteSpace: 'nowrap',
+              boxShadow: '0 2px 8px rgba(122, 31, 54, 0.25)',
+              flexShrink: 0,
+            }}
+          >
+            <Video size={13} color="#ffffff" />
+            <span>{isMobile ? 'Video' : 'Video Date'}</span>
+          </button>
+
           {/* Propose Date Button */}
           <button
             onClick={() => setShowScheduleModal(true)}
@@ -556,7 +628,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
         }}
       >
         {messages.map((msg, index) => {
-          const isUser = msg.sender === 'user';
+          const currentUserId = (() => {
+            try {
+              const raw = localStorage.getItem('sparkduo_user');
+              if (raw) return JSON.parse(raw)?.id;
+            } catch (e) {}
+            return 'usr_john_doe';
+          })();
+          const isUser = msg.senderId ? msg.senderId === currentUserId : msg.sender === 'user';
           const isSystem = msg.sender === 'system';
           const isHovered = hoveredMsgId === (msg.id || index);
           const hasReactions = msg.reactions && Object.keys(msg.reactions).length > 0;

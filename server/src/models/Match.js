@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const matchSchema = new mongoose.Schema({
-  id: { type: String, required: true, unique: true },
+  id: { type: String, required: true, index: true },
   userId: { type: String, default: 'usr_john_doe', index: true },
   candidate: { type: Object, required: true },
   candidateId: { type: String, index: true },
@@ -22,6 +22,7 @@ const matchSchema = new mongoose.Schema({
   timestamps: true
 });
 
+matchSchema.index({ id: 1, userId: 1 }, { unique: true });
 matchSchema.index({ expiresAt: 1 });
 
 export const Match = mongoose.model('Match', matchSchema);

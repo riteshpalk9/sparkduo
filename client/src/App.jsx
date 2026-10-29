@@ -7,6 +7,9 @@ import ProfileView from './components/profile/ProfileView';
 import OnboardingWizard from './components/onboarding/OnboardingWizard';
 import AuthModal from './components/auth/AuthModal';
 import Homepage from './components/home/Homepage';
+import { CallProvider } from './context/CallContext';
+import IncomingCallModal from './components/call/IncomingCallModal';
+import ActiveCallModal from './components/call/ActiveCallModal';
 import { api } from './services/api';
 import { Sparkles, Layers, MessageSquare, User, Info, ShieldCheck, Heart, Compass } from 'lucide-react';
 
@@ -89,14 +92,19 @@ export default function App() {
       const res = await api.getMe();
       if (res?.user) {
         setUser(res.user);
+        try {
+          localStorage.setItem('sparkduo_user', JSON.stringify(res.user));
+        } catch (e) {}
         if (res.user.mode) setMode(res.user.mode);
         loadMatchesCount();
       } else {
         localStorage.removeItem('sparkduo_token');
+        localStorage.removeItem('sparkduo_user');
         setUser(null);
       }
     } catch (err) {
       localStorage.removeItem('sparkduo_token');
+      localStorage.removeItem('sparkduo_user');
       setUser(null);
     } finally {
       setAuthChecking(false);
@@ -105,6 +113,9 @@ export default function App() {
 
   const handleAuthSuccess = (authUser, token) => {
     setUser(authUser);
+    try {
+      localStorage.setItem('sparkduo_user', JSON.stringify(authUser));
+    } catch (e) {}
     setIsAuthModalOpen(false);
     showToast(`Welcome back, ${authUser.name}!`);
     loadMatchesCount();
@@ -115,6 +126,7 @@ export default function App() {
       await api.logout();
     } catch (e) {}
     localStorage.removeItem('sparkduo_token');
+    localStorage.removeItem('sparkduo_user');
     setUser(null);
     showToast('Signed out of SparkDuo.');
   };
@@ -200,16 +212,17 @@ export default function App() {
   }
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: 'var(--bg)',
-        color: 'var(--ink)',
-        transition: 'background-color 200ms ease, color 200ms ease',
-      }}
-    >
+    <CallProvider currentUser={user}>
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          backgroundColor: 'var(--bg)',
+          color: 'var(--ink)',
+          transition: 'background-color 200ms ease, color 200ms ease',
+        }}
+      >
       {/* Top Single Header: Handles both logged-in and logged-out states with theme changer */}
       <Navbar
         activeTab={activeTab}
@@ -253,7 +266,7 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, paddingBottom: user ? '60px' : '0' }}>
+      <main style={{ flex: 1, paddingBottom: (user && activeTab !== 'home') ? '60px' : '0' }}>
         {!user ? (
           <Homepage
             onOpenAuth={(isReg) => {
@@ -378,81 +391,83 @@ export default function App() {
         )}
       </main>
 
-      {/* Keeper Single Footer: Enriched with Homepage editorial & legal details */}
-      <footer
-        style={{
-          borderTop: '1px solid var(--border)',
-          backgroundColor: 'var(--surface)',
-          padding: user ? '36px 20px 84px' : '40px 20px 40px',
-          textAlign: 'center',
-          fontSize: '0.84rem',
-          color: 'var(--muted)',
-          transition: 'background-color 200ms ease, border-color 200ms ease',
-        }}
-      >
-        <div style={{ maxWidth: '1080px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
-          {/* Brand Row */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--font-headline)', fontSize: '1.2rem', color: 'var(--ink)', fontWeight: 800 }}>
-            <img src="/logo/sparkduo_logo.png" alt="SparkDuo" style={{ width: '26px', height: '26px', borderRadius: '7px', objectFit: 'contain' }} />
-            <span>SparkDuo</span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600 }}>
-              • 1-Week Intentional Dating ($N=2$)
-            </span>
-          </div>
+      {/* Footer: Rendered ONLY below the Homepage, not below app tabs after login */}
+      {(!user || activeTab === 'home') && (
+        <footer
+          style={{
+            borderTop: '1px solid var(--border)',
+            backgroundColor: 'var(--surface)',
+            padding: user ? '36px 20px 84px' : '40px 20px 40px',
+            textAlign: 'center',
+            fontSize: '0.84rem',
+            color: 'var(--muted)',
+            transition: 'background-color 200ms ease, border-color 200ms ease',
+          }}
+        >
+          <div style={{ maxWidth: '1080px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
+            {/* Brand Row */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--font-headline)', fontSize: '1.2rem', color: 'var(--ink)', fontWeight: 800 }}>
+              <img src="/logo/sparkduo_logo.png" alt="SparkDuo" style={{ width: '26px', height: '26px', borderRadius: '7px', objectFit: 'contain' }} />
+              <span>SparkDuo</span>
+              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600 }}>
+                • 1-Week Intentional Dating ($N=2$)
+              </span>
+            </div>
 
-          <p style={{ margin: 0, maxWidth: '640px', lineHeight: 1.5, color: 'var(--muted)' }}>
-            Fewer, better choices. 1-week intentional rhythm. Zero everyday phone distraction. Curated 2-choice introductions designed for real human connection.
-          </p>
+            <p style={{ margin: 0, maxWidth: '640px', lineHeight: 1.5, color: 'var(--muted)' }}>
+              Fewer, better choices. 1-week intentional rhythm. Zero everyday phone distraction. Curated 2-choice introductions designed for real human connection.
+            </p>
 
-          {/* Nav & Legal Links */}
-          <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: '4px' }}>
-            {user ? (
-              <button
-                onClick={() => setActiveTab('onboarding')}
-                style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
-              >
-                Re-run Onboarding
-              </button>
-            ) : (
+            {/* Nav & Legal Links */}
+            <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: '4px' }}>
+              {user ? (
+                <button
+                  onClick={() => setActiveTab('onboarding')}
+                  style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
+                >
+                  Re-run Onboarding
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    setIsRegisterInitial(false);
+                    setIsAuthModalOpen(true);
+                  }}
+                  style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
+                >
+                  Sign In
+                </button>
+              )}
               <button
                 onClick={() => {
-                  setIsRegisterInitial(false);
-                  setIsAuthModalOpen(true);
+                  if (user) {
+                    setActiveTab('home');
+                  } else {
+                    window.location.hash = 'manifesto';
+                  }
                 }}
-                style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
+                style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 500 }}
               >
-                Sign In
+                Our Manifesto
               </button>
-            )}
-            <button
-              onClick={() => {
-                if (user) {
-                  setActiveTab('home');
-                } else {
-                  window.location.hash = 'manifesto';
-                }
-              }}
-              style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 500 }}
-            >
-              Our Manifesto
-            </button>
-            <a href="/safety.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-              Safety Guidelines
-            </a>
-            <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-              Privacy Pledge & Policy
-            </a>
-            <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-              Terms of Service
-            </a>
-          </div>
+              <a href="/safety.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
+                Safety Guidelines
+              </a>
+              <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
+                Privacy Pledge & Policy
+              </a>
+              <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
+                Terms of Service
+              </a>
+            </div>
 
-          {/* Copyright Notice */}
-          <div style={{ fontSize: '0.78rem', color: 'var(--muted)', opacity: 0.85, marginTop: '6px' }}>
-            © 2026 SparkDuo Inc. All rights reserved. • The Intentional Dating Standard ($N=2$)
+            {/* Copyright Notice */}
+            <div style={{ fontSize: '0.78rem', color: 'var(--muted)', opacity: 0.85, marginTop: '6px' }}>
+              © 2026 SparkDuo Inc. All rights reserved. • The Intentional Dating Standard ($N=2$)
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Authentication Modal (Sign In / Register / Demo) */}
       <AuthModal
@@ -462,6 +477,11 @@ export default function App() {
         onAuthSuccess={handleAuthSuccess}
         initialIsRegister={isRegisterInitial}
       />
+
+      {/* Global In-App Video & Voice Calling Modals */}
+      <IncomingCallModal />
+      <ActiveCallModal />
     </div>
+  </CallProvider>
   );
 }

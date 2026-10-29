@@ -2,6 +2,7 @@ import express from 'express';
 import { db } from '../config/db.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { Match, Message } from '../models/index.js';
+import { getIO } from '../services/socketService.js';
 
 const router = express.Router();
 
@@ -128,9 +129,13 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
   }
 
   // 1. Add user message
+  const isRealUserMatch = Boolean(match.candidateId?.startsWith('usr_'));
+
   const userMsgData = {
+    id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
     matchId,
     sender: 'user',
+    senderId: userId,
     text: text.trim(),
     timestamp: new Date().toISOString()
   };
@@ -140,28 +145,45 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
   } catch (e) { }
   const userMsg = db.addMessage(matchId, userMsgData);
 
-  // 2. Select smart contextual reply based on actual user sentence, candidate persona, and date status
-  const candidate = match.candidate;
-  const replyText = generateSmartCandidateReply(text.trim(), candidate, matchId, db);
+  // Broadcast to match room in real-time
+  try {
+    const io = getIO();
+    if (io) {
+      io.to(`match_${matchId}`).emit('chat:system_message', userMsgData);
+    }
+  } catch (e) { }
 
-  // Simulated candidate reply with natural typing delay
-  setTimeout(async () => {
-    const candidateMsgData = {
-      matchId,
-      sender: 'candidate',
-      text: replyText,
-      timestamp: new Date().toISOString()
-    };
-    try {
-      await Message.create(candidateMsgData);
-    } catch (e) { }
-    db.addMessage(matchId, candidateMsgData);
-  }, 1200);
+  // 2. If this is an AI/simulated candidate, generate realistic candidate reply
+  if (!isRealUserMatch) {
+    const candidate = match.candidate;
+    const replyText = generateSmartCandidateReply(text.trim(), candidate, matchId, db);
+
+    setTimeout(async () => {
+      const candidateMsgData = {
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+        matchId,
+        sender: 'candidate',
+        text: replyText,
+        timestamp: new Date().toISOString()
+      };
+      try {
+        await Message.create(candidateMsgData);
+      } catch (e) { }
+      db.addMessage(matchId, candidateMsgData);
+
+      try {
+        const io = getIO();
+        if (io) {
+          io.to(`match_${matchId}`).emit('chat:system_message', candidateMsgData);
+        }
+      } catch (e) { }
+    }, 1200);
+  }
 
   res.json({
     success: true,
     sentMessage: userMsg,
-    willReply: true
+    willReply: !isRealUserMatch
   });
 });
 

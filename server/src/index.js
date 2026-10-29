@@ -3,11 +3,13 @@
  * Node.js + Express + MongoDB/PostgreSQL Adapters
  */
 
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 import { initExternalDatabase } from './config/db.js';
+import { initSocketService } from './services/socketService.js';
 
 import candidatesRouter from './routes/candidates.js';
 import duoRouter from './routes/duo.js';
@@ -59,7 +61,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`SparkDuo Backend Server listening on http://localhost:${PORT}`);
+const httpServer = http.createServer(app);
+initSocketService(httpServer);
+
+httpServer.listen(PORT, () => {
+  console.log(`SparkDuo Backend Server & WebRTC Signaling listening on http://localhost:${PORT}`);
   console.log(`Health check: http://localhost:${PORT}/api/health`);
 });
