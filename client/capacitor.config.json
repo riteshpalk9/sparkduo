@@ -2,5 +2,9 @@
   "appId": "app.sparkduo.dating",
   "appName": "SparkDuo",
   "webDir": "dist",
-  "backgroundColor": "#FAF9F6"
+  "backgroundColor": "#FAF9F6",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
 }

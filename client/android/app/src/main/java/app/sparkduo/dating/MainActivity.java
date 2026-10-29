@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
         super.onStart();
         // Allow Android WebView to grant camera and microphone access to WebRTC
         if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             this.bridge.getWebView().setWebChromeClient(new WebChromeClient() {
                 @Override
                 public void onPermissionRequest(final PermissionRequest request) {
