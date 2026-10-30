@@ -1,10 +1,33 @@
 import express from 'express';
 import { db } from '../config/db.js';
 import { optionalAuth } from '../middleware/auth.js';
-import { Match, Message } from '../models/index.js';
+import { User, Match, Message } from '../models/index.js';
 import { getIO } from '../services/socketService.js';
 
 const router = express.Router();
+
+// Helper: calculate realistic last active timestamp for candidates
+function getCandidateLastActive(candidateId, candidateObj) {
+  if (candidateObj?.lastActiveAt) return candidateObj.lastActiveAt;
+  const now = Date.now();
+  const cId = (candidateId || candidateObj?.id || '').toLowerCase();
+  if (cId.includes('chloe') || cId.includes('john')) {
+    return new Date(now - 1.5 * 60 * 1000).toISOString(); // 1.5m ago -> "Active now"
+  }
+  if (cId.includes('maya')) {
+    return new Date(now - 4 * 60 * 1000).toISOString(); // 4m ago
+  }
+  if (cId.includes('julian')) {
+    return new Date(now - 18 * 60 * 1000).toISOString(); // 18m ago
+  }
+  if (cId.includes('elena')) {
+    return new Date(now - 42 * 60 * 1000).toISOString(); // 42m ago
+  }
+  if (cId.includes('marcus')) {
+    return new Date(now - 3.5 * 3600 * 1000).toISOString(); // 3.5h ago
+  }
+  return new Date(now - 12 * 60 * 1000).toISOString();
+}
 
 /**
  * GET /api/matches
@@ -13,6 +36,16 @@ const router = express.Router();
 router.get('/', optionalAuth, async (req, res) => {
   const userId = req.userId || 'usr_john_doe';
   let matches = [];
+
+  // 1. Fetch current user to check their own showLastActive privacy setting
+  let currentUser = null;
+  try {
+    currentUser = await User.findOne({ id: userId }).lean();
+  } catch (e) {}
+  if (!currentUser) {
+    currentUser = db.getUser(userId) || db.getUser('usr_john_doe');
+  }
+  const userAllowsLastActive = currentUser?.showLastActive !== false;
 
   try {
     const mongoMatches = await Match.find({ userId }).lean();
@@ -27,7 +60,7 @@ router.get('/', optionalAuth, async (req, res) => {
     matches = db.getMatches(userId);
   }
 
-  // Enrich with latest message and time remaining
+  // Enrich with latest message, time remaining, and WhatsApp-style Last Active presence
   const enriched = await Promise.all(matches.map(async (match) => {
     let messages = [];
     try {
@@ -46,8 +79,34 @@ router.get('/', optionalAuth, async (req, res) => {
     const remainingHours = Math.floor((remainingMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const remainingMinutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
 
+    // Calculate Candidate's Last Active & WhatsApp Reciprocity
+    let candAllowsLastActive = true;
+    let candLastActiveAt = null;
+
+    if (match.candidateId?.startsWith('usr_')) {
+      const candUser = db.getUser(match.candidateId);
+      candAllowsLastActive = candUser?.showLastActive !== false;
+      candLastActiveAt = candUser?.lastActiveAt || getCandidateLastActive(match.candidateId, match.candidate);
+    } else {
+      candAllowsLastActive = match.candidate?.showLastActive !== false;
+      candLastActiveAt = getCandidateLastActive(match.candidateId, match.candidate);
+    }
+
+    // Reciprocity Rule (WhatsApp):
+    // If current user turned off their own last active, they cannot see others' last active.
+    // If the candidate turned off their own last active, it's also hidden.
+    const isLastActiveVisible = userAllowsLastActive && candAllowsLastActive;
+
+    const candidateEnriched = {
+      ...match.candidate,
+      lastActiveAt: isLastActiveVisible ? candLastActiveAt : null,
+      showLastActive: candAllowsLastActive,
+      isLastActiveVisible
+    };
+
     return {
       ...match,
+      candidate: candidateEnriched,
       lastMessage,
       remainingDays,
       remainingHours,
@@ -56,7 +115,7 @@ router.get('/', optionalAuth, async (req, res) => {
     };
   }));
 
-  res.json({ matches: enriched });
+  res.json({ matches: enriched, userAllowsLastActive });
 });
 
 /**
@@ -67,14 +126,28 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
   const { matchId } = req.params;
   const userId = req.userId || 'usr_john_doe';
 
+  // 1. Fetch current user to check their own showLastActive privacy setting
+  let currentUser = null;
+  try {
+    currentUser = await User.findOne({ id: userId }).lean();
+  } catch (e) {}
+  if (!currentUser) {
+    currentUser = db.getUser(userId) || db.getUser('usr_john_doe');
+  }
+  const userAllowsLastActive = currentUser?.showLastActive !== false;
+
   let match = null;
   try {
-    match = await Match.findOne({ id: matchId }).lean();
+    match = await Match.findOne({ id: matchId, userId }).lean();
+    if (!match) {
+      match = await Match.findOne({ id: matchId }).lean();
+    }
   } catch (e) { }
 
   if (!match) {
     const matches = db.getMatches(userId);
-    match = matches.find(m => m.id === matchId);
+    match = matches.find(m => m.id === matchId && (m.userId === userId || !m.userId)) ||
+            matches.find(m => m.id === matchId);
   }
 
   if (!match && userId === 'usr_john_doe') {
@@ -84,6 +157,31 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
   if (!match) {
     return res.status(404).json({ error: 'Match not found' });
   }
+
+  // Calculate Candidate's Last Active & WhatsApp Reciprocity
+  let candAllowsLastActive = true;
+  let candLastActiveAt = null;
+
+  if (match.candidateId?.startsWith('usr_')) {
+    const candUser = db.getUser(match.candidateId);
+    candAllowsLastActive = candUser?.showLastActive !== false;
+    candLastActiveAt = candUser?.lastActiveAt || getCandidateLastActive(match.candidateId, match.candidate);
+  } else {
+    candAllowsLastActive = match.candidate?.showLastActive !== false;
+    candLastActiveAt = getCandidateLastActive(match.candidateId, match.candidate);
+  }
+
+  const isLastActiveVisible = userAllowsLastActive && candAllowsLastActive;
+
+  const enrichedMatch = {
+    ...match,
+    candidate: {
+      ...match.candidate,
+      lastActiveAt: isLastActiveVisible ? candLastActiveAt : null,
+      showLastActive: candAllowsLastActive,
+      isLastActiveVisible
+    }
+  };
 
   let messages = [];
   try {
@@ -97,9 +195,10 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
   const dateRankings = db.getDateRankings(matchId);
 
   res.json({
-    match,
+    match: enrichedMatch,
     messages,
-    dateRankings
+    dateRankings,
+    userAllowsLastActive
   });
 });
 
@@ -115,13 +214,17 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
     return res.status(400).json({ error: 'Message text cannot be empty' });
   }
 
+  const queryUser = req.userId || senderId || 'usr_john_doe';
+
   let match = null;
   try {
-    match = await Match.findOne({ id: matchId }).lean();
+    match = await Match.findOne({ id: matchId, userId: queryUser }).lean();
+    if (!match) {
+      match = await Match.findOne({ id: matchId }).lean();
+    }
   } catch (e) { }
   if (!match) {
-    const queryUser = req.userId || senderId || 'usr_john_doe';
-    match = db.getMatches(queryUser).find(m => m.id === matchId) || 
+    match = db.getMatches(queryUser).find(m => m.id === matchId && (m.userId === queryUser || !m.userId)) || 
             db.getMatches('usr_john_doe').find(m => m.id === matchId) ||
             db.getMatches().find(m => m.id === matchId);
   }
@@ -182,6 +285,11 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
         const io = getIO();
         if (io) {
           io.to(`match_${matchId}`).emit('chat:system_message', candidateMsgData);
+          io.to(`match_${matchId}`).emit('match:presence_update', {
+            matchId,
+            candidateId: match.candidateId,
+            lastActiveAt: candidateMsgData.timestamp
+          });
         }
       } catch (e) { }
     }, 1200);
@@ -357,12 +465,16 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
   const { matchId } = req.params;
   const { duration = 24, transcript = 'Audio note from user', senderId } = req.body;
 
+  const queryUser = req.userId || senderId || 'usr_john_doe';
   let match = null;
   try {
-    match = await Match.findOne({ id: matchId }).lean();
+    match = await Match.findOne({ id: matchId, userId: queryUser }).lean();
+    if (!match) {
+      match = await Match.findOne({ id: matchId }).lean();
+    }
   } catch (e) { }
   if (!match) {
-    match = db.getMatches().find(m => m.id === matchId);
+    match = db.getMatches(queryUser).find(m => m.id === matchId && (m.userId === queryUser || !m.userId)) || db.getMatches().find(m => m.id === matchId);
   }
 
   if (!match) {
@@ -423,7 +535,10 @@ router.post('/:matchId/extend', optionalAuth, async (req, res) => {
 
   let match = null;
   try {
-    match = await Match.findOne({ id: matchId });
+    match = await Match.findOne({ id: matchId, userId });
+    if (!match) {
+      match = await Match.findOne({ id: matchId });
+    }
   } catch (e) { }
   if (!match) {
     match = db.getMatches(userId).find(m => m.id === matchId) || db.getMatches('usr_john_doe').find(m => m.id === matchId);

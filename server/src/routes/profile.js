@@ -2,6 +2,7 @@ import express from 'express';
 import { db } from '../config/db.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { User } from '../models/index.js';
+import { getIO } from '../services/socketService.js';
 
 const router = express.Router();
 
@@ -11,14 +12,25 @@ const router = express.Router();
  */
 router.get('/', optionalAuth, async (req, res) => {
   const userId = req.userId || 'usr_john_doe';
+  const now = new Date().toISOString();
 
   let user = null;
   try {
-    user = await User.findOne({ id: userId }).lean();
+    user = await User.findOneAndUpdate(
+      { id: userId },
+      { lastActiveAt: now },
+      { new: true }
+    ).lean();
   } catch (e) {}
 
   if (!user) {
+    db.updateUser({ lastActiveAt: now }, userId);
     user = db.getUser(userId) || db.getUser('usr_john_doe');
+  }
+
+  // Ensure default showLastActive is true
+  if (user && user.showLastActive === undefined) {
+    user.showLastActive = true;
   }
 
   res.json({ user });
@@ -30,7 +42,10 @@ router.get('/', optionalAuth, async (req, res) => {
  */
 router.put('/', optionalAuth, async (req, res) => {
   const userId = req.userId || 'usr_john_doe';
-  const updates = req.body;
+  const updates = {
+    ...req.body,
+    lastActiveAt: new Date().toISOString()
+  };
 
   let user = null;
   try {
@@ -42,6 +57,48 @@ router.put('/', optionalAuth, async (req, res) => {
   res.json({
     success: true,
     user: user || updatedFallback
+  });
+});
+
+/**
+ * POST /api/profile/last-active
+ * Toggles visibility of last active status (WhatsApp reciprocity style)
+ */
+router.post('/last-active', optionalAuth, async (req, res) => {
+  const userId = req.userId || 'usr_john_doe';
+  const { showLastActive } = req.body;
+  const now = new Date().toISOString();
+
+  const updates = {
+    showLastActive: Boolean(showLastActive),
+    lastActiveAt: now
+  };
+
+  try {
+    await User.findOneAndUpdate({ id: userId }, updates);
+  } catch (e) {}
+
+  const updated = db.updateUser(updates, userId);
+
+  // Broadcast real-time presence toggle to all connected clients & match rooms
+  try {
+    const io = getIO();
+    if (io) {
+      io.emit('user:presence_toggle', {
+        userId,
+        showLastActive: updated.showLastActive ?? true,
+        lastActiveAt: updated.lastActiveAt
+      });
+    }
+  } catch (e) {}
+
+  res.json({
+    success: true,
+    showLastActive: updated.showLastActive ?? true,
+    lastActiveAt: updated.lastActiveAt,
+    message: updated.showLastActive
+      ? 'Last active status is visible to matches.'
+      : 'Last active status hidden. You will not see other users\' last active times either.'
   });
 });
 

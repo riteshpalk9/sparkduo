@@ -81,12 +81,14 @@ export const api = {
   // Matches & Chat
   getMatches: () => request('/matches'),
   getChatMessages: (matchId) => request(`/matches/${matchId}/messages`),
-  sendMessage: (matchId, text) => {
-    let currentUserId = null;
-    try {
-      const u = localStorage.getItem('sparkduo_user');
-      if (u) currentUserId = JSON.parse(u)?.id;
-    } catch (e) {}
+  sendMessage: (matchId, text, senderId = null) => {
+    let currentUserId = senderId;
+    if (!currentUserId) {
+      try {
+        const u = localStorage.getItem('sparkduo_user');
+        if (u) currentUserId = JSON.parse(u)?.id;
+      } catch (e) {}
+    }
     return request(`/matches/${matchId}/messages`, {
       method: 'POST',
       body: JSON.stringify({ text, senderId: currentUserId }),
@@ -96,12 +98,14 @@ export const api = {
     method: 'POST',
     body: JSON.stringify({ emoji }),
   }),
-  sendVoiceNote: (matchId, duration, transcript) => {
-    let currentUserId = null;
-    try {
-      const u = localStorage.getItem('sparkduo_user');
-      if (u) currentUserId = JSON.parse(u)?.id;
-    } catch (e) {}
+  sendVoiceNote: (matchId, duration, transcript, senderId = null) => {
+    let currentUserId = senderId;
+    if (!currentUserId) {
+      try {
+        const u = localStorage.getItem('sparkduo_user');
+        if (u) currentUserId = JSON.parse(u)?.id;
+      } catch (e) {}
+    }
     return request(`/matches/${matchId}/messages/voice`, {
       method: 'POST',
       body: JSON.stringify({ duration, transcript, senderId: currentUserId }),
@@ -136,6 +140,10 @@ export const api = {
   setMode: (mode) => request('/profile/mode', {
     method: 'POST',
     body: JSON.stringify({ mode }),
+  }),
+  toggleLastActive: (showLastActive) => request('/profile/last-active', {
+    method: 'POST',
+    body: JSON.stringify({ showLastActive }),
   }),
   submitOnboarding: (data) => request('/profile/onboarding', {
     method: 'POST',

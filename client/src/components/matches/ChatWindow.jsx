@@ -26,6 +26,7 @@ import {
 import confetti from 'canvas-confetti';
 import { useCall } from '../../context/CallContext';
 import { getSocket } from '../../services/socket';
+import { formatLastActive } from '../../utils/presence';
 
 const EMOJI_OPTIONS = ['❤️', '🔥', '✨', '☕', '🥂'];
 
@@ -43,14 +44,105 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
   const [hoveredMsgId, setHoveredMsgId] = useState(null);
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [userAllowsLastActive, setUserAllowsLastActive] = useState(() => {
+    if (currentUser?.showLastActive !== undefined) return currentUser.showLastActive !== false;
+    try {
+      const raw = localStorage.getItem('sparkduo_user');
+      if (raw) return JSON.parse(raw)?.showLastActive !== false;
+    } catch (e) {}
+    return true;
+  });
+  const [, setTick] = useState(0);
 
   const currentUserId = currentUser?.id || (() => {
     try {
       const raw = localStorage.getItem('sparkduo_user');
-      if (raw) return JSON.parse(raw)?.id;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.id) return parsed.id;
+      }
     } catch (e) {}
-    return 'usr_john_doe';
+    return match?.userId || 'usr_john_doe';
   })();
+
+  // Keep userAllowsLastActive in sync with parent currentUser
+  useEffect(() => {
+    if (currentUser?.showLastActive !== undefined) {
+      setUserAllowsLastActive(currentUser.showLastActive !== false);
+    }
+  }, [currentUser?.showLastActive]);
+
+  // Live real-time presence synchronization
+  useEffect(() => {
+    const handleLocalToggle = (e) => {
+      if (e.detail && e.detail.showLastActive !== undefined) {
+        setUserAllowsLastActive(Boolean(e.detail.showLastActive));
+      }
+    };
+    window.addEventListener('sparkduo:presence_toggle', handleLocalToggle);
+
+    const handleStorage = (e) => {
+      if (e.key === 'sparkduo_user' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && parsed.showLastActive !== undefined) {
+            setUserAllowsLastActive(parsed.showLastActive !== false);
+          }
+        } catch (err) {}
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    const socket = getSocket();
+    const handleSocketToggle = (data) => {
+      if (!data) return;
+      if (data.userId === currentUserId) {
+        setUserAllowsLastActive(Boolean(data.showLastActive));
+      } else if (match?.candidateId === data.userId || match?.candidate?.id === data.userId) {
+        if (onUpdateMatch && match) {
+          onUpdateMatch({
+            ...match,
+            candidate: {
+              ...match.candidate,
+              showLastActive: Boolean(data.showLastActive),
+              lastActiveAt: data.showLastActive ? (data.lastActiveAt || match.candidate?.lastActiveAt) : null,
+              isLastActiveVisible: Boolean(data.showLastActive)
+            }
+          });
+        }
+      }
+    };
+    socket.on('user:presence_toggle', handleSocketToggle);
+
+    const handleMatchPresence = (data) => {
+      if (!data) return;
+      if (data.matchId === match?.id || data.candidateId === match?.candidateId || data.candidateId === match?.candidate?.id) {
+        if (onUpdateMatch && match) {
+          onUpdateMatch({
+            ...match,
+            candidate: {
+              ...match.candidate,
+              lastActiveAt: data.lastActiveAt || new Date().toISOString()
+            }
+          });
+        }
+      }
+    };
+    socket.on('match:presence_update', handleMatchPresence);
+
+    // 15-second heartbeat ticker to re-evaluate "Active now" -> "Active 4m ago" dynamically
+    const ticker = setInterval(() => {
+      setTick((t) => t + 1);
+    }, 15000);
+
+    return () => {
+      window.removeEventListener('sparkduo:presence_toggle', handleLocalToggle);
+      window.removeEventListener('storage', handleStorage);
+      socket.off('user:presence_toggle', handleSocketToggle);
+      socket.off('match:presence_update', handleMatchPresence);
+      clearInterval(ticker);
+    };
+  }, [match?.id, match?.candidateId, currentUserId]);
 
   const messagesContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -116,6 +208,17 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
           }
 
           // 4. Otherwise (new candidate reply, new incoming message), append
+          if (msg.sender === 'candidate' || (msg.senderId && msg.senderId !== currentUserId)) {
+            if (onUpdateMatch && match) {
+              onUpdateMatch({
+                ...match,
+                candidate: {
+                  ...match.candidate,
+                  lastActiveAt: msg.timestamp || new Date().toISOString()
+                }
+              });
+            }
+          }
           return [...prev, msg];
         });
         scrollToBottom(true);
@@ -158,6 +261,12 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
       setLoading(true);
       const res = await api.getChatMessages(match.id);
       setMessages(res.messages || []);
+      if (res.userAllowsLastActive !== undefined) {
+        setUserAllowsLastActive(res.userAllowsLastActive);
+      }
+      if (res.match && onUpdateMatch) {
+        onUpdateMatch(res.match);
+      }
     } catch (err) {
       console.error('Failed to load chat messages:', err);
     } finally {
@@ -168,6 +277,12 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
   const refreshMessagesSilently = async () => {
     try {
       const res = await api.getChatMessages(match.id);
+      if (res.userAllowsLastActive !== undefined) {
+        setUserAllowsLastActive(res.userAllowsLastActive);
+      }
+      if (res.match && onUpdateMatch) {
+        onUpdateMatch(res.match);
+      }
       if (res.messages) {
         setMessages((prev) => {
           // Keep in-flight temporary optimistic messages that server hasn't saved yet
@@ -234,17 +349,20 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     scrollToBottom(true);
 
     try {
-      const res = await api.sendMessage(match.id, text);
+      const res = await api.sendMessage(match.id, text, currentUserId);
       if (res?.sentMessage) {
         setMessages((prev) =>
           prev.map((m) => (m.id === tempUserMsg.id ? res.sentMessage : m))
         );
       }
-      // Wait for simulated candidate reply
-      setTimeout(() => {
+      if (res?.willReply) {
+        setTimeout(() => {
+          setIsTyping(false);
+          refreshMessagesSilently();
+        }, 1600);
+      } else {
         setIsTyping(false);
-        refreshMessagesSilently();
-      }, 1600);
+      }
     } catch (err) {
       console.error('Failed to send message:', err);
       setIsTyping(false);
@@ -293,7 +411,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     scrollToBottom(true);
 
     try {
-      const res = await api.sendVoiceNote(match.id, duration, tempVoiceMsg.transcript);
+      const res = await api.sendVoiceNote(match.id, duration, tempVoiceMsg.transcript, currentUserId);
       if (res?.voiceMsg) {
         setMessages((prev) =>
           prev.map((m) => (m.id === tempVoiceMsg.id ? res.voiceMsg : m))
@@ -355,6 +473,8 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
   };
 
   const candidate = match?.candidate;
+  const isCandVisible = userAllowsLastActive && candidate?.isLastActiveVisible !== false && candidate?.showLastActive !== false;
+  const candidatePresence = isCandVisible ? formatLastActive(candidate?.lastActiveAt) : null;
   const remainingDays = match?.remainingDays ?? Math.floor((match?.remainingHours || 168) / 24);
   const remainingHours = (match?.remainingHours || 168) % 24;
   const isExpired = (match?.remainingDays === 0 && match?.remainingHours === 0) || (remainingDays === 0 && remainingHours === 0);
@@ -441,19 +561,21 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
                   border: '1.5px solid var(--partner)',
                 }}
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '1px',
-                  right: '1px',
-                  width: '9px',
-                  height: '9px',
-                  borderRadius: '50%',
-                  backgroundColor: '#22c55e',
-                  border: '2px solid var(--surface)',
-                }}
-                title="Active now"
-              />
+              {candidatePresence?.isOnline && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: '1px',
+                    right: '1px',
+                    width: '9px',
+                    height: '9px',
+                    borderRadius: '50%',
+                    backgroundColor: '#22c55e',
+                    border: '2px solid var(--surface)',
+                  }}
+                  title="Active now"
+                />
+              )}
             </div>
 
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -486,11 +608,17 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
                   gap: '4px',
                 }}
               >
+                {candidatePresence ? (
+                  <>
+                    <span style={{ color: candidatePresence.isOnline ? '#16a34a' : 'var(--muted)', fontWeight: candidatePresence.isOnline ? 700 : 500 }}>
+                      {candidatePresence.label}
+                    </span>
+                    <span>•</span>
+                  </>
+                ) : null}
                 <span>{candidate?.profession?.split('&')[0]}</span>
                 <span>•</span>
                 <span style={{ color: 'var(--partner)', fontWeight: 600 }}>{overallSync}% Sync</span>
-                <span>•</span>
-                <span>{remainingDays > 0 ? `${remainingDays}d left` : `${remainingHours}h left`}</span>
               </div>
             </div>
           </div>
@@ -587,19 +715,21 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
                   border: '2px solid var(--partner)',
                 }}
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  right: 0,
-                  width: '11px',
-                  height: '11px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--partner)',
-                  border: '2px solid var(--surface)',
-                }}
-                title="Active now in intentional connection window"
-              />
+              {candidatePresence?.isOnline && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    width: '11px',
+                    height: '11px',
+                    borderRadius: '50%',
+                    backgroundColor: '#22c55e',
+                    border: '2px solid var(--surface)',
+                  }}
+                  title="Active now"
+                />
+              )}
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -609,6 +739,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
                 <CheckCircle size={14} color="var(--partner)" />
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+                {candidatePresence ? (
+                  <>
+                    <span style={{ color: candidatePresence.isOnline ? '#16a34a' : 'var(--muted)', fontWeight: candidatePresence.isOnline ? 700 : 500 }}>
+                      {candidatePresence.label}
+                    </span>
+                    <span>•</span>
+                  </>
+                ) : null}
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate?.profession?.split('&')[0]}</span>
                 <span>•</span>
                 <button
@@ -871,13 +1009,19 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
       >
         {messages.map((msg, index) => {
           const candidateId = match?.candidate?.id || match?.candidateId;
-          const isFromCandidate = msg.sender === 'candidate' || Boolean(candidateId && msg.senderId && msg.senderId === candidateId);
-          const isUser = !isFromCandidate && (
-            msg.sender === 'user' ||
-            Boolean(currentUserId && msg.senderId === currentUserId) ||
-            !msg.senderId
-          );
           const isSystem = msg.sender === 'system';
+
+          // Determine if this message is from "me" (the active user viewing the chat)
+          let isUser = false;
+          if (msg.senderId) {
+            isUser = Boolean(currentUserId && msg.senderId === currentUserId);
+          } else if (candidateId && msg.senderId) {
+            isUser = msg.senderId !== candidateId;
+          } else {
+            // Fallback for legacy seed messages without senderId
+            isUser = msg.sender === 'user';
+          }
+          const isFromCandidate = !isUser && !isSystem;
           const isHovered = hoveredMsgId === (msg.id || index);
           const hasReactions = msg.reactions && Object.keys(msg.reactions).length > 0;
 

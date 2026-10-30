@@ -4,6 +4,7 @@ const messageSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
   matchId: { type: String, required: true, index: true },
   sender: { type: String, enum: ['user', 'candidate', 'system'], required: true },
+  senderId: { type: String, index: true },
   type: { type: String, enum: ['text', 'voice', 'date_invite'], default: 'text' },
   text: { type: String, default: '' },
   timestamp: { type: Date, default: Date.now },

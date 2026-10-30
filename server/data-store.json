@@ -7,6 +7,29 @@
     "profession": "Architectural Photographer & Visual Strategist",
     "location": "Chicago, IL",
     "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+    "bio": "Capturing natural morning light across industrial spaces. Devoted to unhurried pour-over rituals, tactile crafts, and deep conversations with zero pretense.",
+    "tags": [
+      "Specialty Coffee",
+      "Architectural Design",
+      "Vinyl Records",
+      "Slow Living",
+      "Analog Film"
+    ],
+    "idealDate": "Artisanal Pour-Over & Independent Bookstore Stroll",
+    "prompts": [
+      {
+        "question": "My ideal Sunday morning ritual",
+        "answer": "A single-origin Ethiopian pour-over with a vinyl record playing, then an unhurried walk to the neighborhood bookstore."
+      },
+      {
+        "question": "The space in the city that inspires me most",
+        "answer": "The light court at the Rookery downtown—the way natural daylight pours through the iron skylight."
+      },
+      {
+        "question": "What intentional dating means to me",
+        "answer": "Fewer, deeper connections. Giving one conversation genuine focus for 1 week instead of collecting dozens of ghosted matches."
+      }
+    ],
     "preferences": {
       "anchor": "creative_autonomy",
       "conflict": "direct_discussion",
@@ -28,6 +51,8 @@
       }
     },
     "mode": "hybrid",
+    "showLastActive": true,
+    "lastActiveAt": "2026-10-30T11:15:12.403Z",
     "calibrationProgress": 100,
     "swipesCount": 8
   },
@@ -2284,6 +2309,357 @@
         "sender": "user",
         "senderId": "usr_1792843734001",
         "text": "hi"
+      },
+      {
+        "id": "msg_1793325185284_o09l",
+        "timestamp": "2026-10-30T01:53:05.284Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793325251842_nk9t",
+        "timestamp": "2026-10-30T01:54:11.842Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793325284569_2rbe",
+        "timestamp": "2026-10-30T01:54:44.569Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793325314765_u6k1",
+        "timestamp": "2026-10-30T01:55:14.765Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793325320381_ia2n",
+        "timestamp": "2026-10-30T01:55:20.381Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793325363822_9fnf",
+        "timestamp": "2026-10-30T01:56:03.822Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793325377233_ah3i",
+        "timestamp": "2026-10-30T01:56:17.233Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "Would love to do a quiet coffee walk or check out the listening bar!"
+      },
+      {
+        "id": "msg_1793325379691_l2ic",
+        "timestamp": "2026-10-30T01:56:19.691Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "Would love to do a quiet coffee walk or check out the listening bar!"
+      },
+      {
+        "id": "msg_1793325405125_f805",
+        "timestamp": "2026-10-30T01:56:45.125Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "Would love to do a quiet coffee walk or check out the listening bar!"
+      },
+      {
+        "id": "msg_1793325423486_gzbr",
+        "timestamp": "2026-10-30T01:57:03.486Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "We both have 96% compatibility in creative autonomy and direct communication!"
+      },
+      {
+        "id": "msg_1793325427779_w8oi",
+        "timestamp": "2026-10-30T01:57:07.779Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "Would love to do a quiet coffee walk or check out the listening bar!"
+      },
+      {
+        "id": "msg_1793357855822_gdgz",
+        "timestamp": "2026-10-30T10:57:35.822Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357862959_6zzg",
+        "timestamp": "2026-10-30T10:57:42.959Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357872230_zxcs",
+        "timestamp": "2026-10-30T10:57:52.230Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357876135_7ae0",
+        "timestamp": "2026-10-30T10:57:56.135Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357887724_l8sx",
+        "timestamp": "2026-10-30T10:58:07.724Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357893056_8zjt",
+        "timestamp": "2026-10-30T10:58:13.056Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357899569_htlr",
+        "timestamp": "2026-10-30T10:58:19.569Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "j"
+      },
+      {
+        "id": "msg_1793357905037_02md",
+        "timestamp": "2026-10-30T10:58:25.037Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "k"
+      },
+      {
+        "id": "msg_1793357931991_e7ud",
+        "timestamp": "2026-10-30T10:58:51.991Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "l"
+      },
+      {
+        "id": "msg_1793357935535_afz1",
+        "timestamp": "2026-10-30T10:58:55.535Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "m"
+      },
+      {
+        "id": "msg_1793357937815_mll0",
+        "timestamp": "2026-10-30T10:58:57.815Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "n"
+      },
+      {
+        "id": "msg_1793357939947_5c91",
+        "timestamp": "2026-10-30T10:58:59.947Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "o"
+      },
+      {
+        "id": "msg_1793357942365_maz2",
+        "timestamp": "2026-10-30T10:59:02.365Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "p"
+      },
+      {
+        "id": "msg_1793357945605_ddcx",
+        "timestamp": "2026-10-30T10:59:05.605Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "q"
+      },
+      {
+        "id": "msg_1793357948077_hhc8",
+        "timestamp": "2026-10-30T10:59:08.077Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "r"
+      },
+      {
+        "id": "msg_1793357968505_tqww",
+        "timestamp": "2026-10-30T10:59:28.505Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793357980404_ov2j",
+        "timestamp": "2026-10-30T10:59:40.404Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "senderId": "usr_1792843734001",
+        "text": "hee"
+      },
+      {
+        "id": "msg_1793361188923_pq0m",
+        "timestamp": "2026-10-30T11:53:08.923Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "hi"
+      },
+      {
+        "id": "msg_1793361228316_mejh",
+        "timestamp": "2026-10-30T11:53:48.316Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "1"
+      },
+      {
+        "id": "msg_1793361231309_m84s",
+        "timestamp": "2026-10-30T11:53:51.309Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "2"
+      },
+      {
+        "id": "msg_1793361235576_29rc",
+        "timestamp": "2026-10-30T11:53:55.576Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "3"
+      },
+      {
+        "id": "msg_1793361238873_iro4",
+        "timestamp": "2026-10-30T11:53:58.874Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "3"
+      },
+      {
+        "id": "msg_1793361243747_3ep8",
+        "timestamp": "2026-10-30T11:54:03.747Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "4"
+      },
+      {
+        "id": "msg_1793361246526_0nj9",
+        "timestamp": "2026-10-30T11:54:06.526Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "5"
+      },
+      {
+        "id": "msg_1793361289855_66a0",
+        "timestamp": "2026-10-30T11:54:49.855Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793361334706_luqu",
+        "timestamp": "2026-10-30T11:55:34.706Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "We both value direct, same-day discussion when things come up. Huge green flag!"
+      },
+      {
+        "id": "msg_1793361640544_mkci",
+        "timestamp": "2026-10-30T12:00:40.544Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": ","
+      },
+      {
+        "id": "msg_1793361644818_fc7g",
+        "timestamp": "2026-10-30T12:00:44.818Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "."
       }
     ]
   },
@@ -2378,6 +2754,29 @@
       "profession": "Architectural Photographer & Visual Strategist",
       "location": "Chicago, IL",
       "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      "bio": "Capturing natural morning light across industrial spaces. Devoted to unhurried pour-over rituals, tactile crafts, and deep conversations with zero pretense.",
+      "tags": [
+        "Specialty Coffee",
+        "Architectural Design",
+        "Vinyl Records",
+        "Slow Living",
+        "Analog Film"
+      ],
+      "idealDate": "Artisanal Pour-Over & Independent Bookstore Stroll",
+      "prompts": [
+        {
+          "question": "My ideal Sunday morning ritual",
+          "answer": "A single-origin Ethiopian pour-over with a vinyl record playing, then an unhurried walk to the neighborhood bookstore."
+        },
+        {
+          "question": "The space in the city that inspires me most",
+          "answer": "The light court at the Rookery downtown—the way natural daylight pours through the iron skylight."
+        },
+        {
+          "question": "What intentional dating means to me",
+          "answer": "Fewer, deeper connections. Giving one conversation genuine focus for 1 week instead of collecting dozens of ghosted matches."
+        }
+      ],
       "preferences": {
         "anchor": "creative_autonomy",
         "conflict": "direct_discussion",
@@ -2399,6 +2798,8 @@
         }
       },
       "mode": "hybrid",
+      "showLastActive": true,
+      "lastActiveAt": "2026-10-30T11:15:12.403Z",
       "calibrationProgress": 100,
       "swipesCount": 8
     },
@@ -2459,7 +2860,9 @@
       "mode": "hybrid",
       "createdAt": "2026-10-24T12:08:54.035Z",
       "updatedAt": "2026-10-27T17:52:29.011Z",
-      "__v": 0
+      "__v": 0,
+      "showLastActive": true,
+      "lastActiveAt": "2026-10-30T11:15:28.495Z"
     }
   },
   "duoDrops": {

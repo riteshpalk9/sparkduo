@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import ChatWindow from './ChatWindow';
 import { api } from '../../services/api';
+import { getSocket } from '../../services/socket';
+import { formatLastActive } from '../../utils/presence';
 import { MessageSquare, Clock, Sparkles, Heart, Compass, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function MatchesView({
@@ -16,6 +18,15 @@ export default function MatchesView({
   const [isMobile, setIsMobile] = useState(
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
   );
+  const [userAllowsLastActive, setUserAllowsLastActive] = useState(() => {
+    if (currentUser?.showLastActive !== undefined) return currentUser.showLastActive !== false;
+    try {
+      const saved = localStorage.getItem('sparkduo_user');
+      if (saved) return JSON.parse(saved)?.showLastActive !== false;
+    } catch (e) {}
+    return true;
+  });
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     loadMatches();
@@ -30,6 +41,94 @@ export default function MatchesView({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Sync when parent currentUser changes
+  useEffect(() => {
+    if (currentUser && currentUser.showLastActive !== undefined) {
+      setUserAllowsLastActive(currentUser.showLastActive !== false);
+    }
+  }, [currentUser?.showLastActive]);
+
+  // Real-time live presence listeners: CustomEvent, localStorage across tabs, Socket.IO, and heartbeat ticker
+  useEffect(() => {
+    const handleLocalToggle = (e) => {
+      if (e.detail && e.detail.showLastActive !== undefined) {
+        setUserAllowsLastActive(Boolean(e.detail.showLastActive));
+      }
+    };
+    window.addEventListener('sparkduo:presence_toggle', handleLocalToggle);
+
+    const handleStorage = (e) => {
+      if (e.key === 'sparkduo_user' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && parsed.showLastActive !== undefined) {
+            setUserAllowsLastActive(parsed.showLastActive !== false);
+          }
+        } catch (err) {}
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    const socket = getSocket();
+    const handleSocketToggle = (data) => {
+      if (!data) return;
+      const currentId = currentUser?.id || 'usr_john_doe';
+      if (data.userId === currentId) {
+        setUserAllowsLastActive(Boolean(data.showLastActive));
+      } else {
+        setMatches((prev) =>
+          prev.map((m) => {
+            if (m.candidateId === data.userId || m.candidate?.id === data.userId) {
+              return {
+                ...m,
+                candidate: {
+                  ...m.candidate,
+                  showLastActive: Boolean(data.showLastActive),
+                  lastActiveAt: data.showLastActive ? (data.lastActiveAt || m.candidate?.lastActiveAt) : null,
+                  isLastActiveVisible: Boolean(data.showLastActive)
+                }
+              };
+            }
+            return m;
+          })
+        );
+      }
+    };
+    socket.on('user:presence_toggle', handleSocketToggle);
+
+    const handleMatchPresence = (data) => {
+      if (!data || !data.candidateId) return;
+      setMatches((prev) =>
+        prev.map((m) => {
+          if (m.candidateId === data.candidateId || m.candidate?.id === data.candidateId) {
+            return {
+              ...m,
+              candidate: {
+                ...m.candidate,
+                lastActiveAt: data.lastActiveAt,
+              }
+            };
+          }
+          return m;
+        })
+      );
+    };
+    socket.on('match:presence_update', handleMatchPresence);
+
+    // 15-second heartbeat ticker to live re-calculate relative timestamps ("Active now" -> "Active 4m ago")
+    const ticker = setInterval(() => {
+      setTick((t) => t + 1);
+    }, 15000);
+
+    return () => {
+      window.removeEventListener('sparkduo:presence_toggle', handleLocalToggle);
+      window.removeEventListener('storage', handleStorage);
+      socket.off('user:presence_toggle', handleSocketToggle);
+      socket.off('match:presence_update', handleMatchPresence);
+      clearInterval(ticker);
+    };
+  }, [currentUser?.id]);
+
   // When resetTrigger changes (e.g. user clicked Chat tab from bottom or top navbar), reset to all chats
   useEffect(() => {
     setSelectedMatch(null);
@@ -42,7 +141,9 @@ export default function MatchesView({
       const res = await api.getMatches();
       const list = res.matches || [];
       setMatches(list);
-      // NOTE: Do not auto-select first match! When user opens chat, they see all chats (no chat opened).
+      if (res.userAllowsLastActive !== undefined) {
+        setUserAllowsLastActive(res.userAllowsLastActive);
+      }
       setSelectedMatch(null);
     } catch (err) {
       console.error('Failed to load matches:', err);
@@ -168,7 +269,7 @@ export default function MatchesView({
         onUpdateMatch={handleUpdateMatch}
         isMobile={true}
         onBack={handleBackFromChat}
-        currentUser={currentUser}
+        currentUser={{ ...currentUser, showLastActive: userAllowsLastActive }}
       />
     );
   }
@@ -287,6 +388,8 @@ export default function MatchesView({
               const days = match.remainingDays || 0;
               const hours = match.remainingHours || 0;
               const isUrgent = days === 0 && hours <= 12;
+              const isCandVisible = userAllowsLastActive && cand?.isLastActiveVisible !== false && cand?.showLastActive !== false;
+              const presence = isCandVisible ? formatLastActive(cand?.lastActiveAt) : null;
 
               return (
                 <div
@@ -305,23 +408,73 @@ export default function MatchesView({
                     boxShadow: (!isMobile && isSelected) ? '0 2px 8px rgba(247, 226, 75, 0.2)' : 'none',
                   }}
                 >
-                  <img
-                    src={cand.photo}
-                    alt={cand.name}
-                    style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '50%',
-                      objectFit: 'cover',
-                      flexShrink: 0,
-                      border: '2px solid var(--partner)',
-                    }}
-                  />
+                  <div style={{ position: 'relative', flexShrink: 0 }}>
+                    <img
+                      src={cand.photo}
+                      alt={cand.name}
+                      style={{
+                        width: '46px',
+                        height: '46px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        border: '2px solid var(--partner)',
+                        display: 'block',
+                      }}
+                    />
+                    {presence?.isOnline && (
+                      <span
+                        title="Active now"
+                        style={{
+                          position: 'absolute',
+                          bottom: '1px',
+                          right: '1px',
+                          width: '11px',
+                          height: '11px',
+                          borderRadius: '50%',
+                          backgroundColor: '#22c55e',
+                          border: '2px solid var(--surface)',
+                          boxShadow: '0 0 0 1px rgba(34, 197, 94, 0.3)',
+                        }}
+                      />
+                    )}
+                  </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)' }}>
-                        {cand.name}
-                      </span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, overflow: 'hidden' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink)', fontFamily: 'var(--font-headline)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {cand.name}
+                        </span>
+                        {presence && (
+                          <span
+                            title={presence.label}
+                            style={{
+                              fontSize: '0.66rem',
+                              color: presence.isOnline ? '#15803d' : 'var(--muted)',
+                              backgroundColor: presence.isOnline ? 'rgba(34, 197, 94, 0.12)' : 'rgba(31, 26, 18, 0.05)',
+                              padding: '1px 6px',
+                              borderRadius: 'var(--r-pill)',
+                              fontWeight: 600,
+                              flexShrink: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                            }}
+                          >
+                            {presence.isOnline && (
+                              <span
+                                style={{
+                                  width: '5px',
+                                  height: '5px',
+                                  borderRadius: '50%',
+                                  backgroundColor: '#22c55e',
+                                  display: 'inline-block',
+                                }}
+                              />
+                            )}
+                            {presence.shortLabel}
+                          </span>
+                        )}
+                      </div>
                       <span
                         style={{
                           fontSize: '0.7rem',
@@ -333,6 +486,7 @@ export default function MatchesView({
                           display: 'flex',
                           alignItems: 'center',
                           gap: '3px',
+                          flexShrink: 0,
                         }}
                       >
                         <Clock size={11} />
@@ -369,7 +523,7 @@ export default function MatchesView({
                 onUpdateMatch={handleUpdateMatch}
                 isMobile={false}
                 onBack={handleBackFromChat}
-                currentUser={currentUser}
+                currentUser={{ ...currentUser, showLastActive: userAllowsLastActive }}
               />
             ) : (
               <div

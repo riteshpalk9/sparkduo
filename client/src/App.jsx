@@ -395,6 +395,13 @@ export default function App() {
           <ProfileView
             mode={mode}
             onToggleMode={handleToggleMode}
+            user={user}
+            onUserUpdate={(updatedUser) => {
+              setUser(updatedUser);
+              try {
+                localStorage.setItem('sparkduo_user', JSON.stringify(updatedUser));
+              } catch (e) {}
+            }}
           />
         )}
 
