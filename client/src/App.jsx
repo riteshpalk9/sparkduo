@@ -387,6 +387,7 @@ export default function App() {
             onNavigateToDeck={() => setActiveTab('deck')}
             resetTrigger={chatResetTrigger}
             onChatOpenChange={setIsChatOpenOnMobile}
+            currentUser={user}
           />
         )}
 

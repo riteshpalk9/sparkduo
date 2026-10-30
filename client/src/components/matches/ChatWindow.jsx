@@ -29,7 +29,7 @@ import { getSocket } from '../../services/socket';
 
 const EMOJI_OPTIONS = ['❤️', '🔥', '✨', '☕', '🥂'];
 
-export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onBack }) {
+export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onBack, currentUser }) {
   const { startCall } = useCall();
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
@@ -43,6 +43,14 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
   const [hoveredMsgId, setHoveredMsgId] = useState(null);
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+
+  const currentUserId = currentUser?.id || (() => {
+    try {
+      const raw = localStorage.getItem('sparkduo_user');
+      if (raw) return JSON.parse(raw)?.id;
+    } catch (e) {}
+    return 'usr_john_doe';
+  })();
 
   const messagesContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
@@ -76,10 +84,41 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
       socket.emit('match:join', { matchId: match.id });
 
       const handleSystemMsg = (msg) => {
-        if (msg && msg.matchId === match.id) {
-          setMessages((prev) => [...prev, msg]);
-          scrollToBottom(true);
-        }
+        if (!msg || msg.matchId !== match.id) return;
+
+        setMessages((prev) => {
+          // 1. If this exact message ID is already in state, ignore
+          if (prev.some((m) => m.id === msg.id)) {
+            return prev;
+          }
+
+          // 2. If this is a socket confirmation of an optimistic message sent from this client,
+          // replace the temporary message in-place instead of creating a duplicate bubble!
+          const tempTextIdx = prev.findIndex(
+            (m) => m.id && String(m.id).startsWith('temp_') && m.text === msg.text
+          );
+          if (tempTextIdx !== -1) {
+            const updated = [...prev];
+            updated[tempTextIdx] = msg;
+            return updated;
+          }
+
+          // 3. If this is a voice note confirmation, replace temporary voice memo in-place
+          if (msg.type === 'voice') {
+            const tempVoiceIdx = prev.findIndex(
+              (m) => m.id && String(m.id).startsWith('voice_')
+            );
+            if (tempVoiceIdx !== -1) {
+              const updated = [...prev];
+              updated[tempVoiceIdx] = msg;
+              return updated;
+            }
+          }
+
+          // 4. Otherwise (new candidate reply, new incoming message), append
+          return [...prev, msg];
+        });
+        scrollToBottom(true);
       };
       socket.on('chat:system_message', handleSystemMsg);
 
@@ -131,12 +170,21 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
       const res = await api.getChatMessages(match.id);
       if (res.messages) {
         setMessages((prev) => {
+          // Keep in-flight temporary optimistic messages that server hasn't saved yet
+          const pendingTemps = prev.filter(
+            (m) =>
+              m.id &&
+              (String(m.id).startsWith('temp_') || String(m.id).startsWith('voice_')) &&
+              !res.messages.some((serverMsg) => serverMsg.text === m.text)
+          );
+          const combined = [...res.messages, ...pendingTemps];
+
           // Compare message count first
-          if (prev.length !== res.messages.length) {
-            return res.messages;
+          if (prev.length !== combined.length) {
+            return combined;
           }
           // Compare content & reactions to avoid unnecessary re-render & scroll resets
-          const isDifferent = res.messages.some((m, idx) => {
+          const isDifferent = combined.some((m, idx) => {
             const p = prev[idx];
             if (!p) return true;
             if (p.id !== m.id) return true;
@@ -146,7 +194,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
           });
 
           if (isDifferent) {
-            return res.messages;
+            return combined;
           }
           return prev; // PREVENTS UNNECESSARY RE-RENDER & SCROLL JUMP
         });
@@ -175,6 +223,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     const tempUserMsg = {
       id: 'temp_' + Date.now(),
       sender: 'user',
+      senderId: currentUserId,
       text,
       timestamp: new Date().toISOString(),
       reactions: {},
@@ -185,7 +234,12 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     scrollToBottom(true);
 
     try {
-      await api.sendMessage(match.id, text);
+      const res = await api.sendMessage(match.id, text);
+      if (res?.sentMessage) {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempUserMsg.id ? res.sentMessage : m))
+        );
+      }
       // Wait for simulated candidate reply
       setTimeout(() => {
         setIsTyping(false);
@@ -225,6 +279,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     const tempVoiceMsg = {
       id: 'voice_' + Date.now(),
       sender: 'user',
+      senderId: currentUserId,
       type: 'voice',
       duration,
       transcript: `Voice memo (${duration}s)`,
@@ -238,7 +293,12 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     scrollToBottom(true);
 
     try {
-      await api.sendVoiceNote(match.id, duration, tempVoiceMsg.transcript);
+      const res = await api.sendVoiceNote(match.id, duration, tempVoiceMsg.transcript);
+      if (res?.voiceMsg) {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempVoiceMsg.id ? res.voiceMsg : m))
+        );
+      }
       setTimeout(() => {
         refreshMessagesSilently();
       }, 2400);
@@ -810,14 +870,13 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
         }}
       >
         {messages.map((msg, index) => {
-          const currentUserId = (() => {
-            try {
-              const raw = localStorage.getItem('sparkduo_user');
-              if (raw) return JSON.parse(raw)?.id;
-            } catch (e) {}
-            return 'usr_john_doe';
-          })();
-          const isUser = msg.senderId ? msg.senderId === currentUserId : msg.sender === 'user';
+          const candidateId = match?.candidate?.id || match?.candidateId;
+          const isFromCandidate = msg.sender === 'candidate' || Boolean(candidateId && msg.senderId && msg.senderId === candidateId);
+          const isUser = !isFromCandidate && (
+            msg.sender === 'user' ||
+            Boolean(currentUserId && msg.senderId === currentUserId) ||
+            !msg.senderId
+          );
           const isSystem = msg.sender === 'system';
           const isHovered = hoveredMsgId === (msg.id || index);
           const hasReactions = msg.reactions && Object.keys(msg.reactions).length > 0;

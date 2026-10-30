@@ -8,6 +8,7 @@ export default function MatchesView({
   onNavigateToDeck,
   resetTrigger = 0,
   onChatOpenChange,
+  currentUser,
 }) {
   const [matches, setMatches] = useState([]);
   const [selectedMatch, setSelectedMatch] = useState(null);
@@ -167,6 +168,7 @@ export default function MatchesView({
         onUpdateMatch={handleUpdateMatch}
         isMobile={true}
         onBack={handleBackFromChat}
+        currentUser={currentUser}
       />
     );
   }
@@ -367,6 +369,7 @@ export default function MatchesView({
                 onUpdateMatch={handleUpdateMatch}
                 isMobile={false}
                 onBack={handleBackFromChat}
+                currentUser={currentUser}
               />
             ) : (
               <div

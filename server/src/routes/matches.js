@@ -109,8 +109,7 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
  */
 router.post('/:matchId/messages', optionalAuth, async (req, res) => {
   const { matchId } = req.params;
-  const { text } = req.body;
-  const userId = req.userId || 'usr_john_doe';
+  const { text, senderId } = req.body;
 
   if (!text || !text.trim()) {
     return res.status(400).json({ error: 'Message text cannot be empty' });
@@ -121,7 +120,10 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
     match = await Match.findOne({ id: matchId }).lean();
   } catch (e) { }
   if (!match) {
-    match = db.getMatches(userId).find(m => m.id === matchId) || db.getMatches('usr_john_doe').find(m => m.id === matchId);
+    const queryUser = req.userId || senderId || 'usr_john_doe';
+    match = db.getMatches(queryUser).find(m => m.id === matchId) || 
+            db.getMatches('usr_john_doe').find(m => m.id === matchId) ||
+            db.getMatches().find(m => m.id === matchId);
   }
 
   if (!match) {
@@ -130,11 +132,16 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
 
   // 1. Add user message
   const isRealUserMatch = Boolean(match.candidateId?.startsWith('usr_'));
+  const userId = req.userId || senderId || match.userId || 'usr_john_doe';
+
+  // If candidate is a registered user and this message is from them, tag as candidate
+  const isCandidateSender = Boolean(match.candidateId && userId === match.candidateId);
+  const senderType = isCandidateSender ? 'candidate' : 'user';
 
   const userMsgData = {
     id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
     matchId,
-    sender: 'user',
+    sender: senderType,
     senderId: userId,
     text: text.trim(),
     timestamp: new Date().toISOString()
@@ -348,7 +355,7 @@ router.post('/:matchId/messages/:messageId/react', optionalAuth, (req, res) => {
  */
 router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
   const { matchId } = req.params;
-  const { duration = 24, transcript = 'Audio note from user' } = req.body;
+  const { duration = 24, transcript = 'Audio note from user', senderId } = req.body;
 
   let match = null;
   try {
@@ -362,16 +369,18 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
     return res.status(404).json({ error: 'Match not found' });
   }
 
+  const userId = req.userId || senderId || match.userId || 'usr_john_doe';
   const waveform = [30, 65, 45, 90, 75, 40, 85, 95, 60, 40, 70, 85, 55, 30, 50, 80, 60, 45];
 
   const voiceMsgData = {
     matchId,
     sender: 'user',
+    senderId: userId,
     type: 'voice',
     duration,
     transcript: transcript || 'Sent a 24s voice note',
     waveform,
-    text: '🎙️ Voice Note (0:24)',
+    text: `🎙️ Voice Note (0:${duration < 10 ? '0' : ''}${duration})`,
     timestamp: new Date().toISOString()
   };
 
