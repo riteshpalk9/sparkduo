@@ -37,6 +37,8 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isRegisterInitial, setIsRegisterInitial] = useState(false);
+  const [isChatOpenOnMobile, setIsChatOpenOnMobile] = useState(false);
+  const [chatResetTrigger, setChatResetTrigger] = useState(0);
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('sparkduo_theme');
@@ -59,6 +61,12 @@ export default function App() {
   const setActiveTab = (tab) => {
     const cleanTab = tab === 'chat' ? 'matches' : tab;
     setActiveTabState(cleanTab);
+    if (cleanTab === 'matches') {
+      setIsChatOpenOnMobile(false);
+      setChatResetTrigger(prev => prev + 1);
+    } else {
+      setIsChatOpenOnMobile(false);
+    }
     try {
       localStorage.setItem('sparkduo_active_tab', cleanTab);
       window.location.hash = cleanTab;
@@ -72,7 +80,14 @@ export default function App() {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '');
       if (['chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(hash)) {
-        setActiveTabState(hash === 'chat' ? 'matches' : hash);
+        const clean = hash === 'chat' ? 'matches' : hash;
+        setActiveTabState(clean);
+        if (clean === 'matches') {
+          setIsChatOpenOnMobile(false);
+          setChatResetTrigger(prev => prev + 1);
+        } else {
+          setIsChatOpenOnMobile(false);
+        }
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -237,6 +252,7 @@ export default function App() {
         onLogout={handleLogout}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        hideBottomNav={isChatOpenOnMobile && (activeTab === 'matches' || activeTab === 'chat')}
       />
 
 
@@ -266,7 +282,7 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, paddingBottom: (user && activeTab !== 'home') ? '60px' : '0' }}>
+      <main style={{ flex: 1, paddingBottom: (user && activeTab !== 'home' && !isChatOpenOnMobile) ? '60px' : '0' }}>
         {!user ? (
           <Homepage
             onOpenAuth={(isReg) => {
@@ -369,6 +385,8 @@ export default function App() {
           <MatchesView
             onNavigateToDuo={() => setActiveTab('duo')}
             onNavigateToDeck={() => setActiveTab('deck')}
+            resetTrigger={chatResetTrigger}
+            onChatOpenChange={setIsChatOpenOnMobile}
           />
         )}
 

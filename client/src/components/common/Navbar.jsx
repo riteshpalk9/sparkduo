@@ -13,6 +13,7 @@ export default function Navbar({
   theme = 'light',
   onToggleTheme,
   drawerDirection = 'right',
+  hideBottomNav = false,
 }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -384,8 +385,8 @@ export default function Navbar({
       {/* Dynamic Spacer so page content starts cleanly below the fixed header */}
       <div style={{ height: `${headerHeight}px`, flexShrink: 0 }} aria-hidden="true" />
 
-      {/* Floating Bottom Navigation Bar for Mobile Screens (<= 768px) - Only when logged in */}
-      {user && (
+      {/* Floating Bottom Navigation Bar for Mobile Screens (<= 768px) - Only when logged in and not inside a mobile chat */}
+      {user && !hideBottomNav && (
         <nav className="mobile-bottom-bar show-on-mobile" style={{ backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}>
           <button
             onClick={() => setActiveTab('duo')}

@@ -45,17 +45,21 @@ export function useAudioActivity({ localStream, remoteStream, isMicMuted, isSimu
     let localSource = null;
     let localAnalyser = null;
     let localData = null;
+    let localClonedTrack = null;
 
     let remoteSource = null;
     let remoteAnalyser = null;
     let remoteData = null;
+    let remoteClonedTrack = null;
 
-    // 1. Setup Local Stream Analyser (only if unmuted and stream has audio tracks)
+    // 1. Setup Local Stream Analyser on a CLONED track to prevent hijacking the hardware stream
     if (localStream && !isMicMuted) {
       const audioTracks = localStream.getAudioTracks().filter((t) => t.readyState === 'live');
       if (audioTracks.length > 0) {
         try {
-          localSource = audioCtx.createMediaStreamSource(localStream);
+          localClonedTrack = audioTracks[0].clone();
+          const localAnalyserStream = new MediaStream([localClonedTrack]);
+          localSource = audioCtx.createMediaStreamSource(localAnalyserStream);
           localAnalyser = audioCtx.createAnalyser();
           localAnalyser.fftSize = 256;
           localAnalyser.smoothingTimeConstant = 0.4;
@@ -67,12 +71,14 @@ export function useAudioActivity({ localStream, remoteStream, isMicMuted, isSimu
       }
     }
 
-    // 2. Setup Remote Stream Analyser (only if remote stream has audio tracks)
+    // 2. Setup Remote Stream Analyser on a CLONED track so Web Audio NEVER mutes the speaker output
     if (remoteStream) {
       const audioTracks = remoteStream.getAudioTracks().filter((t) => t.readyState === 'live');
       if (audioTracks.length > 0) {
         try {
-          remoteSource = audioCtx.createMediaStreamSource(remoteStream);
+          remoteClonedTrack = audioTracks[0].clone();
+          const remoteAnalyserStream = new MediaStream([remoteClonedTrack]);
+          remoteSource = audioCtx.createMediaStreamSource(remoteAnalyserStream);
           remoteAnalyser = audioCtx.createAnalyser();
           remoteAnalyser.fftSize = 256;
           remoteAnalyser.smoothingTimeConstant = 0.4;
@@ -118,6 +124,8 @@ export function useAudioActivity({ localStream, remoteStream, isMicMuted, isSimu
       }
 
       // Sample Remote Audio
+      let remoteSpeakingDetected = false;
+
       if (remoteAnalyser && remoteData) {
         remoteAnalyser.getByteFrequencyData(remoteData);
         let sum = 0;
@@ -130,14 +138,22 @@ export function useAudioActivity({ localStream, remoteStream, isMicMuted, isSimu
         setRemoteLevel(norm);
 
         if (avg > SPEAKING_THRESHOLD) {
-          remoteLastSpokeRef.current = now;
-          setIsRemoteSpeaking(true);
-        } else if (now - remoteLastSpokeRef.current > HOLD_MS) {
-          setIsRemoteSpeaking(false);
+          remoteSpeakingDetected = true;
         }
-      } else {
+      }
+
+      // If simulated candidate call (Maya, Julian), reflect Web Speech synthesis activity
+      if (isSimulatedPeer && typeof window !== 'undefined' && window.speechSynthesis?.speaking) {
+        remoteSpeakingDetected = true;
+        setRemoteLevel(65);
+      }
+
+      if (remoteSpeakingDetected) {
+        remoteLastSpokeRef.current = now;
+        setIsRemoteSpeaking(true);
+      } else if (now - remoteLastSpokeRef.current > HOLD_MS) {
         setIsRemoteSpeaking(false);
-        setRemoteLevel(0);
+        if (!remoteAnalyser) setRemoteLevel(0);
       }
 
       animFrameRef.current = requestAnimationFrame(sample);
@@ -155,9 +171,11 @@ export function useAudioActivity({ localStream, remoteStream, isMicMuted, isSimu
         if (localAnalyser) localAnalyser.disconnect();
         if (remoteSource) remoteSource.disconnect();
         if (remoteAnalyser) remoteAnalyser.disconnect();
+        if (localClonedTrack) localClonedTrack.stop();
+        if (remoteClonedTrack) remoteClonedTrack.stop();
       } catch (e) {}
     };
-  }, [localStream, remoteStream, isMicMuted]);
+  }, [localStream, remoteStream, isMicMuted, isSimulatedPeer]);
 
   return {
     isLocalSpeaking,
@@ -166,3 +184,4 @@ export function useAudioActivity({ localStream, remoteStream, isMicMuted, isSimu
     remoteLevel,
   };
 }
+

@@ -221,12 +221,14 @@ export function initSocketService(httpServer) {
       console.log(`[Call End] Match ${matchId} ended (duration: ${duration}s)`);
       const callData = activeCalls.get(matchId);
 
-      socket.to(`call_${matchId}`).emit('call:ended', { matchId, duration, callType });
-      socket.to(`match_${matchId}`).emit('call:ended', { matchId, duration, callType });
-      if (callData) {
-        if (callData.callerId) socket.to(`user_${callData.callerId}`).emit('call:ended', { matchId, duration, callType });
-        if (callData.calleeId) socket.to(`user_${callData.calleeId}`).emit('call:ended', { matchId, duration, callType });
-      }
+      const endRooms = [
+        `call_${matchId}`,
+        `match_${matchId}`,
+        callData?.callerId ? `user_${callData.callerId}` : null,
+        callData?.calleeId ? `user_${callData.calleeId}` : null,
+      ].filter(Boolean);
+
+      socket.to(endRooms).emit('call:ended', { matchId, duration, callType });
 
       activeCalls.delete(matchId);
 
@@ -257,12 +259,11 @@ export function initSocketService(httpServer) {
             reason: 'disconnected',
           };
 
-          socket.to(`call_${matchId}`).emit('call:ended', endPayload);
-          socket.to(`match_${matchId}`).emit('call:ended', endPayload);
-          
           const otherUserId = callData.callerId === userId ? callData.calleeId : callData.callerId;
+          const endRooms = [`call_${matchId}`, `match_${matchId}`, otherUserId ? `user_${otherUserId}` : null].filter(Boolean);
+          socket.to(endRooms).emit('call:ended', endPayload);
+
           if (otherUserId) {
-            socket.to(`user_${otherUserId}`).emit('call:ended', endPayload);
             socket.to(`user_${otherUserId}`).emit('call:rejected', { matchId, reason: 'disconnected' });
           }
 

@@ -396,25 +396,23 @@ export function CallProvider({ children, currentUser }) {
     pc.ontrack = (event) => {
       console.log('[WebRTC] Received remote track:', event.track.kind, event.track.id);
       event.track.enabled = true;
-      const updateStream = () => {
-        let stream = event.streams && event.streams[0];
-        if (!stream) {
-          stream = remoteStreamRef.current || new MediaStream();
-          if (!stream.getTracks().some((t) => t.id === event.track.id)) {
-            stream.addTrack(event.track);
-          }
+      
+      // CRITICAL: Must use the native stream from WebRTC (event.streams[0])
+      // Constructing a new MediaStream(tracks) detaches Chromium's native WebRtcAudioRenderer!
+      let stream = event.streams && event.streams[0];
+      if (!stream) {
+        stream = remoteStreamRef.current || new MediaStream();
+        if (!stream.getTracks().some((t) => t.id === event.track.id)) {
+          stream.addTrack(event.track);
         }
-        // Always construct a new MediaStream instance with all tracks
-        // so React state detects the update and re-binds video elements!
-        const freshStream = new MediaStream(stream.getTracks());
-        remoteStreamRef.current = freshStream;
-        setRemoteStream(freshStream);
-      };
+      }
 
-      updateStream();
+      remoteStreamRef.current = stream;
+      setRemoteStream(stream);
+
       event.track.onunmute = () => {
         console.log('[WebRTC] Remote track unmuted:', event.track.kind);
-        updateStream();
+        setRemoteStream(stream);
       };
     };
 

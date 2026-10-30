@@ -20,7 +20,8 @@ import {
   Trash2,
   Square,
   Phone,
-  Video
+  Video,
+  ArrowLeft
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useCall } from '../../context/CallContext';
@@ -28,7 +29,7 @@ import { getSocket } from '../../services/socket';
 
 const EMOJI_OPTIONS = ['❤️', '🔥', '✨', '☕', '🥂'];
 
-export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
+export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onBack }) {
   const { startCall } = useCall();
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
@@ -302,15 +303,28 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
 
   return (
     <div
-      style={{
+      style={isMobile ? {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100dvh',
+        zIndex: 250,
+        backgroundColor: 'var(--surface)',
         display: 'flex',
         flexDirection: 'column',
-        height: isMobile ? 'calc(100dvh - 170px)' : 'calc(100vh - 140px)',
+        overflow: 'hidden',
+      } : {
+        display: 'flex',
+        flexDirection: 'column',
+        height: 'calc(100vh - 140px)',
         minHeight: '440px',
         maxHeight: '820px',
         width: '100%',
         backgroundColor: 'var(--surface)',
-        borderRadius: isMobile ? '18px' : 'var(--r-card)',
+        borderRadius: 'var(--r-card)',
         border: '1px solid var(--border)',
         boxShadow: 'var(--shadow-card)',
         overflow: 'hidden',
@@ -318,229 +332,397 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       }}
     >
       {/* Header */}
-      <div
-        style={{
-          padding: isMobile ? '10px 14px' : '14px 20px',
-          borderBottom: '1px solid var(--border)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          backgroundColor: 'var(--tint)',
-          flexWrap: 'wrap',
-          gap: isMobile ? '8px' : '12px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '12px', minWidth: 0 }}>
-          <div style={{ position: 'relative', flexShrink: 0 }}>
-            <img
-              src={candidate?.photo}
-              alt={candidate?.name}
-              style={{
-                width: isMobile ? '40px' : '48px',
-                height: isMobile ? '40px' : '48px',
-                borderRadius: '50%',
-                objectFit: 'cover',
-                border: '2px solid var(--partner)',
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                right: 0,
-                width: '11px',
-                height: '11px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--partner)',
-                border: '2px solid var(--surface)',
-              }}
-              title="Active now in intentional connection window"
-            />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: isMobile ? '1.1rem' : '1.25rem', color: 'var(--ink)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {candidate?.name}
-              </h4>
-              <CheckCircle size={14} color="var(--partner)" />
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate?.profession?.split('&')[0]}</span>
-              <span>•</span>
-              <button
-                onClick={() => setShowTraits(!showTraits)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--partner)',
-                  fontWeight: 700,
-                  fontSize: '0.72rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '2px',
-                  padding: 0,
-                }}
-              >
-                <span>{overallSync}% Sync</span>
-                {showTraits ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Pills */}
+      {isMobile ? (
+        /* Mobile Direct Chat Header (Matching Image 2 with top-left back button) */
         <div
-          className="chat-header-actions"
           style={{
+            padding: 'calc(10px + env(safe-area-inset-top, 0px)) 12px 10px',
+            borderBottom: '1px solid var(--border)',
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
-            flexWrap: isMobile ? 'nowrap' : 'wrap',
-            overflowX: isMobile ? 'auto' : 'visible',
-            maxWidth: isMobile ? '100%' : 'none',
-            paddingBottom: isMobile ? '2px' : 0,
+            justifyContent: 'space-between',
+            backgroundColor: 'var(--surface)',
+            flexShrink: 0,
+            gap: '8px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            zIndex: 10,
           }}
         >
-          {/* Voice Call Button */}
-          <button
-            onClick={() => startCall({ match, candidate, type: 'audio' })}
-            title="Start Voice Vibe Check"
-            style={{
-              padding: isMobile ? '6px 10px' : '7px 12px',
-              borderRadius: 'var(--r-pill)',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--surface)',
-              color: 'var(--ink)',
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              boxShadow: 'var(--shadow-card)',
-            }}
-          >
-            <Phone size={13} color="var(--forest)" />
-            <span>{isMobile ? 'Call' : 'Voice Call'}</span>
-          </button>
+          {/* Top Left: Back arrow + Avatar + Name */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+            <button
+              onClick={onBack}
+              aria-label="Back to messages"
+              title="Back"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--ink)',
+                cursor: 'pointer',
+                padding: '6px 4px 6px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <ArrowLeft size={24} />
+            </button>
 
-          {/* Video Date Button */}
-          <button
-            onClick={() => startCall({ match, candidate, type: 'video' })}
-            title="Start Virtual Video Date"
-            style={{
-              padding: isMobile ? '6px 11px' : '7px 13px',
-              borderRadius: 'var(--r-pill)',
-              border: 'none',
-              backgroundColor: 'var(--burg)',
-              color: '#ffffff',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              whiteSpace: 'nowrap',
-              boxShadow: '0 2px 8px rgba(122, 31, 54, 0.25)',
-              flexShrink: 0,
-            }}
-          >
-            <Video size={13} color="#ffffff" />
-            <span>{isMobile ? 'Video' : 'Video Date'}</span>
-          </button>
+            <div style={{ position: 'relative', flexShrink: 0 }}>
+              <img
+                src={candidate?.photo}
+                alt={candidate?.name}
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  border: '1.5px solid var(--partner)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '1px',
+                  right: '1px',
+                  width: '9px',
+                  height: '9px',
+                  borderRadius: '50%',
+                  backgroundColor: '#22c55e',
+                  border: '2px solid var(--surface)',
+                }}
+                title="Active now"
+              />
+            </div>
 
-          {/* Propose Date Button */}
-          <button
-            onClick={() => setShowScheduleModal(true)}
-            style={{
-              padding: isMobile ? '6px 11px' : '8px 14px',
-              borderRadius: 'var(--r-pill)',
-              border: 'none',
-              backgroundColor: 'var(--lemon)',
-              color: 'var(--ink)',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              whiteSpace: 'nowrap',
-              boxShadow: 'var(--shadow-lemon)',
-              flexShrink: 0,
-            }}
-          >
-            <Calendar size={13} />
-            <span>{isMobile ? 'Propose 🥂' : 'Propose Date 🥂'}</span>
-          </button>
-
-          {/* Date Ranker Toggle */}
-          <button
-            onClick={() => setShowRanker(!showRanker)}
-            style={{
-              padding: isMobile ? '6px 10px' : '7px 13px',
-              borderRadius: 'var(--r-pill)',
-              border: '1px solid var(--border)',
-              backgroundColor: showRanker ? 'var(--lemon)' : 'var(--surface)',
-              color: 'var(--ink)',
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-          >
-            <MapPin size={12} />
-            <span>{showRanker ? 'Close' : isMobile ? 'Rank' : 'Rank Activities'}</span>
-          </button>
-
-          {/* 1-Week Decay Countdown (No everyday phone distraction) */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              backgroundColor: isExpired ? 'rgba(0,0,0,0.06)' : isUrgent ? 'var(--burg-tint)' : 'var(--tint)',
-              color: isExpired ? 'var(--muted)' : isUrgent ? 'var(--burg)' : 'var(--tag-text)',
-              padding: '5px 10px',
-              borderRadius: 'var(--r-pill)',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-            title={isExpired ? "1-week intentional window closed. Use +24h grace to reopen" : "1-week intentional window: no everyday distraction of checking your phone"}
-          >
-            <Clock size={12} />
-            <span>{isExpired ? 'Window Closed' : remainingDays > 0 ? `${remainingDays}d ${remainingHours}h` : `${remainingHours}h`}</span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <h4
+                  style={{
+                    fontFamily: 'var(--font-headline)',
+                    fontSize: '1.02rem',
+                    fontWeight: 700,
+                    color: 'var(--ink)',
+                    margin: 0,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {candidate?.name}
+                </h4>
+                <CheckCircle size={13} color="var(--partner)" />
+              </div>
+              <div
+                style={{
+                  fontSize: '0.7rem',
+                  color: 'var(--muted)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>{candidate?.profession?.split('&')[0]}</span>
+                <span>•</span>
+                <span style={{ color: 'var(--partner)', fontWeight: 600 }}>{overallSync}% Sync</span>
+                <span>•</span>
+                <span>{remainingDays > 0 ? `${remainingDays}d left` : `${remainingHours}h left`}</span>
+              </div>
+            </div>
           </div>
 
-          {/* 24h Grace Extension */}
-          <button
-            onClick={handleExtend}
-            style={{
-              padding: '5px 9px',
-              borderRadius: 'var(--r-pill)',
-              border: 'none',
-              backgroundColor: 'var(--lemon-tint)',
-              color: 'var(--chip-text)',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-            title="Anti-ghosting grace: extend window by 24h"
-          >
-            +24h
-          </button>
+          {/* Top Right: Voice Call, Video Call, Propose Date */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            <button
+              onClick={() => startCall({ match, candidate, type: 'audio' })}
+              title="Voice Call"
+              aria-label="Voice Call"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--tint)',
+                color: 'var(--ink)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <Phone size={17} />
+            </button>
+
+            <button
+              onClick={() => startCall({ match, candidate, type: 'video' })}
+              title="Video Date"
+              aria-label="Video Date"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                border: 'none',
+                backgroundColor: 'var(--burg)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(122, 31, 54, 0.25)',
+              }}
+            >
+              <Video size={17} />
+            </button>
+
+            <button
+              onClick={() => setShowScheduleModal(true)}
+              title="Propose Date"
+              aria-label="Propose Date"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                border: 'none',
+                backgroundColor: 'var(--lemon)',
+                color: '#10261E',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: 'var(--shadow-lemon)',
+              }}
+            >
+              <Calendar size={17} />
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        /* Desktop Header */
+        <div
+          style={{
+            padding: '14px 20px',
+            borderBottom: '1px solid var(--border)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: 'var(--tint)',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div style={{ position: 'relative', flexShrink: 0 }}>
+              <img
+                src={candidate?.photo}
+                alt={candidate?.name}
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  border: '2px solid var(--partner)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  right: 0,
+                  width: '11px',
+                  height: '11px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--partner)',
+                  border: '2px solid var(--surface)',
+                }}
+                title="Active now in intentional connection window"
+              />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <h4 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.25rem', color: 'var(--ink)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {candidate?.name}
+                </h4>
+                <CheckCircle size={14} color="var(--partner)" />
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate?.profession?.split('&')[0]}</span>
+                <span>•</span>
+                <button
+                  onClick={() => setShowTraits(!showTraits)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--partner)',
+                    fontWeight: 700,
+                    fontSize: '0.72rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '2px',
+                    padding: 0,
+                  }}
+                >
+                  <span>{overallSync}% Sync</span>
+                  {showTraits ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Pills */}
+          <div
+            className="chat-header-actions"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              flexWrap: 'wrap',
+            }}
+          >
+            {/* Voice Call Button */}
+            <button
+              onClick={() => startCall({ match, candidate, type: 'audio' })}
+              title="Start Voice Vibe Check"
+              style={{
+                padding: '7px 12px',
+                borderRadius: 'var(--r-pill)',
+                border: '1px solid var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--ink)',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <Phone size={13} color="var(--forest)" />
+              <span>Voice Call</span>
+            </button>
+
+            {/* Video Date Button */}
+            <button
+              onClick={() => startCall({ match, candidate, type: 'video' })}
+              title="Start Virtual Video Date"
+              style={{
+                padding: '7px 13px',
+                borderRadius: 'var(--r-pill)',
+                border: 'none',
+                backgroundColor: 'var(--burg)',
+                color: '#ffffff',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 8px rgba(122, 31, 54, 0.25)',
+                flexShrink: 0,
+              }}
+            >
+              <Video size={13} color="#ffffff" />
+              <span>Video Date</span>
+            </button>
+
+            {/* Propose Date Button */}
+            <button
+              onClick={() => setShowScheduleModal(true)}
+              style={{
+                padding: '8px 14px',
+                borderRadius: 'var(--r-pill)',
+                border: 'none',
+                backgroundColor: 'var(--lemon)',
+                color: 'var(--ink)',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                whiteSpace: 'nowrap',
+                boxShadow: 'var(--shadow-lemon)',
+                flexShrink: 0,
+              }}
+            >
+              <Calendar size={13} />
+              <span>Propose Date 🥂</span>
+            </button>
+
+            {/* Date Ranker Toggle */}
+            <button
+              onClick={() => setShowRanker(!showRanker)}
+              style={{
+                padding: '7px 13px',
+                borderRadius: 'var(--r-pill)',
+                border: '1px solid var(--border)',
+                backgroundColor: showRanker ? 'var(--lemon)' : 'var(--surface)',
+                color: 'var(--ink)',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              <MapPin size={12} />
+              <span>{showRanker ? 'Close' : 'Rank Activities'}</span>
+            </button>
+
+            {/* 1-Week Decay Countdown */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                backgroundColor: isExpired ? 'rgba(0,0,0,0.06)' : isUrgent ? 'var(--burg-tint)' : 'var(--tint)',
+                color: isExpired ? 'var(--muted)' : isUrgent ? 'var(--burg)' : 'var(--tag-text)',
+                padding: '5px 10px',
+                borderRadius: 'var(--r-pill)',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+              title={isExpired ? "1-week intentional window closed. Use +24h grace to reopen" : "1-week intentional window: no everyday distraction of checking your phone"}
+            >
+              <Clock size={12} />
+              <span>{isExpired ? 'Window Closed' : remainingDays > 0 ? `${remainingDays}d ${remainingHours}h` : `${remainingHours}h`}</span>
+            </div>
+
+            {/* 24h Grace Extension */}
+            <button
+              onClick={handleExtend}
+              style={{
+                padding: '5px 9px',
+                borderRadius: 'var(--r-pill)',
+                border: 'none',
+                backgroundColor: 'var(--lemon-tint)',
+                color: 'var(--chip-text)',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+              title="Anti-ghosting grace: extend window by 24h"
+            >
+              +24h
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Shared Traits Quick Breakdown Sheet */}
       {showTraits && (
@@ -897,7 +1079,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false }) {
       {/* Input Field & Controls */}
       <div
         style={{
-          padding: isMobile ? '8px 10px' : '14px 18px',
+          padding: isMobile ? '10px 12px calc(10px + env(safe-area-inset-bottom, 0px))' : '14px 18px',
           borderTop: '1px solid var(--border)',
           backgroundColor: 'var(--surface)',
           display: 'flex',

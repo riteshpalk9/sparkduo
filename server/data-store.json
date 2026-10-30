@@ -2096,6 +2096,185 @@
         "matchId": "match_chloe_734001",
         "sender": "candidate",
         "text": "Hey Rit! Really excited we connected. I noticed we both love slow weekend mornings and direct conversations."
+      },
+      {
+        "id": "msg_1793321611287_m152",
+        "timestamp": "2026-10-30T00:53:31.287Z",
+        "reactions": {},
+        "matchId": "match_chloe_734001",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "What's the best gravel bike route within an hour of the city?"
+      },
+      {
+        "id": "msg_1793321612903_8lqu",
+        "timestamp": "2026-10-30T00:53:32.903Z",
+        "reactions": {},
+        "matchId": "match_chloe_734001",
+        "sender": "candidate",
+        "text": "That's such a thoughtful perspective! I feel like so much modern interaction rushes past the subtle details. How long have you felt that way?"
+      },
+      {
+        "id": "msg_1793321617000_ehtt",
+        "timestamp": "2026-10-30T00:53:37.000Z",
+        "reactions": {},
+        "matchId": "match_chloe_734001",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "Designing objects to reduce clutter is such a refreshing design philosophy!"
+      },
+      {
+        "id": "msg_1793321618270_mb1o",
+        "timestamp": "2026-10-30T00:53:38.270Z",
+        "reactions": {},
+        "matchId": "match_chloe_734001",
+        "sender": "candidate",
+        "text": "Design and light shape our emotions so subtly yet profoundly every single day. What kind of spaces or aesthetics make you feel most at ease?"
+      }
+    ],
+    "match_john_rit": [
+      {
+        "id": "msg_1793319454904_4rzb",
+        "timestamp": "2026-10-30T00:17:34.900Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "type": "voice",
+        "duration": 3,
+        "transcript": "Voice memo (3s)",
+        "waveform": [
+          30,
+          65,
+          45,
+          90,
+          75,
+          40,
+          85,
+          95,
+          60,
+          40,
+          70,
+          85,
+          55,
+          30,
+          50,
+          80,
+          60,
+          45
+        ],
+        "text": "🎙️ Voice Note (0:24)"
+      },
+      {
+        "id": "msg_1793319457121_3xa3",
+        "timestamp": "2026-10-30T00:17:37.119Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "candidate",
+        "type": "voice",
+        "duration": 32,
+        "transcript": "Loved listening to that! So much easier than typing out long paragraphs during the day.",
+        "waveform": [
+          40,
+          80,
+          60,
+          100,
+          85,
+          50,
+          70,
+          90,
+          75,
+          50,
+          85,
+          95,
+          60,
+          45,
+          65,
+          75,
+          50,
+          35
+        ],
+        "text": "🎙️ Voice Note (0:32)"
+      },
+      {
+        "id": "msg_1793321507528_1idb",
+        "timestamp": "2026-10-30T00:51:47.528Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Saw your background in software and photography—what project are you most passionate about right now?"
+      },
+      {
+        "id": "msg_1793321565223_n59b",
+        "timestamp": "2026-10-30T00:52:45.223Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "What kind of daylight spaces or city architecture inspire you the most?"
+      },
+      {
+        "id": "msg_1793321574783_1c8i",
+        "timestamp": "2026-10-30T00:52:54.783Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Saw your background in software and photography—what project are you most passionate about right now?"
+      },
+      {
+        "id": "msg_1793321588286_2is6",
+        "timestamp": "2026-10-30T00:53:08.286Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Saw your background in software and photography—what project are you most passionate about right now?"
+      },
+      {
+        "id": "msg_1793321592751_q2g1",
+        "timestamp": "2026-10-30T00:53:12.751Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "We both have 96% compatibility in creative autonomy and direct communication!"
+      },
+      {
+        "id": "msg_1793321601371_guys",
+        "timestamp": "2026-10-30T00:53:21.371Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Saw your background in software and photography—what project are you most passionate about right now?"
+      },
+      {
+        "id": "msg_1793321717017_q71r",
+        "timestamp": "2026-10-30T00:55:17.017Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Saw your background in software and photography—what project are you most passionate about right now?"
+      },
+      {
+        "id": "msg_1793321724060_8aml",
+        "timestamp": "2026-10-30T00:55:24.060Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Coffee walk or evening acoustic jazz lounge for a first meetup?"
+      },
+      {
+        "id": "msg_1793324283912_jqp3",
+        "timestamp": "2026-10-30T01:38:03.912Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Saw your background in software and photography—what project are you most passionate about right now?"
       }
     ]
   },

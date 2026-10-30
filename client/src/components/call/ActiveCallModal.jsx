@@ -49,6 +49,7 @@ export default function ActiveCallModal() {
   const [promptIndex, setPromptIndex] = useState(0);
   const [showPrompts, setShowPrompts] = useState(false);
   const [isLocalFloating, setIsLocalFloating] = useState(true);
+  const [audioBlocked, setAudioBlocked] = useState(false);
 
   // Real-time audio activity detection & volume monitoring
   const { isLocalSpeaking, isRemoteSpeaking, localLevel, remoteLevel } = useAudioActivity({
@@ -60,10 +61,13 @@ export default function ActiveCallModal() {
 
   // Ensure any blocked audio element is unmuted and playing upon any user gesture
   const ensureAudioPlayback = () => {
-    if (remoteAudioRef.current) {
-      if (remoteAudioRef.current.paused) {
-        remoteAudioRef.current.play().catch(() => {});
-      }
+    setAudioBlocked(false);
+    if (remoteVideoRef.current && remoteVideoRef.current.srcObject) {
+      remoteVideoRef.current.play().catch(() => {});
+    }
+    if (remoteAudioRef.current && remoteAudioRef.current.srcObject) {
+      remoteAudioRef.current.muted = false;
+      remoteAudioRef.current.play().catch(() => {});
     }
   };
 
@@ -82,30 +86,42 @@ export default function ActiveCallModal() {
     }
   }, [isVideoMuted]);
 
-  // Bind remote stream to dedicated audio output (Rendered in DOM, never display:none)
+  // Unified stream playback:
+  // 1. remoteVideoRef renders the VIDEO track with muted=true (guarantees inline video autoplay on mobile with NO play button)
+  // 2. remoteAudioRef renders the AUDIO track with muted=false and volume=1.0 (plays voice through device speakers)
   useEffect(() => {
-    if (remoteAudioRef.current && remoteStream) {
+    if (!remoteStream) return;
+
+    // 1. Audio Playback: active across all call modes (Voice & Video)
+    if (remoteAudioRef.current) {
       remoteAudioRef.current.srcObject = remoteStream;
       remoteAudioRef.current.volume = 1.0;
       remoteAudioRef.current.muted = false;
-      const playPromise = remoteAudioRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch((e) => {
-          console.log('[Remote Audio Play] Waiting for user gesture to start playback:', e);
+      remoteAudioRef.current
+        .play()
+        .then(() => setAudioBlocked(false))
+        .catch((e) => {
+          console.warn('[Remote Audio Play] Waiting for user gesture:', e);
+          setAudioBlocked(true);
+        });
+    }
+
+    // 2. Video Playback: active when video call and remote video is on
+    const isVideoMode = callType === 'video' && !isRemoteVideoOff;
+    if (isVideoMode && remoteVideoRef.current) {
+      const videoTracks = remoteStream.getVideoTracks();
+      if (videoTracks.length > 0) {
+        // Video-only MediaStream with muted=true guarantees Android WebView renders frames without play poster
+        remoteVideoRef.current.srcObject = new MediaStream([videoTracks[0]]);
+        remoteVideoRef.current.muted = true;
+        remoteVideoRef.current.play().catch((e) => {
+          console.warn('[Remote Video Play] Note:', e);
         });
       }
+    } else if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = null;
     }
-  }, [remoteStream, callState]);
-
-  // Bind remote stream to video element (MUTED so it doesn't fight remoteAudioRef)
-  useEffect(() => {
-    if (remoteVideoRef.current && remoteStream) {
-      remoteVideoRef.current.srcObject = remoteStream;
-      remoteVideoRef.current.play().catch((e) => {
-        console.log('[Remote Video Play] Handled:', e);
-      });
-    }
-  }, [remoteStream, callState, callType, isVideoMuted, isRemoteVideoOff]);
+  }, [remoteStream, callState, callType, isRemoteVideoOff]);
 
   // Cleanup media element references on unmount
   useEffect(() => {
@@ -322,6 +338,35 @@ export default function ActiveCallModal() {
         </div>
       )}
 
+      {/* Autoplay Unlock Notice (in case browser requires click to output sound) */}
+      {audioBlocked && (
+        <div
+          onClick={ensureAudioPlayback}
+          style={{
+            position: 'absolute',
+            top: '78px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            padding: '8px 18px',
+            backgroundColor: 'var(--lemon)',
+            color: 'var(--ink)',
+            borderRadius: 'var(--r-pill)',
+            fontWeight: 800,
+            fontSize: '0.84rem',
+            cursor: 'pointer',
+            zIndex: 100,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            animation: 'pulse 1.8s infinite',
+          }}
+        >
+          <Volume2 size={16} />
+          <span>Tap anywhere to enable sound</span>
+        </div>
+      )}
+
       {/* Dedicated Remote Audio Player */}
       {/* CRITICAL: Never display:none! Chromium blocks/suspends audio rendering on display:none elements. */}
       {/* Positioned off-screen with 1px dimensions so Chromium layout actively renders incoming voice */}
@@ -367,7 +412,7 @@ export default function ActiveCallModal() {
               position: 'relative',
             }}
           >
-            {/* Remote video element: MUTED so it does not compete with remoteAudioRef for the audio track */}
+            {/* Remote video element: muted=true guarantees immediate inline video autoplay without play poster */}
             <video
               ref={remoteVideoRef}
               autoPlay
