@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useCall, ICEBREAKER_PROMPTS } from '../../context/CallContext';
+import { useAudioActivity } from '../../hooks/useAudioActivity';
 import {
   Mic,
   MicOff,
@@ -49,25 +50,54 @@ export default function ActiveCallModal() {
   const [showPrompts, setShowPrompts] = useState(false);
   const [isLocalFloating, setIsLocalFloating] = useState(true);
 
-  // Bind local stream
+  // Real-time audio activity detection & volume monitoring
+  const { isLocalSpeaking, isRemoteSpeaking, localLevel, remoteLevel } = useAudioActivity({
+    localStream,
+    remoteStream,
+    isMicMuted,
+    isSimulatedPeer,
+  });
+
+  // Ensure any blocked audio element is unmuted and playing upon any user gesture
+  const ensureAudioPlayback = () => {
+    if (remoteAudioRef.current) {
+      if (remoteAudioRef.current.paused) {
+        remoteAudioRef.current.play().catch(() => {});
+      }
+    }
+  };
+
+  // Bind local stream to preview video
   useEffect(() => {
-    if (localVideoRef.current && localStream) {
+    if (localVideoRef.current && localStream && !isVideoMuted) {
       localVideoRef.current.srcObject = localStream;
       localVideoRef.current.play().catch(() => {});
     }
   }, [localStream, isVideoMuted]);
 
-  // Bind remote stream to audio output
+  // When camera is turned off, immediately detach stream so Chromium releases descriptor
+  useEffect(() => {
+    if (isVideoMuted && localVideoRef.current) {
+      localVideoRef.current.srcObject = null;
+    }
+  }, [isVideoMuted]);
+
+  // Bind remote stream to dedicated audio output (Rendered in DOM, never display:none)
   useEffect(() => {
     if (remoteAudioRef.current && remoteStream) {
       remoteAudioRef.current.srcObject = remoteStream;
-      remoteAudioRef.current.play().catch((e) => {
-        console.log('[Remote Audio Play] Handled:', e);
-      });
+      remoteAudioRef.current.volume = 1.0;
+      remoteAudioRef.current.muted = false;
+      const playPromise = remoteAudioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((e) => {
+          console.log('[Remote Audio Play] Waiting for user gesture to start playback:', e);
+        });
+      }
     }
   }, [remoteStream, callState]);
 
-  // Bind remote stream to video output
+  // Bind remote stream to video element (MUTED so it doesn't fight remoteAudioRef)
   useEffect(() => {
     if (remoteVideoRef.current && remoteStream) {
       remoteVideoRef.current.srcObject = remoteStream;
@@ -76,6 +106,15 @@ export default function ActiveCallModal() {
       });
     }
   }, [remoteStream, callState, callType, isVideoMuted, isRemoteVideoOff]);
+
+  // Cleanup media element references on unmount
+  useEffect(() => {
+    return () => {
+      if (localVideoRef.current) localVideoRef.current.srcObject = null;
+      if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
+      if (remoteAudioRef.current) remoteAudioRef.current.srcObject = null;
+    };
+  }, []);
 
   if (callState !== 'calling' && callState !== 'connected') {
     return null;
@@ -114,6 +153,7 @@ export default function ActiveCallModal() {
 
   return (
     <div
+      onClick={ensureAudioPlayback}
       style={{
         position: 'fixed',
         inset: 0,
@@ -128,6 +168,34 @@ export default function ActiveCallModal() {
         color: '#FAF9F6',
       }}
     >
+      {/* Dynamic CSS animations for speaking waves */}
+      <style>{`
+        @keyframes avatarSpeechWave1 {
+          0% { transform: scale(1); opacity: 0.75; }
+          100% { transform: scale(1.48); opacity: 0; }
+        }
+        @keyframes avatarSpeechWave2 {
+          0% { transform: scale(1); opacity: 0.55; }
+          100% { transform: scale(1.85); opacity: 0; }
+        }
+        @keyframes avatarSpeechWave3 {
+          0% { transform: scale(1); opacity: 0.35; }
+          100% { transform: scale(2.2); opacity: 0; }
+        }
+        @keyframes micWavePulse1 {
+          0% { transform: scale(1); opacity: 0.8; }
+          100% { transform: scale(1.65); opacity: 0; }
+        }
+        @keyframes micWavePulse2 {
+          0% { transform: scale(1); opacity: 0.55; }
+          100% { transform: scale(2.05); opacity: 0; }
+        }
+        @keyframes soundBarJump {
+          0%, 100% { height: 4px; }
+          50% { height: 16px; }
+        }
+      `}</style>
+
       {/* Top Header Bar */}
       <div
         style={{
@@ -142,17 +210,35 @@ export default function ActiveCallModal() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <img
-            src={partner.photo}
-            alt={partner.name}
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: '2px solid var(--lemon)',
-            }}
-          />
+          <div style={{ position: 'relative' }}>
+            <img
+              src={partner.photo}
+              alt={partner.name}
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: isRemoteSpeaking ? '2.5px solid var(--lemon)' : '2px solid rgba(247, 226, 75, 0.5)',
+                boxShadow: isRemoteSpeaking ? '0 0 16px rgba(247, 226, 75, 0.7)' : 'none',
+                transition: 'all 0.2s ease',
+              }}
+            />
+            {isRemoteSpeaking && (
+              <span
+                style={{
+                  position: 'absolute',
+                  bottom: '-2px',
+                  right: '-2px',
+                  width: '12px',
+                  height: '12px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--lemon)',
+                  border: '2px solid #0F1014',
+                }}
+              />
+            )}
+          </div>
           <div>
             <h4
               style={{
@@ -168,6 +254,8 @@ export default function ActiveCallModal() {
             <p style={{ margin: 0, fontSize: '0.74rem', color: '#B0B1B6' }}>
               {isConnecting ? (
                 <span style={{ color: 'var(--lemon)' }}>Ringing...</span>
+              ) : isRemoteSpeaking ? (
+                <span style={{ color: 'var(--lemon)', fontWeight: 600 }}>Speaking now...</span>
               ) : (
                 <span>In-Call • {callType === 'video' ? 'Video Date' : 'Voice Vibe Check'}</span>
               )}
@@ -234,8 +322,23 @@ export default function ActiveCallModal() {
         </div>
       )}
 
-      {/* Dedicated Remote Audio Player (Ensures incoming voice is ALWAYS heard in all modes) */}
-      <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: 'none' }} />
+      {/* Dedicated Remote Audio Player */}
+      {/* CRITICAL: Never display:none! Chromium blocks/suspends audio rendering on display:none elements. */}
+      {/* Positioned off-screen with 1px dimensions so Chromium layout actively renders incoming voice */}
+      <audio
+        ref={remoteAudioRef}
+        autoPlay
+        playsInline
+        style={{
+          position: 'fixed',
+          top: '-9999px',
+          left: '-9999px',
+          width: '1px',
+          height: '1px',
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Main Stream Area */}
       <div
@@ -264,15 +367,49 @@ export default function ActiveCallModal() {
               position: 'relative',
             }}
           >
+            {/* Remote video element: MUTED so it does not compete with remoteAudioRef for the audio track */}
             <video
               ref={remoteVideoRef}
               autoPlay
               playsInline
+              muted
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
+
+            {/* Video Mode: Remote Partner Speaking Indicator (Google Meet style) */}
+            {isRemoteSpeaking && (
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '20px',
+                  left: '20px',
+                  padding: '8px 14px',
+                  borderRadius: 'var(--r-pill)',
+                  backgroundColor: 'rgba(15, 16, 20, 0.88)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1.5px solid rgba(247, 226, 75, 0.5)',
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+                  color: 'var(--lemon)',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  zIndex: 25,
+                  animation: 'fadeIn 0.2s ease',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '3px', height: '14px' }}>
+                  <span style={{ width: '3px', backgroundColor: 'var(--lemon)', borderRadius: '2px', animation: 'soundBarJump 0.5s infinite ease-in-out' }} />
+                  <span style={{ width: '3px', backgroundColor: 'var(--lemon)', borderRadius: '2px', animation: 'soundBarJump 0.75s infinite ease-in-out 0.2s' }} />
+                  <span style={{ width: '3px', backgroundColor: 'var(--lemon)', borderRadius: '2px', animation: 'soundBarJump 0.55s infinite ease-in-out 0.4s' }} />
+                </div>
+                <span>{partner.name}</span>
+              </div>
+            )}
           </div>
         ) : (
-          /* Audio Call Mode or Remote Video Off: Display partner's profile picture */
+          /* Audio Call Mode or Remote Video Off: Display partner's profile picture with Speaking Waves */
           <div
             style={{
               display: 'flex',
@@ -284,26 +421,66 @@ export default function ActiveCallModal() {
               height: '100%',
             }}
           >
-            {/* Animated Audio Wave Rings + Partner Profile Picture */}
+            {/* Partner Avatar + Dynamic Speech Wave Animations */}
             <div style={{ position: 'relative', margin: '30px 0 20px' }}>
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: '-24px',
-                  borderRadius: '50%',
-                  border: '2px solid rgba(247, 226, 75, 0.25)',
-                  animation: 'pulse 2.2s infinite ease-in-out',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: '-12px',
-                  borderRadius: '50%',
-                  border: '2px solid rgba(247, 226, 75, 0.45)',
-                  animation: 'pulse 1.6s infinite ease-in-out',
-                }}
-              />
+              {/* When partner speaks: 3 radiating concentric wave rings pulse outward */}
+              {isRemoteSpeaking ? (
+                <>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: '-12px',
+                      borderRadius: '50%',
+                      border: '2.5px solid rgba(247, 226, 75, 0.7)',
+                      animation: 'avatarSpeechWave1 1.6s infinite cubic-bezier(0.2, 0.8, 0.2, 1)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: '-24px',
+                      borderRadius: '50%',
+                      border: '2px solid rgba(247, 226, 75, 0.5)',
+                      animation: 'avatarSpeechWave2 1.6s infinite cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: '-36px',
+                      borderRadius: '50%',
+                      border: '1.5px solid rgba(247, 226, 75, 0.35)',
+                      animation: 'avatarSpeechWave3 1.6s infinite cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                </>
+              ) : (
+                /* Subtle ambient breathing rings when silent */
+                <>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: '-24px',
+                      borderRadius: '50%',
+                      border: '2px solid rgba(247, 226, 75, 0.2)',
+                      animation: 'pulse 2.4s infinite ease-in-out',
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: '-12px',
+                      borderRadius: '50%',
+                      border: '2px solid rgba(247, 226, 75, 0.35)',
+                      animation: 'pulse 1.8s infinite ease-in-out',
+                    }}
+                  />
+                </>
+              )}
+
               <img
                 src={partner.photo}
                 alt={partner.name}
@@ -313,8 +490,11 @@ export default function ActiveCallModal() {
                   borderRadius: '50%',
                   objectFit: 'cover',
                   position: 'relative',
-                  border: '4px solid var(--lemon)',
-                  boxShadow: '0 16px 40px rgba(247, 226, 75, 0.3)',
+                  border: isRemoteSpeaking ? '4px solid var(--lemon)' : '4px solid rgba(247, 226, 75, 0.7)',
+                  boxShadow: isRemoteSpeaking
+                    ? '0 0 45px rgba(247, 226, 75, 0.65)'
+                    : '0 16px 40px rgba(247, 226, 75, 0.25)',
+                  transition: 'all 0.25s ease',
                 }}
               />
             </div>
@@ -335,23 +515,38 @@ export default function ActiveCallModal() {
               {isConnecting ? 'Ringing and connecting securely...' : partner.profession}
             </p>
 
-            {/* SparkDuo Live Audio Indicator */}
+            {/* SparkDuo Live Audio Status Pill with Real-time Speaking Feedback */}
             {!isConnecting && (
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 14px',
+                  gap: '8px',
+                  padding: '7px 16px',
                   borderRadius: 'var(--r-pill)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  fontSize: '0.78rem',
+                  backgroundColor: isRemoteSpeaking ? 'rgba(247, 226, 75, 0.16)' : 'rgba(255, 255, 255, 0.08)',
+                  border: isRemoteSpeaking ? '1px solid rgba(247, 226, 75, 0.4)' : '1px solid rgba(255, 255, 255, 0.1)',
+                  fontSize: '0.8rem',
                   color: 'var(--lemon)',
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  transition: 'all 0.2s ease',
                 }}
               >
-                <Volume2 size={15} />
-                <span>Encrypted HD Audio Stream Active</span>
+                {isRemoteSpeaking ? (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '3px', height: '14px' }}>
+                      <span style={{ width: '3px', backgroundColor: 'var(--lemon)', borderRadius: '2px', animation: 'soundBarJump 0.5s infinite ease-in-out' }} />
+                      <span style={{ width: '3px', backgroundColor: 'var(--lemon)', borderRadius: '2px', animation: 'soundBarJump 0.75s infinite ease-in-out 0.2s' }} />
+                      <span style={{ width: '3px', backgroundColor: 'var(--lemon)', borderRadius: '2px', animation: 'soundBarJump 0.55s infinite ease-in-out 0.4s' }} />
+                    </div>
+                    <span>{partner.name} is speaking...</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 size={15} />
+                    <span>Encrypted HD Audio Stream Active</span>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -369,8 +564,8 @@ export default function ActiveCallModal() {
               borderRadius: '16px',
               overflow: 'hidden',
               backgroundColor: '#1A1B20',
-              border: '2px solid rgba(255, 255, 255, 0.25)',
-              boxShadow: '0 12px 32px rgba(0,0,0,0.4)',
+              border: isLocalSpeaking && !isMicMuted ? '2px solid var(--lemon)' : '2px solid rgba(255, 255, 255, 0.25)',
+              boxShadow: isLocalSpeaking && !isMicMuted ? '0 0 20px rgba(247, 226, 75, 0.5)' : '0 12px 32px rgba(0,0,0,0.4)',
               zIndex: 20,
               cursor: 'pointer',
               transition: 'all 0.2s ease',
@@ -425,15 +620,21 @@ export default function ActiveCallModal() {
                 position: 'absolute',
                 bottom: '6px',
                 right: '8px',
-                backgroundColor: 'rgba(0,0,0,0.65)',
-                color: '#FFFFFF',
-                padding: '2px 6px',
+                backgroundColor: 'rgba(0,0,0,0.7)',
+                color: isLocalSpeaking && !isMicMuted ? 'var(--lemon)' : '#FFFFFF',
+                padding: '2px 8px',
                 borderRadius: '6px',
                 fontSize: '0.62rem',
                 fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
               }}
             >
-              You
+              {isLocalSpeaking && !isMicMuted && (
+                <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: 'var(--lemon)' }} />
+              )}
+              <span>You</span>
             </div>
           </div>
         )}
@@ -544,7 +745,7 @@ export default function ActiveCallModal() {
         </div>
       )}
 
-      {/* SparkDuo Icebreaker Prompts Drawer (For awkward silences) */}
+      {/* SparkDuo Icebreaker Prompts Drawer */}
       <div
         style={{
           width: '100%',
@@ -639,27 +840,65 @@ export default function ActiveCallModal() {
           background: 'linear-gradient(to top, rgba(15, 16, 20, 0.95), transparent)',
         }}
       >
-        {/* Mic Toggle Button */}
-        <button
-          onClick={toggleMute}
-          title={isMicMuted ? 'Unmute Microphone' : 'Mute Microphone'}
-          style={{
-            width: '56px',
-            height: '56px',
-            borderRadius: '50%',
-            border: 'none',
-            backgroundColor: isMicMuted ? '#E03131' : 'rgba(255, 255, 255, 0.16)',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          {isMicMuted ? <MicOff size={22} /> : <Mic size={22} />}
-        </button>
+        {/* Mic Toggle Button with Google Meet Style Speaking Waves */}
+        <div style={{ position: 'relative' }}>
+          {/* Wave animation emanating from audio button when user speaks (Google Meet style) */}
+          {isLocalSpeaking && !isMicMuted && (
+            <>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: '-6px',
+                  borderRadius: '50%',
+                  border: '2.5px solid rgba(247, 226, 75, 0.75)',
+                  animation: 'micWavePulse1 1.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1)',
+                  pointerEvents: 'none',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: '-14px',
+                  borderRadius: '50%',
+                  border: '1.5px solid rgba(247, 226, 75, 0.45)',
+                  animation: 'micWavePulse2 1.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s',
+                  pointerEvents: 'none',
+                }}
+              />
+            </>
+          )}
+
+          <button
+            onClick={toggleMute}
+            title={isMicMuted ? 'Unmute Microphone' : isLocalSpeaking ? 'Speaking... (Click to mute)' : 'Mute Microphone'}
+            style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '50%',
+              border: isLocalSpeaking && !isMicMuted ? '2px solid var(--lemon)' : 'none',
+              backgroundColor: isMicMuted
+                ? '#E03131'
+                : isLocalSpeaking
+                ? 'rgba(247, 226, 75, 0.28)'
+                : 'rgba(255, 255, 255, 0.16)',
+              color: isLocalSpeaking && !isMicMuted ? 'var(--lemon)' : '#FFFFFF',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              boxShadow: isMicMuted
+                ? '0 8px 24px rgba(224, 49, 49, 0.4)'
+                : isLocalSpeaking
+                ? '0 0 28px rgba(247, 226, 75, 0.65)'
+                : '0 8px 24px rgba(0,0,0,0.3)',
+              transition: 'all 0.18s ease',
+              position: 'relative',
+              zIndex: 2,
+            }}
+          >
+            {isMicMuted ? <MicOff size={22} /> : <Mic size={22} />}
+          </button>
+        </div>
 
         {/* Video Toggle Button (Turn camera on/off or Invite to Video Date) */}
         <button
@@ -762,4 +1001,3 @@ export default function ActiveCallModal() {
     </div>
   );
 }
-

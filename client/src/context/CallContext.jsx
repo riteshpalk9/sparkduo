@@ -18,6 +18,12 @@ const ICE_SERVERS = {
   ],
 };
 
+const AUDIO_CONSTRAINTS = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+};
+
 export const ICEBREAKER_PROMPTS = [
   "What slow morning ritual grounds you the most?",
   "What creative work or passion project makes you lose track of time?",
@@ -389,6 +395,7 @@ export function CallProvider({ children, currentUser }) {
     // Stream in remote tracks
     pc.ontrack = (event) => {
       console.log('[WebRTC] Received remote track:', event.track.kind, event.track.id);
+      event.track.enabled = true;
       const updateStream = () => {
         let stream = event.streams && event.streams[0];
         if (!stream) {
@@ -533,6 +540,10 @@ export function CallProvider({ children, currentUser }) {
       const pc = peerConnectionRef.current;
       if (!pc) return;
       try {
+        if (pc.signalingState !== 'stable' && pc.signalingState !== 'have-local-offer') {
+          console.warn('[WebRTC] Signaling state is', pc.signalingState, '- ignoring duplicate or conflicting offer');
+          return;
+        }
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
         await drainCandidateQueue(pc);
         const answer = await pc.createAnswer();
@@ -551,6 +562,10 @@ export function CallProvider({ children, currentUser }) {
       const pc = peerConnectionRef.current;
       if (!pc) return;
       try {
+        if (pc.signalingState !== 'have-local-offer') {
+          console.warn('[WebRTC] Signaling state is', pc.signalingState, '- ignoring duplicate answer');
+          return;
+        }
         await pc.setRemoteDescription(new RTCSessionDescription(sdp));
         await drainCandidateQueue(pc);
       } catch (err) {
@@ -685,7 +700,7 @@ export function CallProvider({ children, currentUser }) {
     let videoStream = null;
 
     try {
-      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
     } catch (audioErr) {
       console.warn('[Call] No microphone available:', audioErr);
       setIsMicMuted(true);
@@ -767,7 +782,7 @@ export function CallProvider({ children, currentUser }) {
         let aStream = null;
         let vStream = null;
         try {
-          aStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          aStream = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
         } catch (e) {
           console.warn('[Call Accept] Microphone unavailable:', e);
           setIsMicMuted(true);
@@ -792,12 +807,12 @@ export function CallProvider({ children, currentUser }) {
       } else {
         // User answered WITHOUT video: ONLY acquire microphone!
         // Physical camera hardware is NEVER accessed or opened (Google Meet style)
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
       }
     } catch (err) {
       console.warn('[Call Accept] Camera/mic fallback:', err);
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
         setIsVideoMuted(true);
       } catch (e) {
         console.error('[Call Accept] Media capture failed:', e);
@@ -923,7 +938,7 @@ export function CallProvider({ children, currentUser }) {
       // MIC IS CURRENTLY MUTED -> ACQUIRE MIC HARDWARE & STREAM
       // -------------------------------------------------------------
       try {
-        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
         const newAudioTrack = audioStream.getAudioTracks()[0];
         if (!newAudioTrack) return;
 

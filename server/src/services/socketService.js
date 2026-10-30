@@ -83,11 +83,9 @@ export function initSocketService(httpServer) {
         timestamp: new Date().toISOString(),
       };
 
-      // Notify the callee's user room directly
-      socket.to(`user_${calleeId}`).emit('call:incoming', callPayload);
-      // Also broadcast to call and match rooms
-      socket.to(`call_${matchId}`).emit('call:incoming', callPayload);
-      socket.to(`match_${matchId}`).emit('call:incoming', callPayload);
+      // Broadcast cleanly without duplicate deliveries to multiple rooms
+      const targetRooms = [`user_${calleeId}`, `call_${matchId}`, `match_${matchId}`].filter(Boolean);
+      socket.to(targetRooms).emit('call:incoming', callPayload);
 
       // If the callee is an AI / simulated candidate (e.g. cand_maya, cand_julian, maya, etc.)
       // simulate realistic auto-answer after 2.5 seconds of ringing
@@ -122,12 +120,9 @@ export function initSocketService(httpServer) {
         isCandidateSimulated: false,
       };
 
-      // Broadcast to call room, match room, and caller directly
-      socket.to(`call_${matchId}`).emit('call:accepted', acceptPayload);
-      socket.to(`match_${matchId}`).emit('call:accepted', acceptPayload);
-      if (actualCallerId) {
-        socket.to(`user_${actualCallerId}`).emit('call:accepted', acceptPayload);
-      }
+      // Broadcast to call room, match room, and caller directly (deduplicated by Socket.IO)
+      const acceptRooms = [`call_${matchId}`, `match_${matchId}`, actualCallerId ? `user_${actualCallerId}` : null].filter(Boolean);
+      socket.to(acceptRooms).emit('call:accepted', acceptPayload);
     });
 
     // 3. Call Reject / Busy / Missed
@@ -136,11 +131,8 @@ export function initSocketService(httpServer) {
       const callData = activeCalls.get(matchId) || {};
       const actualCallerId = callerId || callData.callerId;
 
-      socket.to(`call_${matchId}`).emit('call:rejected', { matchId, reason: reason || 'declined' });
-      socket.to(`match_${matchId}`).emit('call:rejected', { matchId, reason: reason || 'declined' });
-      if (actualCallerId) {
-        socket.to(`user_${actualCallerId}`).emit('call:rejected', { matchId, reason: reason || 'declined' });
-      }
+      const rejectRooms = [`call_${matchId}`, `match_${matchId}`, actualCallerId ? `user_${actualCallerId}` : null].filter(Boolean);
+      socket.to(rejectRooms).emit('call:rejected', { matchId, reason: reason || 'declined' });
 
       activeCalls.delete(matchId);
 
@@ -157,11 +149,10 @@ export function initSocketService(httpServer) {
       const target = targetUserId || callData?.calleeId;
       const payload = { sdp, from: userId, matchId };
 
-      socket.to(`call_${matchId}`).emit('webrtc:offer', payload);
-      socket.to(`match_${matchId}`).emit('webrtc:offer', payload);
-      if (target) {
-        socket.to(`user_${target}`).emit('webrtc:offer', payload);
-      }
+      // Emit to call room (and target user room if specified), deduplicated by Socket.IO
+      const rooms = [`call_${matchId}`];
+      if (target) rooms.push(`user_${target}`);
+      socket.to(rooms).emit('webrtc:offer', payload);
     });
 
     // 5. WebRTC Signaling: Answer (Callee -> Caller)
@@ -170,11 +161,9 @@ export function initSocketService(httpServer) {
       const target = targetUserId || callData?.callerId;
       const payload = { sdp, from: userId, matchId };
 
-      socket.to(`call_${matchId}`).emit('webrtc:answer', payload);
-      socket.to(`match_${matchId}`).emit('webrtc:answer', payload);
-      if (target) {
-        socket.to(`user_${target}`).emit('webrtc:answer', payload);
-      }
+      const rooms = [`call_${matchId}`];
+      if (target) rooms.push(`user_${target}`);
+      socket.to(rooms).emit('webrtc:answer', payload);
     });
 
     // 6. WebRTC Signaling: ICE Candidate (Bidirectional)
@@ -183,11 +172,9 @@ export function initSocketService(httpServer) {
       const target = targetUserId || (callData?.callerId === userId ? callData?.calleeId : callData?.callerId);
       const payload = { candidate, from: userId, matchId };
 
-      socket.to(`call_${matchId}`).emit('webrtc:ice-candidate', payload);
-      socket.to(`match_${matchId}`).emit('webrtc:ice-candidate', payload);
-      if (target) {
-        socket.to(`user_${target}`).emit('webrtc:ice-candidate', payload);
-      }
+      const rooms = [`call_${matchId}`];
+      if (target) rooms.push(`user_${target}`);
+      socket.to(rooms).emit('webrtc:ice-candidate', payload);
     });
 
     // 7. Video Toggle Synchronization (Camera on/off)
@@ -197,11 +184,9 @@ export function initSocketService(httpServer) {
       const target = targetUserId || (callData?.callerId === userId ? callData?.calleeId : callData?.callerId);
       const payload = { matchId, isVideoMuted: Boolean(isVideoMuted), from: userId };
 
-      socket.to(`call_${matchId}`).emit('call:video-toggle', payload);
-      socket.to(`match_${matchId}`).emit('call:video-toggle', payload);
-      if (target) {
-        socket.to(`user_${target}`).emit('call:video-toggle', payload);
-      }
+      const rooms = [`call_${matchId}`];
+      if (target) rooms.push(`user_${target}`);
+      socket.to(rooms).emit('call:video-toggle', payload);
     });
 
     // 8. In-Call Video Upgrade Request (Voice -> Video Date Invitation)
@@ -211,11 +196,9 @@ export function initSocketService(httpServer) {
       const target = targetUserId || (callData?.callerId === userId ? callData?.calleeId : callData?.callerId);
       const payload = { matchId, from: userId, callerInfo };
 
-      socket.to(`call_${matchId}`).emit('call:upgrade-request', payload);
-      socket.to(`match_${matchId}`).emit('call:upgrade-request', payload);
-      if (target) {
-        socket.to(`user_${target}`).emit('call:upgrade-request', payload);
-      }
+      const rooms = [`call_${matchId}`];
+      if (target) rooms.push(`user_${target}`);
+      socket.to(rooms).emit('call:upgrade-request', payload);
     });
 
     // 9. In-Call Video Upgrade Response (Partner Accepts or Declines)
@@ -228,11 +211,9 @@ export function initSocketService(httpServer) {
       const target = targetUserId || (callData?.callerId === userId ? callData?.calleeId : callData?.callerId);
       const payload = { matchId, from: userId, accepted: Boolean(accepted) };
 
-      socket.to(`call_${matchId}`).emit('call:upgrade-response', payload);
-      socket.to(`match_${matchId}`).emit('call:upgrade-response', payload);
-      if (target) {
-        socket.to(`user_${target}`).emit('call:upgrade-response', payload);
-      }
+      const rooms = [`call_${matchId}`];
+      if (target) rooms.push(`user_${target}`);
+      socket.to(rooms).emit('call:upgrade-response', payload);
     });
 
     // 10. Call End (Hang up)

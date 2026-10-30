@@ -19,6 +19,11 @@ export default function IncomingCallModal() {
     if (previewVideoRef.current && previewStream) {
       previewVideoRef.current.srcObject = previewStream;
     }
+    return () => {
+      if (previewVideoRef.current) {
+        previewVideoRef.current.srcObject = null;
+      }
+    };
   }, [previewStream]);
 
   if (callState !== 'incoming' || !callerData) return null;
