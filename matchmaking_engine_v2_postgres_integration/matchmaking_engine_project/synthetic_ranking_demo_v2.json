@@ -1,0 +1,890 @@
+{
+  "note": "Synthetic software-test data only; not evidence of recommendation quality.",
+  "requester": "synthetic_001",
+  "profiles_generated": 30,
+  "ranked_candidates": [
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_030",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 76.45,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 90.0,
+            "future_plans_family": 100.0,
+            "values_partnership": 86.32,
+            "communication_conflict": 44.6,
+            "lifestyle": 72.64,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 68.61,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 82.15,
+            "future_plans_family": 94.16,
+            "values_partnership": 77.62,
+            "communication_conflict": 43.11,
+            "lifestyle": 44.98,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference"
+          ],
+          "active_preference_weight": 8.9725,
+          "evaluable_preference_weight": 8.9725,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 72.42,
+      "distance": {
+        "distance_km": 60.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 72.42,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": []
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_008",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 66.99,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 82.5,
+            "future_plans_family": 54.18,
+            "values_partnership": 77.2,
+            "communication_conflict": 63.43,
+            "lifestyle": 61.85,
+            "shared_interests": 52.76
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 62.52,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 89.28,
+            "future_plans_family": 72.91,
+            "values_partnership": 45.0,
+            "communication_conflict": 65.66,
+            "lifestyle": 16.67,
+            "shared_interests": 52.76
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference"
+          ],
+          "active_preference_weight": 11.1111,
+          "evaluable_preference_weight": 11.1111,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 64.72,
+      "distance": {
+        "distance_km": 7.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 64.72,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": []
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_028",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 60.56,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 90.0,
+            "future_plans_family": 72.91,
+            "values_partnership": 51.82,
+            "communication_conflict": 35.69,
+            "lifestyle": 68.28,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 68.0,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 74.98,
+            "future_plans_family": 100.0,
+            "values_partnership": 87.74,
+            "communication_conflict": 38.76,
+            "lifestyle": 27.02,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 10.1151,
+          "evaluable_preference_weight": 10.1151,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 64.17,
+      "distance": {
+        "distance_km": 3.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 64.17,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": []
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_006",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 65.76,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 85.0,
+            "future_plans_family": 35.45,
+            "values_partnership": 86.32,
+            "communication_conflict": 63.43,
+            "lifestyle": 73.11,
+            "shared_interests": 52.76
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 56.69,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 67.85,
+            "future_plans_family": 25.73,
+            "values_partnership": 89.88,
+            "communication_conflict": 45.76,
+            "lifestyle": 95.56,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 10.3896,
+          "evaluable_preference_weight": 10.3896,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 61.06,
+      "distance": {
+        "distance_km": 37.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 61.06,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": [
+        "a_to_b:children_preference:candidate_unsure"
+      ]
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_016",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 65.72,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 80.0,
+            "future_plans_family": 72.91,
+            "values_partnership": 67.7,
+            "communication_conflict": 56.43,
+            "lifestyle": 66.69,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 56.19,
+          "coverage": 1.0,
+          "category_scores": {
+            "future_plans_family": 61.11,
+            "values_partnership": 66.13,
+            "communication_conflict": 15.04,
+            "lifestyle": 95.54,
+            "shared_interests": 77.69
+          },
+          "category_coverage": {
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "children_preference",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 8.3816,
+          "evaluable_preference_weight": 8.3816,
+          "active_category_count": 5,
+          "evaluable_category_count": 5
+        }
+      },
+      "mutual_profile_fit": 60.77,
+      "distance": {
+        "distance_km": 20.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 60.77,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": [
+        "a_to_b:children_preference:candidate_unsure"
+      ]
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_002",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 72.05,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 85.0,
+            "future_plans_family": 81.27,
+            "values_partnership": 67.7,
+            "communication_conflict": 44.6,
+            "lifestyle": 83.9,
+            "shared_interests": 77.69
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 50.87,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 87.5,
+            "future_plans_family": 28.65,
+            "values_partnership": 65.61,
+            "communication_conflict": 31.86,
+            "lifestyle": 40.77,
+            "shared_interests": 52.76
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference"
+          ],
+          "active_preference_weight": 10.243,
+          "evaluable_preference_weight": 10.243,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 60.54,
+      "distance": {
+        "distance_km": 9.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 60.54,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": [
+        "a_to_b:children_preference:candidate_unsure"
+      ]
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_020",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 57.42,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 75.0,
+            "future_plans_family": 54.18,
+            "values_partnership": 76.82,
+            "communication_conflict": 37.05,
+            "lifestyle": 61.02,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 58.29,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 89.28,
+            "future_plans_family": 50.0,
+            "values_partnership": 82.25,
+            "communication_conflict": 27.59,
+            "lifestyle": 59.68,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.919,
+          "evaluable_preference_weight": 9.919,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 57.85,
+      "distance": {
+        "distance_km": 34.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 57.85,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": [
+        "a_to_b:children_preference:candidate_unsure"
+      ]
+    },
+    {
+      "user_a_id": "synthetic_001",
+      "user_b_id": "synthetic_026",
+      "model_version": "2.0.0",
+      "eligibility": {
+        "status": "eligible",
+        "reason_codes": []
+      },
+      "directional_scores": {
+        "a_to_b": {
+          "score": 60.57,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 92.5,
+            "future_plans_family": 27.09,
+            "values_partnership": 79.56,
+            "communication_conflict": 44.6,
+            "lifestyle": 78.24,
+            "shared_interests": 52.76
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "children_preference",
+            "commitment_timeline",
+            "communication_frequency",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 9.9122,
+          "evaluable_preference_weight": 9.9122,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        },
+        "b_to_a": {
+          "score": 42.96,
+          "coverage": 1.0,
+          "category_scores": {
+            "relationship_intentions": 74.98,
+            "future_plans_family": 31.93,
+            "values_partnership": 37.41,
+            "communication_conflict": 40.0,
+            "lifestyle": 44.97,
+            "shared_interests": 0.0
+          },
+          "category_coverage": {
+            "relationship_intentions": 1.0,
+            "future_plans_family": 1.0,
+            "values_partnership": 1.0,
+            "communication_conflict": 1.0,
+            "lifestyle": 1.0,
+            "shared_interests": 1.0
+          },
+          "unresolved_features": [],
+          "evaluated_features": [
+            "career_relationship_priority",
+            "children_preference",
+            "commitment_timeline",
+            "conflict_resolution_style",
+            "family_involvement",
+            "financial_style",
+            "household_division",
+            "independence_balance",
+            "marriage_preference",
+            "preferred_affection_modes",
+            "preferred_support_modes",
+            "relationship_goal",
+            "routine_preference",
+            "shared_hobbies",
+            "shared_time_preference",
+            "social_style_pair_fit"
+          ],
+          "active_preference_weight": 11.0508,
+          "evaluable_preference_weight": 11.0508,
+          "active_category_count": 6,
+          "evaluable_category_count": 6
+        }
+      },
+      "mutual_profile_fit": 51.01,
+      "distance": {
+        "distance_km": 51.0,
+        "per_user_multiplier": {
+          "a": 1.0,
+          "b": 1.0
+        }
+      },
+      "proximity_multiplier": 1.0,
+      "calibration_delta": 0.0,
+      "final_match_score": 51.01,
+      "evidence_status": "sufficient",
+      "compatibility_warnings": [
+        "a_to_b:children_preference:candidate_unsure"
+      ]
+    }
+  ]
+}

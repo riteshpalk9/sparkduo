@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-2092100522c8",
+  "skill_id": "business-logic",
+  "finding_id": "BIZ-unauthenticated-workflow-override",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/routes/duo.js",
+      "line_start": 82,
+      "line_end": 84,
+      "snippet": "router.post('/select', optionalAuth, async (req, res) => {\n  const userId = req.userId || 'usr_john_doe';\n  const { candidateId } = req.body;",
+      "supports": "Endpoint allows unauthenticated callers to execute state transitions for John Doe",
+      "source_type": "source_code"
+    }
+  ]
+}

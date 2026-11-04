@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Security Skill Output",
+  "type": "object",
+  "required": [
+    "audit_id",
+    "execution_id",
+    "skill_id",
+    "skill_version",
+    "execution_status",
+    "summary",
+    "checks",
+    "findings",
+    "limitations",
+    "completed_at",
+    "execution_mode"
+  ],
+  "properties": {
+    "audit_id": {
+      "type": "string"
+    },
+    "execution_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "type": "string"
+    },
+    "skill_version": {
+      "type": "string"
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "completed_with_findings",
+        "blocked",
+        "failed",
+        "requires_manual_verification",
+        "not_applicable"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "inconclusive",
+        "not_tested",
+        "blocked",
+        "not_applicable"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inconclusive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_tested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_applicable": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "title",
+          "outcome",
+          "method",
+          "details",
+          "check_type"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed",
+              "inconclusive",
+              "not_tested",
+              "blocked",
+              "not_applicable"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "check_type": {
+            "enum": [
+              "discovery",
+              "risk_assessment",
+              "security_control"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "finding_id",
+          "title",
+          "severity",
+          "confidence",
+          "status",
+          "affected_asset",
+          "description",
+          "impact",
+          "evidence",
+          "verification_method",
+          "recommendation",
+          "finding_type",
+          "related_check_ids"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "informational"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "status": {
+            "enum": [
+              "potential",
+              "verified"
+            ]
+          },
+          "affected_asset": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "file",
+                "snippet",
+                "supports",
+                "source_type"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "line_start": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "line_end": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "snippet": {
+                  "type": "string"
+                },
+                "supports": {
+                  "type": "string"
+                },
+                "source_type": {
+                  "enum": [
+                    "source_code",
+                    "configuration",
+                    "test",
+                    "build_output",
+                    "runtime_observation",
+                    "dependency_advisory"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "verification_method": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "related_check_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "finding_type": {
+            "const": "vulnerability"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "files_reviewed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "files_excluded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "discovery": {
+      "type": "object"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp with explicit timezone offset; UTC Z is accepted."
+    },
+    "execution_mode": {
+      "enum": [
+        "ai_agent_source_review",
+        "static_analysis_tool",
+        "dynamic_test_authorized",
+        "mock_fixture"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

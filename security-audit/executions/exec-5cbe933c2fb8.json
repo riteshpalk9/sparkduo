@@ -1,0 +1,207 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-5cbe933c2fb8",
+  "skill_id": "reconnaissance",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed",
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "inconclusive": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "checks": [
+    {
+      "check_id": "RECON-001",
+      "title": "Technology and dependency inventory",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Identified Node.js monorepo. Backend dependencies in server/package.json: express 4.21.2, socket.io 4.8.4, bcryptjs 3.0.3, jsonwebtoken 9.0.3, morgan 1.10.0, cors 2.8.5, dotenv 16.4.7 with optional mongoose 8.9.5 and pg 8.13.1. Frontend dependencies in client/package.json: react 19.3.1, vite 5.4.21, socket.io-client 4.8.4, and @capacitor/core 8.5.3.",
+      "evidence_refs": [
+        "package.json:1-18",
+        "server/package.json:1-24",
+        "client/package.json:1-33"
+      ]
+    },
+    {
+      "check_id": "RECON-002",
+      "title": "Application architecture and entry points",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Backend entry point is server/src/index.js, bootstrapping HTTP server, Express routers, and WebRTC/Socket.io signaling. Frontend entry point is client/src/main.jsx bootstrapping React root with CallContext in App.jsx.",
+      "evidence_refs": [
+        "server/src/index.js:6-70",
+        "client/src/main.jsx:1-12",
+        "client/src/App.jsx:1-40"
+      ]
+    },
+    {
+      "check_id": "RECON-003",
+      "title": "Routes, APIs, events and trust boundaries",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "REST API surface includes 7 route modules mounted under /api/: health, auth, candidates, duo, matches, dates, and profile. Bi-directional WebSocket surface in server/src/services/socketService.js handles real-time messages, presence, and WebRTC signaling events (call:offer, call:answer, call:ice-candidate, call:end).",
+      "evidence_refs": [
+        "server/src/index.js:47-54",
+        "server/src/services/socketService.js:15-120",
+        "client/src/services/socket.js:1-60"
+      ]
+    },
+    {
+      "check_id": "RECON-004",
+      "title": "Identity, authorization and session locations",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Authentication middleware is located in server/src/middleware/auth.js implementing requireAuth and optionalAuth via jsonwebtoken. Registration and login handlers are in server/src/routes/auth.js using bcryptjs. User sessions are verified against MongoDB User model or fallback in-memory store.",
+      "evidence_refs": [
+        "server/src/middleware/auth.js:8-46",
+        "server/src/routes/auth.js:10-90",
+        "server/src/models/User.js:1-65"
+      ]
+    },
+    {
+      "check_id": "RECON-005",
+      "title": "Data stores, sensitive data and file flows",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Data access is managed through server/src/config/db.js supporting MongoDB (Mongoose), PostgreSQL (pg), and fallback store. Models cover User, Candidate, DuoDrop, Match, Message, and Swipe. No multipart file upload handlers detected in active routes.",
+      "evidence_refs": [
+        "server/src/config/db.js:1-50",
+        "server/src/models/index.js:1-30"
+      ]
+    },
+    {
+      "check_id": "RECON-006",
+      "title": "Security configuration and deployment surfaces",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "CORS configured in server/src/index.js with wildcard origin: '*'. Static JWT secret fallback hardcoded in server/src/middleware/auth.js. Environment variables loaded via dotenv. Mobile targets configured via Capacitor in client/package.json.",
+      "evidence_refs": [
+        "server/src/index.js:27-30",
+        "server/src/middleware/auth.js:5",
+        "client/package.json:16-18"
+      ]
+    },
+    {
+      "check_id": "RECON-007",
+      "title": "Test, build and verification capabilities",
+      "check_type": "discovery",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Linter oxlint configured in client/package.json ('npm --prefix client run lint'). Build scripts present via Vite ('vite build'). No automated testing frameworks (Jest, Vitest, Mocha) or E2E suites discovered in project manifests.",
+      "evidence_refs": [
+        "client/package.json:6-14",
+        "package.json:6-14"
+      ]
+    }
+  ],
+  "findings": [],
+  "limitations": [
+    "Read-only inspection only; live API requests and dynamic WebRTC handshakes were not triggered.",
+    "No unit/integration test harness (Jest/Vitest/Mocha) discovered in repository manifests.",
+    ".env files, credential storage, and local data stores were excluded from content inspection per safety rules."
+  ],
+  "files_reviewed": [
+    "package.json",
+    "server/package.json",
+    "client/package.json",
+    "server/src/index.js",
+    "server/src/routes/auth.js",
+    "server/src/routes/candidates.js",
+    "server/src/routes/dates.js",
+    "server/src/routes/duo.js",
+    "server/src/routes/matches.js",
+    "server/src/routes/profile.js",
+    "server/src/middleware/auth.js",
+    "server/src/services/socketService.js",
+    "server/src/services/matchingEngine.js",
+    "server/src/config/db.js",
+    "server/src/models/index.js",
+    "server/src/models/User.js",
+    "client/src/main.jsx",
+    "client/src/App.jsx",
+    "client/src/services/socket.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json",
+    "node_modules/",
+    "client/node_modules/",
+    "server/node_modules/"
+  ],
+  "completed_at": "2026-10-31T23:29:30Z",
+  "discovery": {
+    "languages": [
+      "JavaScript (ES Modules)",
+      "HTML5",
+      "CSS3"
+    ],
+    "frameworks": [
+      "Express.js 4.21.2",
+      "React 19.3.1",
+      "Vite 5.4.21",
+      "Socket.io 4.8.4",
+      "Capacitor 8.5.3"
+    ],
+    "package_managers": [
+      "npm"
+    ],
+    "entry_points": [
+      "server/src/index.js",
+      "client/src/main.jsx"
+    ],
+    "api_surfaces": [
+      "REST: /api/health",
+      "REST: /api/auth",
+      "REST: /api/candidates",
+      "REST: /api/duo",
+      "REST: /api/matches",
+      "REST: /api/dates",
+      "REST: /api/profile",
+      "WebSocket: Socket.io real-time chat & WebRTC audio/video signaling"
+    ],
+    "auth_locations": [
+      "server/src/middleware/auth.js",
+      "server/src/routes/auth.js",
+      "client/src/components/auth/AuthModal.jsx"
+    ],
+    "data_layer_locations": [
+      "server/src/config/db.js",
+      "server/src/models/index.js",
+      "server/src/models/User.js",
+      "server/src/models/Candidate.js",
+      "server/src/models/DuoDrop.js",
+      "server/src/models/Match.js",
+      "server/src/models/Message.js",
+      "server/src/models/Swipe.js"
+    ],
+    "security_config_locations": [
+      "server/src/index.js (CORS setup)",
+      "server/src/middleware/auth.js (JWT validation)",
+      "server/src/config/db.js (database connection fallback)"
+    ],
+    "test_capabilities": [
+      "oxlint (client linting: npm --prefix client run lint)",
+      "vite build (client build verification)"
+    ],
+    "notable_paths": [
+      "server/src/services/matchingEngine.js",
+      "server/src/services/socketService.js",
+      "client/src/context/CallContext.jsx"
+    ],
+    "coverage_limitations": [
+      "Excludes active runtime fuzzing, credential cracking, or destructive attacks.",
+      "Excludes .env and local data-store contents per framework policy."
+    ]
+  }
+}

@@ -1,0 +1,1648 @@
+{
+  "catalog_version": "2.0.0",
+  "scope": "Serious and long-term relationship matching",
+  "notes": [
+    "The catalogue maps every active V2 FeatureRule to a partner-preference question and the corresponding candidate attribute question.",
+    "Self-description questions and partner-preference questions are separate by design.",
+    "Personality items are exploratory and are not used by the V2 scoring engine.",
+    "Age, gender, dating preferences and location are stored on matchmaking_profiles, not as questionnaire answers."
+  ],
+  "questions": [
+    {
+      "question_key": "INT01",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "What best describes the relationship you are looking for?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "relationship_goal",
+      "required": true,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "marriage_oriented",
+          "label": "Marriage-oriented",
+          "display_order": 1
+        },
+        {
+          "option_key": "serious_long_term",
+          "label": "Serious long-term relationship",
+          "display_order": 2
+        },
+        {
+          "option_key": "open_to_long_term",
+          "label": "Open to exploring with long-term potential",
+          "display_order": 3
+        },
+        {
+          "option_key": "unsure",
+          "label": "Unsure",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "INT02",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "When would you ideally like a relationship to become serious?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "commitment_timeline",
+      "required": true,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "soon",
+          "label": "Soon",
+          "display_order": 1
+        },
+        {
+          "option_key": "within_1_year",
+          "label": "Within one year",
+          "display_order": 2
+        },
+        {
+          "option_key": "in_1_to_3_years",
+          "label": "In 1–3 years",
+          "display_order": 3
+        },
+        {
+          "option_key": "no_fixed_timeline",
+          "label": "No fixed timeline",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "INT04",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "Would you like to get married someday?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "marriage_preference",
+      "required": true,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "yes",
+          "label": "Yes",
+          "display_order": 1
+        },
+        {
+          "option_key": "no",
+          "label": "No",
+          "display_order": 2
+        },
+        {
+          "option_key": "unsure",
+          "label": "Unsure",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "INT05",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "Do you want children in the future?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "children_preference",
+      "required": true,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "yes",
+          "label": "Yes",
+          "display_order": 1
+        },
+        {
+          "option_key": "no",
+          "label": "No",
+          "display_order": 2
+        },
+        {
+          "option_key": "unsure",
+          "label": "Unsure",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "INT08",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "How involved would you like your family to be in major relationship decisions?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "family_involvement",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "limited",
+          "label": "Limited involvement",
+          "display_order": 1
+        },
+        {
+          "option_key": "advice",
+          "label": "Advice, but independent decisions",
+          "display_order": 2
+        },
+        {
+          "option_key": "shared",
+          "label": "Shared involvement",
+          "display_order": 3
+        },
+        {
+          "option_key": "strong",
+          "label": "Strong family involvement",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "VAL05",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "How would you describe your general approach to saving and spending?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "financial_style",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "frugal_saver",
+          "label": "Prefer saving",
+          "display_order": 1
+        },
+        {
+          "option_key": "balanced_planner",
+          "label": "Balanced planner",
+          "display_order": 2
+        },
+        {
+          "option_key": "experience_investor",
+          "label": "Spend more on experiences",
+          "display_order": 3
+        },
+        {
+          "option_key": "spontaneous_spender",
+          "label": "Spontaneous spender",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "VAL01B",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "What balance of independence and togetherness do you personally prefer in a relationship?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "independence_balance",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "high_autonomy",
+          "label": "High personal autonomy",
+          "display_order": 1
+        },
+        {
+          "option_key": "interdependent",
+          "label": "Interdependent balance",
+          "display_order": 2
+        },
+        {
+          "option_key": "deeply_blended",
+          "label": "Highly shared / deeply blended",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "VAL06",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "How would you prefer household responsibilities to be shared?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "household_division",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "strictly_egalitarian",
+          "label": "Equal sharing",
+          "display_order": 1
+        },
+        {
+          "option_key": "flexible_by_schedule",
+          "label": "Based on availability and strengths",
+          "display_order": 2
+        },
+        {
+          "option_key": "specialized_roles",
+          "label": "Agreed specialized roles",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "INT09",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "How would you balance career ambitions and time for your relationship?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "career_relationship_priority",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "career_primary",
+          "label": "Career is currently the priority",
+          "display_order": 1
+        },
+        {
+          "option_key": "balanced_harmony",
+          "label": "Both career and relationship are important",
+          "display_order": 2
+        },
+        {
+          "option_key": "relationship_family_primary",
+          "label": "Relationship/family is currently the priority",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "COM04",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "How much communication do you generally prefer during the day?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "communication_frequency",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "low",
+          "label": "Less frequent communication",
+          "display_order": 1
+        },
+        {
+          "option_key": "moderate",
+          "label": "A few meaningful conversations",
+          "display_order": 2
+        },
+        {
+          "option_key": "high",
+          "label": "Frequent communication",
+          "display_order": 3
+        },
+        {
+          "option_key": "very_high",
+          "label": "Very frequent communication",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "COM01B",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "When there is a disagreement, what approach do you generally prefer?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "conflict_resolution_style",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "talk_immediately",
+          "label": "Discuss as soon as possible",
+          "display_order": 1
+        },
+        {
+          "option_key": "reflect_then_talk",
+          "label": "Think first, then discuss",
+          "display_order": 2
+        },
+        {
+          "option_key": "take_space_return",
+          "label": "Take space and return to the discussion",
+          "display_order": 3
+        },
+        {
+          "option_key": "avoid_discussion",
+          "label": "Prefer to avoid difficult discussions",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "LIFE08",
+      "question_version": 1,
+      "module_key": "lifestyle",
+      "prompt": "How would you describe your usual social energy and activity preference?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "social_style",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "quiet",
+          "label": "Mostly quiet / introverted",
+          "display_order": 1
+        },
+        {
+          "option_key": "mixed",
+          "label": "A mix of quiet and social activities",
+          "display_order": 2
+        },
+        {
+          "option_key": "social",
+          "label": "Social / outgoing",
+          "display_order": 3
+        },
+        {
+          "option_key": "very_social",
+          "label": "Very social / highly outgoing",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "VAL02B",
+      "question_version": 1,
+      "module_key": "lifestyle",
+      "prompt": "How much shared time do you personally prefer in a relationship?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "shared_time_preference",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "low",
+          "label": "A relatively small amount of planned shared time",
+          "display_order": 1
+        },
+        {
+          "option_key": "moderate",
+          "label": "A moderate balance",
+          "display_order": 2
+        },
+        {
+          "option_key": "high",
+          "label": "Frequent shared time",
+          "display_order": 3
+        },
+        {
+          "option_key": "very_high",
+          "label": "A lot of shared time",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "LIFE09",
+      "question_version": 1,
+      "module_key": "lifestyle",
+      "prompt": "How structured do you prefer your day-to-day routine to be?",
+      "answer_type": "single_choice",
+      "answer_role": "attribute",
+      "engine_key": "routine_preference",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This describes your own position or preferred relationship arrangement; it is not a claim about a partner.",
+      "options": [
+        {
+          "option_key": "very_flexible",
+          "label": "Very flexible / spontaneous",
+          "display_order": 1
+        },
+        {
+          "option_key": "somewhat_flexible",
+          "label": "Somewhat flexible",
+          "display_order": 2
+        },
+        {
+          "option_key": "structured",
+          "label": "Generally structured",
+          "display_order": 3
+        },
+        {
+          "option_key": "highly_structured",
+          "label": "Highly structured",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "LIFE10",
+      "question_version": 1,
+      "module_key": "shared_interests",
+      "prompt": "Which activities or interests do you personally enjoy?",
+      "answer_type": "multi_choice",
+      "answer_role": "attribute",
+      "engine_key": "interests",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": null,
+      "options": [
+        {
+          "option_key": "hiking",
+          "label": "Hiking",
+          "display_order": 1
+        },
+        {
+          "option_key": "cooking",
+          "label": "Cooking",
+          "display_order": 2
+        },
+        {
+          "option_key": "travel",
+          "label": "Travel",
+          "display_order": 3
+        },
+        {
+          "option_key": "music",
+          "label": "Music",
+          "display_order": 4
+        },
+        {
+          "option_key": "reading",
+          "label": "Reading",
+          "display_order": 5
+        },
+        {
+          "option_key": "movies",
+          "label": "Movies",
+          "display_order": 6
+        },
+        {
+          "option_key": "photography",
+          "label": "Photography",
+          "display_order": 7
+        },
+        {
+          "option_key": "art",
+          "label": "Art / crafts",
+          "display_order": 8
+        },
+        {
+          "option_key": "gaming",
+          "label": "Gaming",
+          "display_order": 9
+        },
+        {
+          "option_key": "fitness",
+          "label": "Fitness / sports",
+          "display_order": 10
+        },
+        {
+          "option_key": "gardening",
+          "label": "Gardening",
+          "display_order": 11
+        },
+        {
+          "option_key": "dancing",
+          "label": "Dancing",
+          "display_order": 12
+        },
+        {
+          "option_key": "board_games",
+          "label": "Board games",
+          "display_order": 13
+        },
+        {
+          "option_key": "technology",
+          "label": "Technology",
+          "display_order": 14
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "COM10",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "When someone close to you needs support, how do you usually offer it?",
+      "answer_type": "multi_choice",
+      "answer_role": "attribute",
+      "engine_key": "offered_support_modes",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": null,
+      "options": [
+        {
+          "option_key": "listen",
+          "label": "Listen",
+          "display_order": 1
+        },
+        {
+          "option_key": "talk",
+          "label": "Talk things through",
+          "display_order": 2
+        },
+        {
+          "option_key": "practical_help",
+          "label": "Offer practical help",
+          "display_order": 3
+        },
+        {
+          "option_key": "reassurance",
+          "label": "Give reassurance",
+          "display_order": 4
+        },
+        {
+          "option_key": "space",
+          "label": "Give them space",
+          "display_order": 5
+        },
+        {
+          "option_key": "problem_solving",
+          "label": "Help solve the problem",
+          "display_order": 6
+        },
+        {
+          "option_key": "check_in",
+          "label": "Check in later",
+          "display_order": 7
+        },
+        {
+          "option_key": "quality_time",
+          "label": "Spend time together",
+          "display_order": 8
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "COM11",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "How do you usually express affection?",
+      "answer_type": "multi_choice",
+      "answer_role": "attribute",
+      "engine_key": "expressed_affection_modes",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": null,
+      "options": [
+        {
+          "option_key": "words",
+          "label": "Words",
+          "display_order": 1
+        },
+        {
+          "option_key": "quality_time",
+          "label": "Quality time",
+          "display_order": 2
+        },
+        {
+          "option_key": "physical_affection",
+          "label": "Physical affection",
+          "display_order": 3
+        },
+        {
+          "option_key": "practical_help",
+          "label": "Acts of help",
+          "display_order": 4
+        },
+        {
+          "option_key": "gifts",
+          "label": "Thoughtful gifts",
+          "display_order": 5
+        },
+        {
+          "option_key": "shared_activities",
+          "label": "Shared activities",
+          "display_order": 6
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_REL_GOAL",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "What relationship intention would you prefer in a long-term partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "relationship_goal",
+      "required": true,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "marriage_oriented",
+          "label": "Marriage-oriented",
+          "display_order": 1
+        },
+        {
+          "option_key": "serious_long_term",
+          "label": "Serious long-term relationship",
+          "display_order": 2
+        },
+        {
+          "option_key": "open_to_long_term",
+          "label": "Open to exploring with long-term potential",
+          "display_order": 3
+        },
+        {
+          "option_key": "unsure",
+          "label": "Unsure",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_COMMITMENT_TIMELINE",
+      "question_version": 1,
+      "module_key": "relationship_intentions",
+      "prompt": "What commitment timeline would you prefer in a long-term partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "commitment_timeline",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "soon",
+          "label": "Soon",
+          "display_order": 1
+        },
+        {
+          "option_key": "within_1_year",
+          "label": "Within one year",
+          "display_order": 2
+        },
+        {
+          "option_key": "in_1_to_3_years",
+          "label": "In 1–3 years",
+          "display_order": 3
+        },
+        {
+          "option_key": "no_fixed_timeline",
+          "label": "No fixed timeline",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_MARRIAGE",
+      "question_version": 1,
+      "module_key": "future_plans_family",
+      "prompt": "Would you prefer a partner who also wants to get married someday?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "marriage_preference",
+      "required": true,
+      "importance_enabled": true,
+      "non_negotiable_enabled": true,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "yes",
+          "label": "Yes",
+          "display_order": 1
+        },
+        {
+          "option_key": "no",
+          "label": "No",
+          "display_order": 2
+        },
+        {
+          "option_key": "unsure",
+          "label": "Unsure",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_CHILDREN",
+      "question_version": 1,
+      "module_key": "future_plans_family",
+      "prompt": "What is your preference about a partner wanting children?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "children_preference",
+      "required": true,
+      "importance_enabled": true,
+      "non_negotiable_enabled": true,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "yes",
+          "label": "Yes",
+          "display_order": 1
+        },
+        {
+          "option_key": "no",
+          "label": "No",
+          "display_order": 2
+        },
+        {
+          "option_key": "unsure",
+          "label": "Unsure",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_FAMILY",
+      "question_version": 1,
+      "module_key": "future_plans_family",
+      "prompt": "What level of family involvement would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "family_involvement",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "limited",
+          "label": "Limited involvement",
+          "display_order": 1
+        },
+        {
+          "option_key": "advice",
+          "label": "Advice, but independent decisions",
+          "display_order": 2
+        },
+        {
+          "option_key": "shared",
+          "label": "Shared involvement",
+          "display_order": 3
+        },
+        {
+          "option_key": "strong",
+          "label": "Strong family involvement",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_FINANCIAL_STYLE",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "What financial style would you prefer in a long-term partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "financial_style",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "frugal_saver",
+          "label": "Prefer saving",
+          "display_order": 1
+        },
+        {
+          "option_key": "balanced_planner",
+          "label": "Balanced planner",
+          "display_order": 2
+        },
+        {
+          "option_key": "experience_investor",
+          "label": "Spend more on experiences",
+          "display_order": 3
+        },
+        {
+          "option_key": "spontaneous_spender",
+          "label": "Spontaneous spender",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_INDEPENDENCE",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "What balance of independence and togetherness would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "independence_balance",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "high_autonomy",
+          "label": "High personal autonomy",
+          "display_order": 1
+        },
+        {
+          "option_key": "interdependent",
+          "label": "Interdependent balance",
+          "display_order": 2
+        },
+        {
+          "option_key": "deeply_blended",
+          "label": "Highly shared / deeply blended",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_HOUSEHOLD",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "What approach to sharing household responsibilities would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "household_division",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "strictly_egalitarian",
+          "label": "Equal sharing",
+          "display_order": 1
+        },
+        {
+          "option_key": "flexible_by_schedule",
+          "label": "Based on availability and strengths",
+          "display_order": 2
+        },
+        {
+          "option_key": "specialized_roles",
+          "label": "Agreed specialized roles",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_CAREER_BALANCE",
+      "question_version": 1,
+      "module_key": "values_partnership",
+      "prompt": "What career/relationship priority would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "career_relationship_priority",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "career_primary",
+          "label": "Career is currently the priority",
+          "display_order": 1
+        },
+        {
+          "option_key": "balanced_harmony",
+          "label": "Both career and relationship are important",
+          "display_order": 2
+        },
+        {
+          "option_key": "relationship_family_primary",
+          "label": "Relationship/family is currently the priority",
+          "display_order": 3
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_COMMUNICATION",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "What communication frequency would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "communication_frequency",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "low",
+          "label": "Less frequent communication",
+          "display_order": 1
+        },
+        {
+          "option_key": "moderate",
+          "label": "A few meaningful conversations",
+          "display_order": 2
+        },
+        {
+          "option_key": "high",
+          "label": "Frequent communication",
+          "display_order": 3
+        },
+        {
+          "option_key": "very_high",
+          "label": "Very frequent communication",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_CONFLICT",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "What conflict-resolution approach would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "conflict_resolution_style",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "talk_immediately",
+          "label": "Discuss as soon as possible",
+          "display_order": 1
+        },
+        {
+          "option_key": "reflect_then_talk",
+          "label": "Think first, then discuss",
+          "display_order": 2
+        },
+        {
+          "option_key": "take_space_return",
+          "label": "Take space and return to the discussion",
+          "display_order": 3
+        },
+        {
+          "option_key": "avoid_discussion",
+          "label": "Prefer to avoid difficult discussions",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_SHARED_TIME",
+      "question_version": 1,
+      "module_key": "lifestyle",
+      "prompt": "How much shared time would you prefer a partner to want?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "shared_time_preference",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "low",
+          "label": "A relatively small amount of planned shared time",
+          "display_order": 1
+        },
+        {
+          "option_key": "moderate",
+          "label": "A moderate balance",
+          "display_order": 2
+        },
+        {
+          "option_key": "high",
+          "label": "Frequent shared time",
+          "display_order": 3
+        },
+        {
+          "option_key": "very_high",
+          "label": "A lot of shared time",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_ROUTINE",
+      "question_version": 1,
+      "module_key": "lifestyle",
+      "prompt": "What routine preference would you prefer in a partner?",
+      "answer_type": "single_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "routine_preference",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "very_flexible",
+          "label": "Very flexible / spontaneous",
+          "display_order": 1
+        },
+        {
+          "option_key": "somewhat_flexible",
+          "label": "Somewhat flexible",
+          "display_order": 2
+        },
+        {
+          "option_key": "structured",
+          "label": "Generally structured",
+          "display_order": 3
+        },
+        {
+          "option_key": "highly_structured",
+          "label": "Highly structured",
+          "display_order": 4
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_SHARED_HOBBIES",
+      "question_version": 1,
+      "module_key": "shared_interests",
+      "prompt": "Which activities would you particularly enjoy sharing with a partner?",
+      "answer_type": "multi_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "shared_hobbies",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "hiking",
+          "label": "Hiking",
+          "display_order": 1
+        },
+        {
+          "option_key": "cooking",
+          "label": "Cooking",
+          "display_order": 2
+        },
+        {
+          "option_key": "travel",
+          "label": "Travel",
+          "display_order": 3
+        },
+        {
+          "option_key": "music",
+          "label": "Music",
+          "display_order": 4
+        },
+        {
+          "option_key": "reading",
+          "label": "Reading",
+          "display_order": 5
+        },
+        {
+          "option_key": "movies",
+          "label": "Movies",
+          "display_order": 6
+        },
+        {
+          "option_key": "photography",
+          "label": "Photography",
+          "display_order": 7
+        },
+        {
+          "option_key": "art",
+          "label": "Art / crafts",
+          "display_order": 8
+        },
+        {
+          "option_key": "gaming",
+          "label": "Gaming",
+          "display_order": 9
+        },
+        {
+          "option_key": "fitness",
+          "label": "Fitness / sports",
+          "display_order": 10
+        },
+        {
+          "option_key": "gardening",
+          "label": "Gardening",
+          "display_order": 11
+        },
+        {
+          "option_key": "dancing",
+          "label": "Dancing",
+          "display_order": 12
+        },
+        {
+          "option_key": "board_games",
+          "label": "Board games",
+          "display_order": 13
+        },
+        {
+          "option_key": "technology",
+          "label": "Technology",
+          "display_order": 14
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_SUPPORT",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "How do you prefer a partner to provide emotional support?",
+      "answer_type": "multi_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "preferred_support_modes",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "listen",
+          "label": "Listen",
+          "display_order": 1
+        },
+        {
+          "option_key": "talk",
+          "label": "Talk things through",
+          "display_order": 2
+        },
+        {
+          "option_key": "practical_help",
+          "label": "Offer practical help",
+          "display_order": 3
+        },
+        {
+          "option_key": "reassurance",
+          "label": "Give reassurance",
+          "display_order": 4
+        },
+        {
+          "option_key": "space",
+          "label": "Give me space",
+          "display_order": 5
+        },
+        {
+          "option_key": "problem_solving",
+          "label": "Help solve the problem",
+          "display_order": 6
+        },
+        {
+          "option_key": "check_in",
+          "label": "Check in later",
+          "display_order": 7
+        },
+        {
+          "option_key": "quality_time",
+          "label": "Spend time together",
+          "display_order": 8
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_AFFECTION",
+      "question_version": 1,
+      "module_key": "communication_conflict",
+      "prompt": "How do you prefer a partner to express affection?",
+      "answer_type": "multi_choice",
+      "answer_role": "partner_preference",
+      "engine_key": "preferred_affection_modes",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "This records what you want in a partner. Rate importance separately; only explicit non-negotiable conflicts can exclude a candidate.",
+      "options": [
+        {
+          "option_key": "words",
+          "label": "Words",
+          "display_order": 1
+        },
+        {
+          "option_key": "quality_time",
+          "label": "Quality time",
+          "display_order": 2
+        },
+        {
+          "option_key": "physical_affection",
+          "label": "Physical affection",
+          "display_order": 3
+        },
+        {
+          "option_key": "practical_help",
+          "label": "Acts of help",
+          "display_order": 4
+        },
+        {
+          "option_key": "gifts",
+          "label": "Thoughtful gifts",
+          "display_order": 5
+        },
+        {
+          "option_key": "shared_activities",
+          "label": "Shared activities",
+          "display_order": 6
+        }
+      ],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PREF_SOCIAL_STYLE_FIT",
+      "question_version": 1,
+      "module_key": "lifestyle",
+      "prompt": "How important is it that your social energy and your partner’s social energy work well together?",
+      "answer_type": "importance_only",
+      "answer_role": "partner_preference",
+      "engine_key": "social_style_pair_fit",
+      "required": false,
+      "importance_enabled": true,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "The system compares both users’ own social_style answers using an experimental pair-compatibility matrix. This question records only importance.",
+      "options": [],
+      "scale_min": null,
+      "scale_max": null
+    },
+    {
+      "question_key": "PER01",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I enjoy exploring unfamiliar ideas and experiences.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "openness_1",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER02",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I prefer familiar routines over trying new things.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "openness_2",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER03",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I enjoy thinking about complex or abstract ideas.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "openness_3",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER04",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I plan ahead to complete important tasks.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "conscientiousness_1",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER05",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I usually follow through on my commitments.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "conscientiousness_2",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER06",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I often leave important tasks until the last minute.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "conscientiousness_3",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER07",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I gain energy from spending time with groups of people.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "extraversion_1",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER08",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I am comfortable starting conversations with new people.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "extraversion_2",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER09",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I prefer quiet activities to large social gatherings.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "extraversion_3",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER10",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I try to understand another person’s perspective during disagreements.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "agreeableness_1",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER11",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I make an effort to consider how my actions affect others.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "agreeableness_2",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER12",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I can be blunt without thinking much about how it affects others.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "agreeableness_3",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER13",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I can usually remain calm when plans change unexpectedly.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "emotional_stability_1",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER14",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I generally recover fairly quickly after a stressful experience.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "emotional_stability_2",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    },
+    {
+      "question_key": "PER15",
+      "question_version": 1,
+      "module_key": "personality",
+      "prompt": "I often feel overwhelmed by everyday stress.",
+      "answer_type": "scale",
+      "answer_role": "exploratory",
+      "engine_key": "emotional_stability_3",
+      "required": false,
+      "importance_enabled": false,
+      "non_negotiable_enabled": false,
+      "is_active": true,
+      "help_text": "Exploratory self-report only. Not used in V2 matching and not a validated psychological assessment.",
+      "options": [],
+      "scale_min": 1,
+      "scale_max": 5
+    }
+  ]
+}

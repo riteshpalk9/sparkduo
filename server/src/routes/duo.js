@@ -3,6 +3,7 @@ import { db } from '../config/db.js';
 import { MatchingEngine } from '../services/matchingEngine.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { User, DuoDrop, Match, Message } from '../models/index.js';
+import { logSecurityEvent } from '../utils/auditLogger.js';
 
 const router = express.Router();
 
@@ -80,6 +81,12 @@ router.get('/current', optionalAuth, async (req, res) => {
  * Locks in the user's choice between the two candidates
  */
 router.post('/select', optionalAuth, async (req, res) => {
+  // Guard against unauthenticated state mutation in production
+  if (!req.userId && process.env.NODE_ENV === 'production') {
+    logSecurityEvent('AUTHZ_UNAUTHENTICATED_DUO_SELECT', { ip: req.ip });
+    return res.status(401).json({ error: 'Authentication required to select a Duo candidate' });
+  }
+
   const userId = req.userId || 'usr_john_doe';
   const { candidateId } = req.body;
 

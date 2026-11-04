@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-8e283be3dbc7",
+  "skill_id": "authentication",
+  "finding_id": "AUTH-unthrottled-login",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/routes/auth.js",
+      "line_start": 74,
+      "line_end": 126,
+      "snippet": "router.post('/login', async (req, res) => {\n    const { email, password } = req.body;\n    if (!email || !password) {\n      return res.status(400).json({ error: 'Email and password are required' });\n    }\n    // processes credentials directly without throttling or lockout checks\n  });",
+      "supports": "Login route processes authentication attempts without rate limiting, exposing the endpoint to brute-force attacks",
+      "source_type": "source_code"
+    }
+  ]
+}

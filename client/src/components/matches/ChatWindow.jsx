@@ -24,7 +24,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { useCall } from '../../context/CallContext';
+import { useCall } from '../../context/CallContext.jsx';
 import { getSocket } from '../../services/socket';
 import { formatLastActive } from '../../utils/presence';
 
@@ -49,7 +49,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
     try {
       const raw = localStorage.getItem('sparkduo_user');
       if (raw) return JSON.parse(raw)?.showLastActive !== false;
-    } catch (e) {}
+    } catch (e) { }
     return true;
   });
   const [, setTick] = useState(0);
@@ -61,7 +61,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
         const parsed = JSON.parse(raw);
         if (parsed?.id) return parsed.id;
       }
-    } catch (e) {}
+    } catch (e) { }
     return match?.userId || 'usr_john_doe';
   })();
 
@@ -88,7 +88,7 @@ export default function ChatWindow({ match, onUpdateMatch, isMobile = false, onB
           if (parsed && parsed.showLastActive !== undefined) {
             setUserAllowsLastActive(parsed.showLastActive !== false);
           }
-        } catch (err) {}
+        } catch (err) { }
       }
     };
     window.addEventListener('storage', handleStorage);

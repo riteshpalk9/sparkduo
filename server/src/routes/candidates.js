@@ -1,4 +1,5 @@
 import express from 'express';
+import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
 import { MatchingEngine } from '../services/matchingEngine.js';
 import { optionalAuth } from '../middleware/auth.js';
@@ -9,6 +10,19 @@ const router = express.Router();
 /**
  * GET /api/candidates
  * Returns candidate deck with real-time compatibility scores for the authenticated user
+ */
+/**
+ * @openapi
+ * /api/candidates:
+ *   get:
+ *     tags:
+ *       - Candidates
+ *     summary: Get candidate deck with compatibility scores
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of candidates with enrichment
  */
 router.get('/', optionalAuth, async (req, res) => {
   const userId = req.userId || 'usr_john_doe';
@@ -45,6 +59,31 @@ router.get('/', optionalAuth, async (req, res) => {
 /**
  * POST /api/candidates/swipe
  * Records a swipe (like/pass/super_spark) and recalculates calibration
+ */
+/**
+ * @openapi
+ * /api/candidates/swipe:
+ *   post:
+ *     tags:
+ *       - Candidates
+ *     summary: Record a swipe action (like/pass/super_spark) and update calibration
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               candidateId:
+ *                 type: string
+ *               action:
+ *                 type: string
+ *                 enum: [like, pass, super_spark]
+ *     responses:
+ *       200:
+ *         description: Swipe recorded with updated calibration and optional match creation
  */
 router.post('/swipe', optionalAuth, async (req, res) => {
   const userId = req.userId || 'usr_john_doe';

@@ -41,3 +41,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 scratch/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class

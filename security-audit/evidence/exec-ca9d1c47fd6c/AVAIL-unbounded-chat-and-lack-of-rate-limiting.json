@@ -1,0 +1,25 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ca9d1c47fd6c",
+  "skill_id": "availability",
+  "finding_id": "AVAIL-unbounded-chat-and-lack-of-rate-limiting",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/index.js",
+      "line_start": 26,
+      "line_end": 35,
+      "snippet": "app.use(cors({ origin: '*', credentials: true }));\napp.use(express.json());\napp.use(morgan('dev'));\n// No express-rate-limit or throttling middleware registered",
+      "supports": "Express application registers no rate limiting middleware before route handlers",
+      "source_type": "source_code"
+    },
+    {
+      "file": "server/src/services/socketService.js",
+      "line_start": 47,
+      "line_end": 64,
+      "snippet": "socket.on('message:send', (data) => {\n  const { matchId, receiverId, text } = data;\n  // Immediately emits message without rate or velocity checking\n  io.to(`match:${matchId}`).emit('message:received', message);\n});",
+      "supports": "Socket message event broadcasts immediately without message frequency throttling",
+      "source_type": "source_code"
+    }
+  ]
+}

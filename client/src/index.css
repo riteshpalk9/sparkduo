@@ -6,7 +6,7 @@
 :root {
   /* Brand Tokens (from brand.md) */
   --ink: #1F1A12;
-  --muted: #6B6252;
+  --muted: #544D40;
   --bg: #FAF9F6;
   --surface: #FFFFFF;
   --border: #E8E5DD;
@@ -17,7 +17,7 @@
   --partner: #1F5F4A;
   --forest-text: #1F5F4A;
   --tint: #F0EEE8;
-  --tag-text: #4A4332;
+  --tag-text: #3D3627;
   --burg: #7A1F36;
   --burg-text: #7A1F36;
   --burg-tint: #F6E3E8;
@@ -92,6 +92,33 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+/* Universal High-Contrast Focus Visible Ring (WCAG 2.1 AA 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--partner);
+  outline-offset: 3px;
+}
+
+/* Tactile Press Feedback for Interactive Elements (Emil Kowalski Motion Framework) */
+button, input[type="button"], input[type="submit"], [role="button"] {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease;
+}
+
+button:active:not(:disabled), input[type="button"]:active:not(:disabled), input[type="submit"]:active:not(:disabled), [role="button"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Reduced Motion Safety Guard (WCAG 2.2 AA) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 h1, h2, h3, h4, .font-serif {
@@ -338,6 +365,7 @@ html, body, #root {
   position: relative;
   transition: all 0.2s ease;
   min-width: 64px;
+  min-height: 48px;
 }
 
 .mobile-nav-item.active {
@@ -381,3 +409,296 @@ html, body, #root {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* ============================================================
+   Duo Hero Fanned Deck System (Responsive & Dynamic Elevation)
+   ============================================================ */
+.duo-stage {
+  position: relative;
+  height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  width: 100%;
+  max-width: 100%;
+  perspective: 1000px;
+}
+
+/* Side cards (Maya & Marcus) */
+.duo-card-side {
+  position: absolute;
+  width: 240px;
+  height: 395px;
+  border-radius: 26px;
+  background-color: var(--surface);
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  transition: transform 340ms cubic-bezier(.34, 1.56, .64, 1), 
+              box-shadow 300ms ease, 
+              border-color 200ms ease,
+              opacity 240ms ease;
+  cursor: pointer;
+}
+
+/* Mid card (The Weekly Duo) - noticeably bigger than side cards */
+.duo-card-mid {
+  position: absolute;
+  width: 270px;
+  height: 435px;
+  border-radius: 28px;
+  background-color: var(--surface);
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  transition: transform 340ms cubic-bezier(.34, 1.56, .64, 1), 
+              box-shadow 300ms ease,
+              border-color 200ms ease;
+  cursor: pointer;
+}
+
+/* Desktop layout: standard elegant fanned spread */
+@media (min-width: 641px) {
+  .duo-card-left {
+    transform: translateX(-160px) translateY(12px) rotate(-8deg);
+  }
+  .duo-card-left.is-top {
+    transform: translateX(-140px) translateY(-10px) rotate(-3deg) scale(1.05);
+  }
+  
+  .duo-card-right {
+    transform: translateX(160px) translateY(12px) rotate(8deg);
+  }
+  .duo-card-right.is-top {
+    transform: translateX(140px) translateY(-10px) rotate(3deg) scale(1.05);
+  }
+
+  .duo-card-mid {
+    transform: translateX(0px) translateY(-6px) rotate(0deg);
+  }
+  .duo-card-mid.is-top {
+    transform: translateX(0px) translateY(-14px) rotate(0deg) scale(1.03);
+  }
+}
+
+/* Mobile layout: much gentler tilt (-4.5deg / +4.5deg), compact spread, zero overflow */
+@media (max-width: 640px) {
+  .duo-stage {
+    height: 440px;
+  }
+  .duo-card-side {
+    width: 216px;
+    height: 370px;
+    border-radius: 22px;
+  }
+  .duo-card-mid {
+    width: 246px;
+    height: 412px;
+    border-radius: 24px;
+  }
+
+  .duo-card-left {
+    transform: translateX(-68px) translateY(12px) rotate(-4.5deg);
+  }
+  .duo-card-left.is-top {
+    transform: translateX(-50px) translateY(-8px) rotate(-1.5deg) scale(1.04);
+  }
+
+  .duo-card-right {
+    transform: translateX(68px) translateY(12px) rotate(4.5deg);
+  }
+  .duo-card-right.is-top {
+    transform: translateX(50px) translateY(-8px) rotate(1.5deg) scale(1.04);
+  }
+
+  .duo-card-mid {
+    transform: translateX(0px) translateY(-4px) rotate(0deg);
+  }
+  .duo-card-mid.is-top {
+    transform: translateX(0px) translateY(-10px) rotate(0deg) scale(1.02);
+  }
+}
+
+/* Tabular figures for consistent font spacing without jitter (Anti-AI Slop) */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: -0.015em;
+}
+
+/* Tactile Ruler Picker Instrument */
+.ruler-instrument-card {
+  background-color: #12110E;
+  border-radius: 28px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.38), 0 0 0 1px rgba(255,255,255,0.06);
+  color: #F4EFE2;
+  position: relative;
+  overflow: hidden;
+}
+
+.ruler-ticks-track {
+  position: relative;
+  height: 52px;
+  margin: 16px 0 8px;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.ruler-needle {
+  position: absolute;
+  top: 0;
+  width: 2.5px;
+  height: 44px;
+  background-color: var(--lemon);
+  border-radius: 2px;
+  box-shadow: 0 0 14px rgba(247, 226, 75, 0.7);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+  transition: left 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ruler-tick-major { height: 32px; }
+.ruler-tick-mid { height: 20px; }
+.ruler-tick-minor { height: 12px; }
+
+/* Custom scrollbar hiding for dial tape track */
+.dial-tape-wrapper div::-webkit-scrollbar {
+  display: none;
+}
+
+/* The Research / Paradox section responsive styles */
+.paradox-section {
+  border-top: 1px solid var(--border);
+  padding: 80px 24px;
+  background-color: var(--bg);
+}
+
+.paradox-header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 48px;
+}
+
+.paradox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  align-items: stretch;
+}
+
+.paradox-info-card {
+  background-color: var(--surface);
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  padding: 32px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 12px 36px rgba(31,26,18,0.05);
+}
+
+@media (max-width: 640px) {
+  .paradox-section {
+    padding: 48px 16px;
+  }
+
+  .paradox-header {
+    margin: 0 auto 24px;
+  }
+
+  .paradox-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ruler-instrument-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .paradox-info-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .ruler-stepper-btn {
+    min-height: unset !important;
+  }
+}
+
+/* Even 3-Column Metric Pills */
+.paradox-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.paradox-metric-pill {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border-radius: 16px;
+  background-color: var(--tint);
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+.paradox-metric-label {
+  min-height: 26px;
+  height: 26px;
+  display: flex;
+  align-items: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.paradox-metric-value {
+  font-size: 24px;
+  font-weight: 900;
+  font-family: var(--font-headline);
+  line-height: 1;
+  margin: 4px 0 8px;
+}
+
+.paradox-metric-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  margin-top: auto;
+}
+
+@media (max-width: 480px) {
+  .paradox-metric-pill {
+    padding: 10px 8px;
+  }
+  .paradox-metric-label {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+  .paradox-metric-value {
+    font-size: 21px;
+  }
+}
+

@@ -1,0 +1,141 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-8e283be3dbc7",
+  "skill_id": "authentication",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 7,
+    "passed": 2,
+    "failed": 1,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 3
+  },
+  "checks": [
+    {
+      "check_id": "AUTH-001",
+      "title": "Credential storage and password hashing",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Passwords are hashed using bcrypt with salt rounds 10 via mongoose pre-save hook in server/src/models/User.js:74-75. Passwords have select: false and are deleted from JSON serialization via toJSON().",
+      "evidence_refs": [
+        "server/src/models/User.js:14-17",
+        "server/src/models/User.js:70-80",
+        "server/src/models/User.js:88-93"
+      ]
+    },
+    {
+      "check_id": "AUTH-002",
+      "title": "Registration, login and account enumeration",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Login endpoint returns uniform error message 'Invalid email or password' on both missing user and password mismatch, preventing user existence discovery during login.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:100",
+        "server/src/routes/auth.js:107",
+        "server/src/routes/auth.js:110"
+      ]
+    },
+    {
+      "check_id": "AUTH-003",
+      "title": "Password reset and recovery flows",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Password reset and recovery endpoints are not implemented in the current codebase.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:1-182"
+      ]
+    },
+    {
+      "check_id": "AUTH-004",
+      "title": "MFA and step-up authentication",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Multi-factor authentication (MFA) is not part of the application feature set.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:1-182"
+      ]
+    },
+    {
+      "check_id": "AUTH-005",
+      "title": "Brute-force and credential-stuffing resistance",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Login and registration endpoints lack rate limiting, account lockout, or throttling mechanisms, exposing the API to high-speed brute-force attacks.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:74-126"
+      ]
+    },
+    {
+      "check_id": "AUTH-006",
+      "title": "OAuth, OIDC and third-party identity flows",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "No external OAuth or OIDC authentication providers are implemented.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:1-182"
+      ]
+    },
+    {
+      "check_id": "AUTH-007",
+      "title": "Account lifecycle and identity proofing",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Account registration creates user accounts immediately without verifying ownership of the supplied email address.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:38-52"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "AUTH-unthrottled-login",
+      "finding_type": "vulnerability",
+      "title": "Authentication Endpoints Lack Rate Limiting and Brute-Force Protection",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/auth.js",
+      "description": "The /api/auth/login and /api/auth/register routes do not implement request rate-limiting, failed attempt lockouts, or proof-of-work/CAPTCHA challenges. An attacker can perform automated credential stuffing or dictionary attacks against user accounts without restriction.",
+      "impact": "Allows automated brute-force attacks against user credentials and potential denial of service through unthrottled registration requests.",
+      "evidence": [
+        {
+          "file": "server/src/routes/auth.js",
+          "line_start": 74,
+          "line_end": 126,
+          "snippet": "router.post('/login', async (req, res) => {\n    const { email, password } = req.body;\n    if (!email || !password) {\n      return res.status(400).json({ error: 'Email and password are required' });\n    }\n    // processes credentials directly without throttling or lockout checks\n  });",
+          "supports": "Login route processes authentication attempts without rate limiting, exposing the endpoint to brute-force attacks",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Implement express-rate-limit or Redis-backed rate limiting on auth endpoints (e.g. max 5 failed attempts per IP/account within 15 minutes), and introduce progressive delays or account lockouts.",
+      "related_check_ids": [
+        "AUTH-005"
+      ]
+    }
+  ],
+  "limitations": [
+    "No live network brute-force testing was performed per read-only safety rules.",
+    "Password reset and MFA mechanisms were not evaluated as they are not implemented in the application."
+  ],
+  "files_reviewed": [
+    "server/src/routes/auth.js",
+    "server/src/models/User.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-10-31T23:55:40Z"
+}

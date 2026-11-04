@@ -1,0 +1,139 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ee2ec9c28beb",
+  "skill_id": "frontend-security",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 7,
+    "passed": 3,
+    "failed": 4,
+    "inconclusive": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "checks": [
+    {
+      "check_id": "FE-001",
+      "title": "DOM XSS sinks and safe rendering",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Client renders dynamic user content using React JSX components without dangerous innerHTML sinks.",
+      "evidence_refs": [
+        "client/src/App.jsx:1-40"
+      ]
+    },
+    {
+      "check_id": "FE-002",
+      "title": "CSP and security response headers",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "No Content-Security-Policy header or meta tags are delivered to restrict script execution or framing origins.",
+      "evidence_refs": [
+        "server/src/index.js:26-33"
+      ]
+    },
+    {
+      "check_id": "FE-003",
+      "title": "Sensitive data in local/session storage and URLs",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "JWT authorization tokens are persisted in browser localStorage rather than partitioned secure cookies.",
+      "evidence_refs": [
+        "client/src/services/api.js:32"
+      ]
+    },
+    {
+      "check_id": "FE-004",
+      "title": "Clickjacking and framing protections",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Responses lack X-Frame-Options and frame-ancestors directives, allowing embedding in foreign iframes.",
+      "evidence_refs": [
+        "server/src/index.js:27-30"
+      ]
+    },
+    {
+      "check_id": "FE-005",
+      "title": "Open redirects and unsafe navigation",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Application navigation is internal within React state views; no user-supplied destination URLs are routed to window.location.",
+      "evidence_refs": [
+        "client/src/App.jsx:15-35"
+      ]
+    },
+    {
+      "check_id": "FE-006",
+      "title": "Third-party scripts, dependencies and integrity",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Dependencies are bundled through Vite without unvetted external CDN script tags in client/index.html.",
+      "evidence_refs": [
+        "client/package.json:15-24"
+      ]
+    },
+    {
+      "check_id": "FE-007",
+      "title": "Client-side authorization assumptions and exposed config",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Hardcoded local LAN IP (10.61.164.235) is committed into client/src/services/api.js as fallback Capacitor backend URL.",
+      "evidence_refs": [
+        "client/src/services/api.js:22"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "FE-insecure-token-storage-and-missing-framing",
+      "finding_type": "vulnerability",
+      "title": "Browser LocalStorage Token Persistence and Missing Frame Ancestors",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "client/src/services/api.js",
+      "description": "client/src/services/api.js stores the authenticated dater JWT in browser localStorage, accessible to any running script. Concurrently, the application lacks frame-ancestors CSP and X-Frame-Options headers, leaving the dating interface vulnerable to clickjacking overlay attacks.",
+      "impact": "Allows token extraction if client scripts are compromised, and enables UI redressing/clickjacking.",
+      "evidence": [
+        {
+          "file": "client/src/services/api.js",
+          "line_start": 32,
+          "line_end": 33,
+          "snippet": "const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;\nconst authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};",
+          "supports": "JWT is read from and written to browser localStorage without HttpOnly protection",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Migrate authentication tokens to secure, HttpOnly, SameSite cookies, and configure Content-Security-Policy: frame-ancestors 'none'.",
+      "related_check_ids": [
+        "FE-002",
+        "FE-003",
+        "FE-004"
+      ]
+    }
+  ],
+  "limitations": [
+    "No headless browser DOM dynamic fuzzing was executed per read-only static review policy."
+  ],
+  "files_reviewed": [
+    "client/src/services/api.js",
+    "client/src/App.jsx",
+    "server/src/index.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-11-01T00:23:00Z"
+}

@@ -1,0 +1,78 @@
+{
+  "user_a_id": "501",
+  "user_b_id": "620",
+  "model_version": "1.0.0",
+  "eligibility": {
+    "status": "eligible",
+    "reason_codes": []
+  },
+  "directional_scores": {
+    "a_to_b": {
+      "score": 81.21,
+      "coverage": 1.0,
+      "category_scores": {
+        "relationship_intentions": 100.0,
+        "future_plans_family": 92.31,
+        "communication_conflict": 63.64,
+        "lifestyle": 66.67,
+        "shared_interests": 50.0
+      },
+      "category_coverage": {
+        "relationship_intentions": 1.0,
+        "future_plans_family": 1.0,
+        "communication_conflict": 1.0,
+        "lifestyle": 1.0,
+        "shared_interests": 1.0
+      },
+      "unresolved_features": [],
+      "evaluated_features": [
+        "children_preference",
+        "communication_frequency",
+        "family_involvement",
+        "marriage_preference",
+        "preferred_affection_modes",
+        "preferred_support_modes",
+        "relationship_goal",
+        "shared_hobbies",
+        "social_style"
+      ]
+    },
+    "b_to_a": {
+      "score": 81.21,
+      "coverage": 1.0,
+      "category_scores": {
+        "relationship_intentions": 100.0,
+        "future_plans_family": 92.31,
+        "communication_conflict": 63.64,
+        "lifestyle": 66.67,
+        "shared_interests": 50.0
+      },
+      "category_coverage": {
+        "relationship_intentions": 1.0,
+        "future_plans_family": 1.0,
+        "communication_conflict": 1.0,
+        "lifestyle": 1.0,
+        "shared_interests": 1.0
+      },
+      "unresolved_features": [],
+      "evaluated_features": [
+        "children_preference",
+        "communication_frequency",
+        "family_involvement",
+        "marriage_preference",
+        "preferred_affection_modes",
+        "preferred_support_modes",
+        "relationship_goal",
+        "shared_hobbies",
+        "social_style"
+      ]
+    }
+  },
+  "mutual_profile_fit": 81.21,
+  "evidence_status": "sufficient",
+  "unresolved_features": {
+    "a_to_b": [],
+    "b_to_a": []
+  },
+  "recommendation_eligible": true
+}

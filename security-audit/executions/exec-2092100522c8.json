@@ -1,0 +1,137 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-2092100522c8",
+  "skill_id": "business-logic",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 7,
+    "passed": 3,
+    "failed": 2,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 1
+  },
+  "checks": [
+    {
+      "check_id": "BIZ-001",
+      "title": "Workflow state transitions and skipped steps",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "POST /api/duo/select allows unauthenticated callers to advance Duo Drop state by defaulting missing tokens to 'usr_john_doe'.",
+      "evidence_refs": [
+        "server/src/routes/duo.js:82-84"
+      ]
+    },
+    {
+      "check_id": "BIZ-002",
+      "title": "Price, discount, balance and quantity tampering",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Application contains no payment processing, shopping carts, discounts, or virtual currency balances.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    },
+    {
+      "check_id": "BIZ-003",
+      "title": "Race conditions and concurrent state changes",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Duo selection reads active drop and updates status in separate non-transactional database operations.",
+      "evidence_refs": [
+        "server/src/routes/duo.js:90-112"
+      ]
+    },
+    {
+      "check_id": "BIZ-004",
+      "title": "Replay, duplicate submission and idempotency",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Repeated selection of the same candidate produces deterministic match IDs and updates the existing match upsert.",
+      "evidence_refs": [
+        "server/src/routes/duo.js:124-139"
+      ]
+    },
+    {
+      "check_id": "BIZ-005",
+      "title": "Trust in client-controlled fields and hidden parameters",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Routes rely on optional client headers and fall back to hardcoded default user IDs rather than enforcing verified identities.",
+      "evidence_refs": [
+        "server/src/routes/duo.js:83"
+      ]
+    },
+    {
+      "check_id": "BIZ-006",
+      "title": "Approval, entitlement and quota bypass",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Selection enforces that candidateId must belong to one of the two active curated candidates in drop.candidates.",
+      "evidence_refs": [
+        "server/src/routes/duo.js:102-105"
+      ]
+    },
+    {
+      "check_id": "BIZ-007",
+      "title": "Time-of-check/time-of-use and transaction boundaries",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Match persistence uses atomic findOneAndUpdate with upsert in MongoDB models.",
+      "evidence_refs": [
+        "server/src/routes/duo.js:138"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "BIZ-unauthenticated-workflow-override",
+      "finding_type": "vulnerability",
+      "title": "Unauthenticated State Transition Overrides Core Dater Duo Drop Workflow",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/duo.js",
+      "description": "POST /api/duo/select utilizes optionalAuth without requiring user verification. When accessed unauthenticated, it defaults userId to 'usr_john_doe' and locks in a candidate selection, mutating the active DuoDrop state and forging match records for that account.",
+      "impact": "Unauthorized mutation of user dating choices and race condition injection in the core matchmaking workflow.",
+      "evidence": [
+        {
+          "file": "server/src/routes/duo.js",
+          "line_start": 82,
+          "line_end": 84,
+          "snippet": "router.post('/select', optionalAuth, async (req, res) => {\n  const userId = req.userId || 'usr_john_doe';\n  const { candidateId } = req.body;",
+          "supports": "Endpoint allows unauthenticated callers to execute state transitions for John Doe",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce requireAuth on /api/duo/select to prevent unauthorized or anonymous callers from triggering choice lock-ins.",
+      "related_check_ids": [
+        "BIZ-001",
+        "BIZ-005"
+      ]
+    }
+  ],
+  "limitations": [
+    "No live multi-threaded concurrent request race condition testing was dispatched."
+  ],
+  "files_reviewed": [
+    "server/src/routes/duo.js",
+    "server/src/services/matchingEngine.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-11-01T00:21:30Z"
+}

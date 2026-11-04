@@ -1,13 +1,13 @@
 {
   "user": {
     "id": "usr_john_doe",
-    "name": "John Doe",
+    "name": "ritz1",
     "email": "john.doe@sparkduo.app",
     "age": 28,
     "profession": "Architectural Photographer & Visual Strategist",
     "location": "Chicago, IL",
     "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-    "bio": "Capturing natural morning light across industrial spaces. Devoted to unhurried pour-over rituals, tactile crafts, and deep conversations with zero pretense.",
+    "bio": "",
     "tags": [
       "Specialty Coffee",
       "Architectural Design",
@@ -37,8 +37,8 @@
       "tier4Intent": "serious_connection",
       "swipedArchetypes": {
         "Creative Minimalist": {
-          "likes": 3,
-          "total": 3
+          "likes": 4,
+          "total": 4
         },
         "Curious Analytical": {
           "likes": 2,
@@ -52,9 +52,13 @@
     },
     "mode": "hybrid",
     "showLastActive": true,
-    "lastActiveAt": "2026-10-30T11:15:12.403Z",
+    "lastActiveAt": "2026-11-02T23:30:59.396Z",
     "calibrationProgress": 100,
-    "swipesCount": 8
+    "swipesCount": 12,
+    "_id": "6adc9d88b281cda1f508ca85",
+    "createdAt": "2026-10-24T11:59:04.182Z",
+    "updatedAt": "2026-11-02T23:30:33.994Z",
+    "__v": 0
   },
   "candidates": [
     {
@@ -431,233 +435,317 @@
       "action": "pass",
       "userId": "usr_john_doe",
       "timestamp": "2026-10-27T20:05:17.127Z"
+    },
+    {
+      "candidateId": "maya",
+      "action": "like",
+      "userId": "usr_john_doe",
+      "timestamp": "2026-10-30T13:08:02.079Z"
+    },
+    {
+      "candidateId": "julian",
+      "action": "like",
+      "userId": "usr_john_doe",
+      "timestamp": "2026-10-30T13:08:04.250Z"
+    },
+    {
+      "candidateId": "maya",
+      "action": "like",
+      "userId": "usr_john_doe",
+      "timestamp": "2026-11-02T19:10:17.411Z"
+    },
+    {
+      "candidateId": "maya",
+      "action": "like",
+      "userId": "usr_john_doe",
+      "timestamp": "2026-11-02T23:41:58.497Z"
     }
   ],
   "duoDrop": {
-    "id": "drop_hn_doe_1793117934976",
-    "userId": "usr_john_doe",
-    "candidates": [
-      {
-        "id": "maya",
-        "name": "Maya Lin",
-        "age": 26,
-        "profession": "Architectural Designer & Ceramicist",
-        "location": "Wicker Park • 1.8 miles away",
-        "verified": true,
-        "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-        "archetype": "Creative Minimalist",
-        "tags": [
-          "Ceramics",
-          "Brutalist Architecture",
-          "Specialty Pour-Over",
-          "Vinyl Records"
-        ],
-        "bio": "Drafting daylight spaces by trade, hand-throwing stoneware cups by weekend. Looking for unhurried dinners and intentional conversation.",
-        "traits": {
-          "weekend": "slow_morning",
-          "conflict": "direct_discussion",
-          "anchor": "creative_autonomy",
-          "energyVibe": "calm_reflective",
-          "intentTier4": "serious_connection"
+    "$__": {
+      "activePaths": {
+        "paths": {
+          "expiresAt": "require",
+          "id": "require",
+          "userId": "init",
+          "candidates": "init",
+          "_id": "init",
+          "createdAt": "init",
+          "__v": "init"
         },
-        "dateActivities": [
-          {
-            "id": "date_maya_1",
-            "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
-            "tag": "Low-Pressure • High Conversation",
-            "icon": "☕",
-            "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
-            "matchNote": "Matches your shared morning energy and creative anchor."
+        "states": {
+          "require": {
+            "expiresAt": true,
+            "id": true
           },
-          {
-            "id": "date_maya_2",
-            "title": "Ceramic Wheel Workshop & Casual Matcha",
-            "tag": "Interactive • Creative Flow",
-            "icon": "🏺",
-            "description": "A 45-minute casual wheel throwing session at Penguin Foot Clay Studio with warm ceremonial matcha.",
-            "matchNote": "Taps into tactile creativity with zero awkward staring."
+          "default": {},
+          "init": {
+            "_id": true,
+            "userId": true,
+            "candidates": true,
+            "createdAt": true,
+            "__v": true
           },
-          {
-            "id": "date_maya_3",
-            "title": "Intimate Japanese Vinyl Listening Bar & Small Plates",
-            "tag": "Atmospheric • Evening Vibe",
-            "icon": "🎷",
-            "description": "Sip yuzu spritzers while listening to classic Blue Note jazz on analog McIntosh tube amplifiers.",
-            "matchNote": "Syncs with your Friday night acoustic preferences."
-          }
-        ],
-        "icebreakers": [
-          "I noticed you draft daylight architecture—what's your absolute favorite space in the city?",
-          "Saw your ceramic cups! Do you throw stoneware or porcelain mostly?",
-          "We both prefer direct, same-day communication over cooling off. Such a rare trait on here!"
-        ],
-        "simulatedReplies": [
-          "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork.",
-          "Stoneware all the way! There's something so grounding about the raw clay texture.",
-          "Would honestly love to check out that coffee & bookstore spot you ranked!"
-        ],
-        "compatibility": {
-          "overall": 95,
-          "scores": {
-            "coreAnchor": 96,
-            "conflictStyle": 98,
-            "revealedSwipe": 88,
-            "weekendRhythm": 95,
-            "activeIntent": 94
-          },
-          "breakdowns": [
-            {
-              "dimension": "Core Life Anchor",
-              "score": 96,
-              "weight": "30%",
-              "badge": "Shared Life Direction",
-              "rationale": "Both value creative autonomy & unhurried intellectual curiosity"
-            },
-            {
-              "dimension": "Communication Philosophy",
-              "score": 98,
-              "weight": "25%",
-              "badge": "Same Emotional Wavelength",
-              "rationale": "Both favor direct, respectful same-day resolution with zero games"
-            },
-            {
-              "dimension": "Implicit Taste Alignment",
-              "score": 88,
-              "weight": "20%",
-              "badge": "Creative Minimalist Affinity",
-              "rationale": "Strong correlation based on your calibration deck interactions"
-            },
-            {
-              "dimension": "Weekend Rhythm",
-              "score": 95,
-              "weight": "15%",
-              "badge": "Identical Pacing",
-              "rationale": "Both protect slow mornings, artisanal coffee, and unhurried hours"
-            },
-            {
-              "dimension": "Fortnight Intent Sync",
-              "score": 94,
-              "weight": "10%",
-              "badge": "Mutual Intentionality",
-              "rationale": "Both looking for an intentional connection in Tier-4 pulse"
-            }
-          ],
-          "highlightBadge": "Exceptional Harmony"
+          "modify": {}
         }
       },
-      {
-        "id": "julian",
-        "name": "Julian Vance",
-        "age": 28,
-        "profession": "Cognitive Neuroscientist & Cellist",
-        "location": "Lincoln Park • 2.4 miles away",
-        "verified": true,
-        "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-        "archetype": "Curious Analytical",
-        "tags": [
-          "Computational Neuroscience",
-          "Bach Suites",
-          "Rock Climbing",
-          "Espresso Machines"
-        ],
-        "bio": "Deciphering synaptic plasticity in the lab by day, playing chamber quartets by night. Fascinated by people who question conventional wisdom.",
-        "traits": {
-          "weekend": "active_nature",
-          "conflict": "space_then_talk",
-          "anchor": "curious_analytical",
-          "energyVibe": "intellectual_playful",
-          "intentTier4": "serious_connection"
+      "skipId": true,
+      "op": null,
+      "saving": null,
+      "$versionError": null,
+      "saveOptions": null,
+      "validating": null,
+      "cachedRequired": {},
+      "inserting": false,
+      "modifiedPaths": [
+        "selectedCandidateId",
+        "status",
+        "updatedAt"
+      ],
+      "backup": {
+        "activePaths": {
+          "modify": {
+            "selectedCandidateId": true,
+            "status": true,
+            "updatedAt": true
+          },
+          "default": {}
         },
-        "dateActivities": [
-          {
-            "id": "date_julian_1",
-            "title": "Bouldering Session & Rooftop Post-Climb Cider",
-            "tag": "Active • Playful Energy",
-            "icon": "🧗",
-            "description": "Casual problem-solving routes at Brooklyn Boulders followed by crisp hard cider overlooking the river.",
-            "matchNote": "Combines dynamic problem solving with relaxed banter."
+        "validationError": null
+      },
+      "savedState": {}
+    },
+    "$isNew": false,
+    "_doc": {
+      "_id": "6ae386cdc9be7344553db5ad",
+      "id": "drop_hn_doe_1793296077100",
+      "userId": "usr_john_doe",
+      "candidates": [
+        {
+          "id": "maya",
+          "name": "Maya Lin",
+          "age": 26,
+          "profession": "Architectural Designer & Ceramicist",
+          "location": "Wicker Park • 1.8 miles away",
+          "verified": true,
+          "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+          "archetype": "Creative Minimalist",
+          "tags": [
+            "Ceramics",
+            "Brutalist Architecture",
+            "Specialty Pour-Over",
+            "Vinyl Records"
+          ],
+          "bio": "Drafting daylight spaces by trade, hand-throwing stoneware cups by weekend. Looking for unhurried dinners and intentional conversation.",
+          "traits": {
+            "weekend": "slow_morning",
+            "conflict": "direct_discussion",
+            "anchor": "creative_autonomy",
+            "energyVibe": "calm_reflective",
+            "intentTier4": "serious_connection"
           },
-          {
-            "id": "date_julian_2",
-            "title": "Chamber Music Rehearsal & Intimate Bistro Wine",
-            "tag": "Cultural • Sensory Immersion",
-            "icon": "🎻",
-            "description": "Sit in on a quiet open cello rehearsal followed by natural natural pinot noir at a corner French bistro.",
-            "matchNote": "Direct immersion in his acoustic and artistic passion."
-          },
-          {
-            "id": "date_julian_3",
-            "title": "Observatory Stargazing & Late-Night Ramen",
-            "tag": "Deep Curiosity • Night Rhythm",
-            "icon": "🔭",
-            "description": "Telescope viewing at Adler Planetarium followed by steaming tonkotsu ramen in West Loop.",
-            "matchNote": "Pairs intellectual curiosity with cozy warmth."
-          }
-        ],
-        "icebreakers": [
-          "Playing cello while doing cognitive neurobiology is such a cool synthesis of arts and logic!",
-          "What bouldering grade are you working on right now?",
-          "I see your conflict style is taking calm space before talking—I really respect that emotional pacing."
-        ],
-        "simulatedReplies": [
-          "Haha thank you! There's actually a huge overlap between polyphonic music and neuronal firing rhythms.",
-          "Currently stuck on a tricky V5 crimp problem, but determined to crack it this week!",
-          "I find taking an hour to breathe avoids so much unnecessary reaction. Great to see we're aligned there."
-        ],
-        "compatibility": {
-          "overall": 88,
-          "scores": {
-            "coreAnchor": 88,
-            "conflictStyle": 86,
-            "revealedSwipe": 88,
-            "weekendRhythm": 87,
-            "activeIntent": 94
-          },
-          "breakdowns": [
+          "dateActivities": [
             {
-              "dimension": "Core Life Anchor",
-              "score": 88,
-              "weight": "30%",
-              "badge": "Complementary Minds",
-              "rationale": "Creative craft harmonizes with analytical curiosity"
+              "id": "date_maya_1",
+              "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
+              "tag": "Low-Pressure • High Conversation",
+              "icon": "☕",
+              "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
+              "matchNote": "Matches your shared morning energy and creative anchor."
             },
             {
-              "dimension": "Communication Philosophy",
-              "score": 86,
-              "weight": "25%",
-              "badge": "Healthy Pacing Balance",
-              "rationale": "Direct vulnerability paired with calm space to reflect"
+              "id": "date_maya_2",
+              "title": "Ceramic Wheel Workshop & Casual Matcha",
+              "tag": "Interactive • Creative Flow",
+              "icon": "🏺",
+              "description": "A 45-minute casual wheel throwing session at Penguin Foot Clay Studio with warm ceremonial matcha.",
+              "matchNote": "Taps into tactile creativity with zero awkward staring."
             },
             {
-              "dimension": "Implicit Taste Alignment",
-              "score": 88,
-              "weight": "20%",
-              "badge": "Curious Analytical Affinity",
-              "rationale": "Strong correlation based on your calibration deck interactions"
-            },
-            {
-              "dimension": "Weekend Rhythm",
-              "score": 87,
-              "weight": "15%",
-              "badge": "Balanced Energy",
-              "rationale": "Quiet morning restoration followed by outdoor activity"
-            },
-            {
-              "dimension": "Fortnight Intent Sync",
-              "score": 94,
-              "weight": "10%",
-              "badge": "Mutual Intentionality",
-              "rationale": "Both looking for an intentional connection in Tier-4 pulse"
+              "id": "date_maya_3",
+              "title": "Intimate Japanese Vinyl Listening Bar & Small Plates",
+              "tag": "Atmospheric • Evening Vibe",
+              "icon": "🎷",
+              "description": "Sip yuzu spritzers while listening to classic Blue Note jazz on analog McIntosh tube amplifiers.",
+              "matchNote": "Syncs with your Friday night acoustic preferences."
             }
           ],
-          "highlightBadge": "High Chemistry Potential"
+          "icebreakers": [
+            "I noticed you draft daylight architecture—what's your absolute favorite space in the city?",
+            "Saw your ceramic cups! Do you throw stoneware or porcelain mostly?",
+            "We both prefer direct, same-day communication over cooling off. Such a rare trait on here!"
+          ],
+          "simulatedReplies": [
+            "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork.",
+            "Stoneware all the way! There's something so grounding about the raw clay texture.",
+            "Would honestly love to check out that coffee & bookstore spot you ranked!"
+          ],
+          "compatibility": {
+            "overall": 95,
+            "scores": {
+              "coreAnchor": 96,
+              "conflictStyle": 98,
+              "revealedSwipe": 88,
+              "weekendRhythm": 95,
+              "activeIntent": 94
+            },
+            "breakdowns": [
+              {
+                "dimension": "Core Life Anchor",
+                "score": 96,
+                "weight": "30%",
+                "badge": "Shared Life Direction",
+                "rationale": "Both value creative autonomy & unhurried intellectual curiosity"
+              },
+              {
+                "dimension": "Communication Philosophy",
+                "score": 98,
+                "weight": "25%",
+                "badge": "Same Emotional Wavelength",
+                "rationale": "Both favor direct, respectful same-day resolution with zero games"
+              },
+              {
+                "dimension": "Implicit Taste Alignment",
+                "score": 88,
+                "weight": "20%",
+                "badge": "Creative Minimalist Affinity",
+                "rationale": "Strong correlation based on your calibration deck interactions"
+              },
+              {
+                "dimension": "Weekend Rhythm",
+                "score": 95,
+                "weight": "15%",
+                "badge": "Identical Pacing",
+                "rationale": "Both protect slow mornings, artisanal coffee, and unhurried hours"
+              },
+              {
+                "dimension": "Fortnight Intent Sync",
+                "score": 94,
+                "weight": "10%",
+                "badge": "Mutual Intentionality",
+                "rationale": "Both looking for an intentional connection in Tier-4 pulse"
+              }
+            ],
+            "highlightBadge": "Exceptional Harmony"
+          }
+        },
+        {
+          "id": "julian",
+          "name": "Julian Vance",
+          "age": 28,
+          "profession": "Cognitive Neuroscientist & Cellist",
+          "location": "Lincoln Park • 2.4 miles away",
+          "verified": true,
+          "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+          "archetype": "Curious Analytical",
+          "tags": [
+            "Computational Neuroscience",
+            "Bach Suites",
+            "Rock Climbing",
+            "Espresso Machines"
+          ],
+          "bio": "Deciphering synaptic plasticity in the lab by day, playing chamber quartets by night. Fascinated by people who question conventional wisdom.",
+          "traits": {
+            "weekend": "active_nature",
+            "conflict": "space_then_talk",
+            "anchor": "curious_analytical",
+            "energyVibe": "intellectual_playful",
+            "intentTier4": "serious_connection"
+          },
+          "dateActivities": [
+            {
+              "id": "date_julian_1",
+              "title": "Bouldering Session & Rooftop Post-Climb Cider",
+              "tag": "Active • Playful Energy",
+              "icon": "🧗",
+              "description": "Casual problem-solving routes at Brooklyn Boulders followed by crisp hard cider overlooking the river.",
+              "matchNote": "Combines dynamic problem solving with relaxed banter."
+            },
+            {
+              "id": "date_julian_2",
+              "title": "Chamber Music Rehearsal & Intimate Bistro Wine",
+              "tag": "Cultural • Sensory Immersion",
+              "icon": "🎻",
+              "description": "Sit in on a quiet open cello rehearsal followed by natural natural pinot noir at a corner French bistro.",
+              "matchNote": "Direct immersion in his acoustic and artistic passion."
+            },
+            {
+              "id": "date_julian_3",
+              "title": "Observatory Stargazing & Late-Night Ramen",
+              "tag": "Deep Curiosity • Night Rhythm",
+              "icon": "🔭",
+              "description": "Telescope viewing at Adler Planetarium followed by steaming tonkotsu ramen in West Loop.",
+              "matchNote": "Pairs intellectual curiosity with cozy warmth."
+            }
+          ],
+          "icebreakers": [
+            "Playing cello while doing cognitive neurobiology is such a cool synthesis of arts and logic!",
+            "What bouldering grade are you working on right now?",
+            "I see your conflict style is taking calm space before talking—I really respect that emotional pacing."
+          ],
+          "simulatedReplies": [
+            "Haha thank you! There's actually a huge overlap between polyphonic music and neuronal firing rhythms.",
+            "Currently stuck on a tricky V5 crimp problem, but determined to crack it this week!",
+            "I find taking an hour to breathe avoids so much unnecessary reaction. Great to see we're aligned there."
+          ],
+          "compatibility": {
+            "overall": 88,
+            "scores": {
+              "coreAnchor": 88,
+              "conflictStyle": 86,
+              "revealedSwipe": 88,
+              "weekendRhythm": 87,
+              "activeIntent": 94
+            },
+            "breakdowns": [
+              {
+                "dimension": "Core Life Anchor",
+                "score": 88,
+                "weight": "30%",
+                "badge": "Complementary Minds",
+                "rationale": "Creative craft harmonizes with analytical curiosity"
+              },
+              {
+                "dimension": "Communication Philosophy",
+                "score": 86,
+                "weight": "25%",
+                "badge": "Healthy Pacing Balance",
+                "rationale": "Direct vulnerability paired with calm space to reflect"
+              },
+              {
+                "dimension": "Implicit Taste Alignment",
+                "score": 88,
+                "weight": "20%",
+                "badge": "Curious Analytical Affinity",
+                "rationale": "Strong correlation based on your calibration deck interactions"
+              },
+              {
+                "dimension": "Weekend Rhythm",
+                "score": 87,
+                "weight": "15%",
+                "badge": "Balanced Energy",
+                "rationale": "Quiet morning restoration followed by outdoor activity"
+              },
+              {
+                "dimension": "Fortnight Intent Sync",
+                "score": 94,
+                "weight": "10%",
+                "badge": "Mutual Intentionality",
+                "rationale": "Both looking for an intentional connection in Tier-4 pulse"
+              }
+            ],
+            "highlightBadge": "High Chemistry Potential"
+          }
         }
-      }
-    ],
-    "createdAt": "2026-10-27T16:18:54.976Z",
-    "expiresAt": "2026-10-29T16:18:54.976Z",
-    "selectedCandidateId": null,
-    "status": "active"
+      ],
+      "createdAt": "2026-10-29T17:47:57.100Z",
+      "expiresAt": "2026-11-05T17:47:57.100Z",
+      "selectedCandidateId": "maya",
+      "status": "selected",
+      "updatedAt": "2026-10-31T23:51:59.573Z",
+      "__v": 0
+    },
+    "userId": "usr_john_doe"
   },
   "matches": [
     {
@@ -1383,6 +1471,303 @@
       "source": "Super Spark",
       "status": "active",
       "unreadCount": 1
+    },
+    {
+      "id": "match_maya_hn_doe",
+      "userId": "usr_john_doe",
+      "candidate": {
+        "id": "maya",
+        "name": "Maya Lin",
+        "age": 26,
+        "profession": "Architectural Designer & Ceramicist",
+        "location": "Wicker Park • 1.8 miles away",
+        "verified": true,
+        "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+        "archetype": "Creative Minimalist",
+        "tags": [
+          "Ceramics",
+          "Brutalist Architecture",
+          "Specialty Pour-Over",
+          "Vinyl Records"
+        ],
+        "bio": "Drafting daylight spaces by trade, hand-throwing stoneware cups by weekend. Looking for unhurried dinners and intentional conversation.",
+        "traits": {
+          "weekend": "slow_morning",
+          "conflict": "direct_discussion",
+          "anchor": "creative_autonomy",
+          "energyVibe": "calm_reflective",
+          "intentTier4": "serious_connection"
+        },
+        "dateActivities": [
+          {
+            "id": "date_maya_1",
+            "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
+            "tag": "Low-Pressure • High Conversation",
+            "icon": "☕",
+            "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
+            "matchNote": "Matches your shared morning energy and creative anchor."
+          },
+          {
+            "id": "date_maya_2",
+            "title": "Ceramic Wheel Workshop & Casual Matcha",
+            "tag": "Interactive • Creative Flow",
+            "icon": "🏺",
+            "description": "A 45-minute casual wheel throwing session at Penguin Foot Clay Studio with warm ceremonial matcha.",
+            "matchNote": "Taps into tactile creativity with zero awkward staring."
+          },
+          {
+            "id": "date_maya_3",
+            "title": "Intimate Japanese Vinyl Listening Bar & Small Plates",
+            "tag": "Atmospheric • Evening Vibe",
+            "icon": "🎷",
+            "description": "Sip yuzu spritzers while listening to classic Blue Note jazz on analog McIntosh tube amplifiers.",
+            "matchNote": "Syncs with your Friday night acoustic preferences."
+          }
+        ],
+        "icebreakers": [
+          "I noticed you draft daylight architecture—what's your absolute favorite space in the city?",
+          "Saw your ceramic cups! Do you throw stoneware or porcelain mostly?",
+          "We both prefer direct, same-day communication over cooling off. Such a rare trait on here!"
+        ],
+        "simulatedReplies": [
+          "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork.",
+          "Stoneware all the way! There's something so grounding about the raw clay texture.",
+          "Would honestly love to check out that coffee & bookstore spot you ranked!"
+        ]
+      },
+      "candidateId": "maya",
+      "matchedAt": "2026-11-02T23:41:58.555Z",
+      "expiresAt": "2026-11-09T23:41:58.555Z",
+      "source": "Swipe Deck",
+      "status": "active",
+      "unreadCount": 1
+    },
+    {
+      "id": "match_julian_hn_doe",
+      "userId": "usr_john_doe",
+      "candidate": {
+        "id": "julian",
+        "name": "Julian Vance",
+        "age": 28,
+        "profession": "Cognitive Neuroscientist & Cellist",
+        "location": "Lincoln Park • 2.4 miles away",
+        "verified": true,
+        "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+        "archetype": "Curious Analytical",
+        "tags": [
+          "Computational Neuroscience",
+          "Bach Suites",
+          "Rock Climbing",
+          "Espresso Machines"
+        ],
+        "bio": "Deciphering synaptic plasticity in the lab by day, playing chamber quartets by night. Fascinated by people who question conventional wisdom.",
+        "traits": {
+          "weekend": "active_nature",
+          "conflict": "space_then_talk",
+          "anchor": "curious_analytical",
+          "energyVibe": "intellectual_playful",
+          "intentTier4": "serious_connection"
+        },
+        "dateActivities": [
+          {
+            "id": "date_julian_1",
+            "title": "Bouldering Session & Rooftop Post-Climb Cider",
+            "tag": "Active • Playful Energy",
+            "icon": "🧗",
+            "description": "Casual problem-solving routes at Brooklyn Boulders followed by crisp hard cider overlooking the river.",
+            "matchNote": "Combines dynamic problem solving with relaxed banter."
+          },
+          {
+            "id": "date_julian_2",
+            "title": "Chamber Music Rehearsal & Intimate Bistro Wine",
+            "tag": "Cultural • Sensory Immersion",
+            "icon": "🎻",
+            "description": "Sit in on a quiet open cello rehearsal followed by natural natural pinot noir at a corner French bistro.",
+            "matchNote": "Direct immersion in his acoustic and artistic passion."
+          },
+          {
+            "id": "date_julian_3",
+            "title": "Observatory Stargazing & Late-Night Ramen",
+            "tag": "Deep Curiosity • Night Rhythm",
+            "icon": "🔭",
+            "description": "Telescope viewing at Adler Planetarium followed by steaming tonkotsu ramen in West Loop.",
+            "matchNote": "Pairs intellectual curiosity with cozy warmth."
+          }
+        ],
+        "icebreakers": [
+          "Playing cello while doing cognitive neurobiology is such a cool synthesis of arts and logic!",
+          "What bouldering grade are you working on right now?",
+          "I see your conflict style is taking calm space before talking—I really respect that emotional pacing."
+        ],
+        "simulatedReplies": [
+          "Haha thank you! There's actually a huge overlap between polyphonic music and neuronal firing rhythms.",
+          "Currently stuck on a tricky V5 crimp problem, but determined to crack it this week!",
+          "I find taking an hour to breathe avoids so much unnecessary reaction. Great to see we're aligned there."
+        ]
+      },
+      "candidateId": "julian",
+      "matchedAt": "2026-10-30T13:08:04.326Z",
+      "expiresAt": "2026-11-06T13:08:04.326Z",
+      "source": "Swipe Deck",
+      "status": "active",
+      "unreadCount": 1
+    },
+    {
+      "$__": {
+        "activePaths": {
+          "paths": {
+            "candidate": "require",
+            "id": "require",
+            "userId": "init",
+            "source": "init",
+            "status": "init",
+            "unreadCount": "init",
+            "dateRankings.userRankings": "init",
+            "dateRankings.hasConsensus": "init",
+            "_id": "init",
+            "candidateId": "init",
+            "createdAt": "init",
+            "matchedAt": "init",
+            "expiresAt": "require"
+          },
+          "states": {
+            "require": {
+              "expiresAt": true,
+              "candidate": true,
+              "id": true
+            },
+            "default": {},
+            "init": {
+              "_id": true,
+              "userId": true,
+              "candidateId": true,
+              "createdAt": true,
+              "dateRankings.hasConsensus": true,
+              "dateRankings.userRankings": true,
+              "matchedAt": true,
+              "source": true,
+              "status": true,
+              "unreadCount": true
+            },
+            "modify": {}
+          }
+        },
+        "skipId": true,
+        "op": null,
+        "saving": null,
+        "$versionError": null,
+        "saveOptions": null,
+        "validating": null,
+        "cachedRequired": {},
+        "inserting": false,
+        "modifiedPaths": [
+          "expiresAt",
+          "updatedAt"
+        ],
+        "backup": {
+          "activePaths": {
+            "modify": {
+              "expiresAt": true,
+              "updatedAt": true
+            },
+            "default": {}
+          },
+          "validationError": null
+        },
+        "savedState": {}
+      },
+      "$isNew": false,
+      "_doc": {
+        "dateRankings": {
+          "hasConsensus": false,
+          "userRankings": []
+        },
+        "_id": "6ae3464e881808363f968510",
+        "id": "match_john_rit",
+        "userId": "usr_john_doe",
+        "candidate": {
+          "id": "usr_1792843734001",
+          "name": "Rit",
+          "age": 28,
+          "profession": "Software Developer",
+          "location": "Chicago, IL",
+          "verified": true,
+          "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+          "archetype": "Curious Analytical",
+          "tags": [
+            "Software Engineering",
+            "Open Source",
+            "Specialty Coffee",
+            "Tactile Tech"
+          ],
+          "bio": "Building thoughtful digital spaces by day, exploring city acoustics and coffee spots by weekend. Looking for intentional conversation.",
+          "traits": {
+            "weekend": "active_nature",
+            "conflict": "direct_discussion",
+            "anchor": "creative_autonomy",
+            "energyVibe": "grounded_creative",
+            "intentTier4": "serious_connection"
+          },
+          "compatibility": {
+            "overall": 96,
+            "tier1": 98,
+            "tier2": 95,
+            "tier3": 94,
+            "tier4": 97
+          },
+          "dateActivities": [
+            {
+              "id": "date_rit_1",
+              "title": "Artisanal Pour-Over & Tech Philosophy Walk",
+              "tag": "Low-Pressure • High Conversation",
+              "icon": "☕",
+              "description": "Grab single-origin pour-overs at Wormhole Coffee and discuss creative projects along the 606 trail.",
+              "matchNote": "Matches your shared creative autonomy and direct communication style."
+            },
+            {
+              "id": "date_rit_2",
+              "title": "Architectural Light Walk & Skyline Sunset",
+              "tag": "Visual Exploration • Relaxed Pace",
+              "icon": "📸",
+              "description": "Explore golden hour shadows along the Chicago Riverwalk, finishing with casual craft drinks.",
+              "matchNote": "Blends visual curiosity with unhurried conversation."
+            },
+            {
+              "id": "date_rit_3",
+              "title": "Acoustic Jazz & Casual Japanese Tapas",
+              "tag": "Evening Vibe • Unhurried",
+              "icon": "🎷",
+              "description": "An intimate evening with analog jazz acoustics and small plates in West Loop.",
+              "matchNote": "Zero everyday distractions, pure intentional connection."
+            }
+          ],
+          "icebreakers": [
+            "Saw your background in software and photography—what project are you most passionate about right now?",
+            "We both value direct, same-day discussion when things come up. Huge green flag!",
+            "Coffee walk or evening acoustic jazz lounge for a first meetup?"
+          ]
+        },
+        "candidateId": "usr_1792843734001",
+        "createdAt": "2026-10-29T13:12:45.660Z",
+        "expiresAt": "2026-11-06T13:12:45.660Z",
+        "matchedAt": "2026-10-29T13:12:45.660Z",
+        "source": "Mutual Intentional Spark (96% Sync)",
+        "status": "active",
+        "unreadCount": 1,
+        "updatedAt": "2026-10-30T13:11:14.998Z"
+      },
+      "extended": true,
+      "userId": "usr_john_doe"
+    },
+    {
+      "id": "match_test_secure_123",
+      "userId": "usr_john_doe",
+      "candidateId": "cand_maya",
+      "userIds": [
+        "usr_john_doe",
+        "cand_maya"
+      ],
+      "timestamp": "2026-11-02T13:17:22.933Z"
     }
   ],
   "messages": {
@@ -2660,6 +3045,93 @@
         "sender": "user",
         "senderId": "usr_john_doe",
         "text": "."
+      },
+      {
+        "id": "msg_1793362850265_tm4p",
+        "timestamp": "2026-10-30T12:20:50.265Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_1792843734001",
+        "text": "m"
+      },
+      {
+        "id": "msg_1793362860706_2ezc",
+        "timestamp": "2026-10-30T12:21:00.706Z",
+        "reactions": {},
+        "matchId": "match_john_rit",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "m"
+      }
+    ],
+    "match_maya_hn_doe": [
+      {
+        "id": "msg_1793365682253_pkub",
+        "timestamp": "2026-10-30T13:08:02.247Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "candidate",
+        "text": "Hey John! Really excited we connected. I noticed we both love slow weekend mornings and direct conversations."
+      },
+      {
+        "id": "msg_1793490718204_4kne",
+        "timestamp": "2026-10-31T23:51:58.198Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "candidate",
+        "text": "Hello John! We were both selected in SparkDuo's weekly drop. I'm really drawn to your appreciation for intentional craft!"
+      },
+      {
+        "id": "msg_1793490719748_ygq0",
+        "timestamp": "2026-10-31T23:51:59.747Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "candidate",
+        "text": "Hello John! We were both selected in SparkDuo's weekly drop. I'm really drawn to your appreciation for intentional craft!"
+      },
+      {
+        "id": "msg_1793646617556_czll",
+        "timestamp": "2026-11-02T19:10:17.552Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "candidate",
+        "text": "Hey John! Really excited we connected. I noticed we both love slow weekend mornings and direct conversations."
+      },
+      {
+        "id": "msg_1793662918624_ei95",
+        "timestamp": "2026-11-02T23:41:58.622Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "candidate",
+        "text": "Hey ritz1! Really excited we connected. I noticed we both love slow weekend mornings and direct conversations."
+      },
+      {
+        "id": "msg_1793662981152_kyqm",
+        "timestamp": "2026-11-02T23:43:01.152Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "user",
+        "senderId": "usr_john_doe",
+        "text": "Hey Maya! Excited to chat with you here."
+      },
+      {
+        "id": "msg_1793662982431_536o",
+        "timestamp": "2026-11-02T23:43:02.431Z",
+        "reactions": {},
+        "matchId": "match_maya_hn_doe",
+        "sender": "candidate",
+        "text": "Hey John! Great to connect with you. I was really drawn to your visual work and intentional outlook. What caught your eye first when our SparkDuo weekly drop paired us up?"
+      }
+    ],
+    "match_julian_hn_doe": [
+      {
+        "id": "msg_1793365684417_nj8x",
+        "timestamp": "2026-10-30T13:08:04.414Z",
+        "reactions": {},
+        "matchId": "match_julian_hn_doe",
+        "sender": "candidate",
+        "text": "Hey John! Really excited we connected. I noticed we both love slow weekend mornings and direct conversations."
       }
     ]
   },
@@ -2748,13 +3220,13 @@
   "users": {
     "usr_john_doe": {
       "id": "usr_john_doe",
-      "name": "John Doe",
+      "name": "ritz1",
       "email": "john.doe@sparkduo.app",
       "age": 28,
       "profession": "Architectural Photographer & Visual Strategist",
       "location": "Chicago, IL",
       "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-      "bio": "Capturing natural morning light across industrial spaces. Devoted to unhurried pour-over rituals, tactile crafts, and deep conversations with zero pretense.",
+      "bio": "",
       "tags": [
         "Specialty Coffee",
         "Architectural Design",
@@ -2784,8 +3256,8 @@
         "tier4Intent": "serious_connection",
         "swipedArchetypes": {
           "Creative Minimalist": {
-            "likes": 3,
-            "total": 3
+            "likes": 4,
+            "total": 4
           },
           "Curious Analytical": {
             "likes": 2,
@@ -2799,9 +3271,13 @@
       },
       "mode": "hybrid",
       "showLastActive": true,
-      "lastActiveAt": "2026-10-30T11:15:12.403Z",
+      "lastActiveAt": "2026-11-02T23:30:59.396Z",
       "calibrationProgress": 100,
-      "swipesCount": 8
+      "swipesCount": 12,
+      "_id": "6adc9d88b281cda1f508ca85",
+      "createdAt": "2026-10-24T11:59:04.182Z",
+      "updatedAt": "2026-11-02T23:30:33.994Z",
+      "__v": 0
     },
     "usr_1792844361873": {
       "id": "usr_1792844361873",
@@ -2855,242 +3331,312 @@
       "name": "Rit",
       "age": 28,
       "profession": "Software Developer",
-      "location": "Chicago, IL",
-      "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      "location": "india",
+      "photo": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=600&q=80",
       "mode": "hybrid",
       "createdAt": "2026-10-24T12:08:54.035Z",
-      "updatedAt": "2026-10-27T17:52:29.011Z",
+      "updatedAt": "2026-11-02T19:39:12.851Z",
       "__v": 0,
       "showLastActive": true,
-      "lastActiveAt": "2026-10-30T11:15:28.495Z"
+      "lastActiveAt": "2026-11-02T19:39:23.452Z",
+      "bio": "all time fucker",
+      "idealDate": "Artisanal Pour-Over & Independent Bookstore Stroll",
+      "tags": [
+        "Specialty Coffee",
+        "Architectural Design",
+        "Vinyl Records",
+        "Slow Living",
+        "Analog Film"
+      ]
     }
   },
   "duoDrops": {
     "usr_john_doe": {
-      "id": "drop_hn_doe_1793117934976",
-      "userId": "usr_john_doe",
-      "candidates": [
-        {
-          "id": "maya",
-          "name": "Maya Lin",
-          "age": 26,
-          "profession": "Architectural Designer & Ceramicist",
-          "location": "Wicker Park • 1.8 miles away",
-          "verified": true,
-          "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-          "archetype": "Creative Minimalist",
-          "tags": [
-            "Ceramics",
-            "Brutalist Architecture",
-            "Specialty Pour-Over",
-            "Vinyl Records"
-          ],
-          "bio": "Drafting daylight spaces by trade, hand-throwing stoneware cups by weekend. Looking for unhurried dinners and intentional conversation.",
-          "traits": {
-            "weekend": "slow_morning",
-            "conflict": "direct_discussion",
-            "anchor": "creative_autonomy",
-            "energyVibe": "calm_reflective",
-            "intentTier4": "serious_connection"
+      "$__": {
+        "activePaths": {
+          "paths": {
+            "expiresAt": "require",
+            "id": "require",
+            "userId": "init",
+            "candidates": "init",
+            "_id": "init",
+            "createdAt": "init",
+            "__v": "init"
           },
-          "dateActivities": [
-            {
-              "id": "date_maya_1",
-              "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
-              "tag": "Low-Pressure • High Conversation",
-              "icon": "☕",
-              "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
-              "matchNote": "Matches your shared morning energy and creative anchor."
+          "states": {
+            "require": {
+              "expiresAt": true,
+              "id": true
             },
-            {
-              "id": "date_maya_2",
-              "title": "Ceramic Wheel Workshop & Casual Matcha",
-              "tag": "Interactive • Creative Flow",
-              "icon": "🏺",
-              "description": "A 45-minute casual wheel throwing session at Penguin Foot Clay Studio with warm ceremonial matcha.",
-              "matchNote": "Taps into tactile creativity with zero awkward staring."
+            "default": {},
+            "init": {
+              "_id": true,
+              "userId": true,
+              "candidates": true,
+              "createdAt": true,
+              "__v": true
             },
-            {
-              "id": "date_maya_3",
-              "title": "Intimate Japanese Vinyl Listening Bar & Small Plates",
-              "tag": "Atmospheric • Evening Vibe",
-              "icon": "🎷",
-              "description": "Sip yuzu spritzers while listening to classic Blue Note jazz on analog McIntosh tube amplifiers.",
-              "matchNote": "Syncs with your Friday night acoustic preferences."
-            }
-          ],
-          "icebreakers": [
-            "I noticed you draft daylight architecture—what's your absolute favorite space in the city?",
-            "Saw your ceramic cups! Do you throw stoneware or porcelain mostly?",
-            "We both prefer direct, same-day communication over cooling off. Such a rare trait on here!"
-          ],
-          "simulatedReplies": [
-            "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork.",
-            "Stoneware all the way! There's something so grounding about the raw clay texture.",
-            "Would honestly love to check out that coffee & bookstore spot you ranked!"
-          ],
-          "compatibility": {
-            "overall": 95,
-            "scores": {
-              "coreAnchor": 96,
-              "conflictStyle": 98,
-              "revealedSwipe": 88,
-              "weekendRhythm": 95,
-              "activeIntent": 94
-            },
-            "breakdowns": [
-              {
-                "dimension": "Core Life Anchor",
-                "score": 96,
-                "weight": "30%",
-                "badge": "Shared Life Direction",
-                "rationale": "Both value creative autonomy & unhurried intellectual curiosity"
-              },
-              {
-                "dimension": "Communication Philosophy",
-                "score": 98,
-                "weight": "25%",
-                "badge": "Same Emotional Wavelength",
-                "rationale": "Both favor direct, respectful same-day resolution with zero games"
-              },
-              {
-                "dimension": "Implicit Taste Alignment",
-                "score": 88,
-                "weight": "20%",
-                "badge": "Creative Minimalist Affinity",
-                "rationale": "Strong correlation based on your calibration deck interactions"
-              },
-              {
-                "dimension": "Weekend Rhythm",
-                "score": 95,
-                "weight": "15%",
-                "badge": "Identical Pacing",
-                "rationale": "Both protect slow mornings, artisanal coffee, and unhurried hours"
-              },
-              {
-                "dimension": "Fortnight Intent Sync",
-                "score": 94,
-                "weight": "10%",
-                "badge": "Mutual Intentionality",
-                "rationale": "Both looking for an intentional connection in Tier-4 pulse"
-              }
-            ],
-            "highlightBadge": "Exceptional Harmony"
+            "modify": {}
           }
         },
-        {
-          "id": "julian",
-          "name": "Julian Vance",
-          "age": 28,
-          "profession": "Cognitive Neuroscientist & Cellist",
-          "location": "Lincoln Park • 2.4 miles away",
-          "verified": true,
-          "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-          "archetype": "Curious Analytical",
-          "tags": [
-            "Computational Neuroscience",
-            "Bach Suites",
-            "Rock Climbing",
-            "Espresso Machines"
-          ],
-          "bio": "Deciphering synaptic plasticity in the lab by day, playing chamber quartets by night. Fascinated by people who question conventional wisdom.",
-          "traits": {
-            "weekend": "active_nature",
-            "conflict": "space_then_talk",
-            "anchor": "curious_analytical",
-            "energyVibe": "intellectual_playful",
-            "intentTier4": "serious_connection"
+        "skipId": true,
+        "op": null,
+        "saving": null,
+        "$versionError": null,
+        "saveOptions": null,
+        "validating": null,
+        "cachedRequired": {},
+        "inserting": false,
+        "modifiedPaths": [
+          "selectedCandidateId",
+          "status",
+          "updatedAt"
+        ],
+        "backup": {
+          "activePaths": {
+            "modify": {
+              "selectedCandidateId": true,
+              "status": true,
+              "updatedAt": true
+            },
+            "default": {}
           },
-          "dateActivities": [
-            {
-              "id": "date_julian_1",
-              "title": "Bouldering Session & Rooftop Post-Climb Cider",
-              "tag": "Active • Playful Energy",
-              "icon": "🧗",
-              "description": "Casual problem-solving routes at Brooklyn Boulders followed by crisp hard cider overlooking the river.",
-              "matchNote": "Combines dynamic problem solving with relaxed banter."
+          "validationError": null
+        },
+        "savedState": {}
+      },
+      "$isNew": false,
+      "_doc": {
+        "_id": "6ae386cdc9be7344553db5ad",
+        "id": "drop_hn_doe_1793296077100",
+        "userId": "usr_john_doe",
+        "candidates": [
+          {
+            "id": "maya",
+            "name": "Maya Lin",
+            "age": 26,
+            "profession": "Architectural Designer & Ceramicist",
+            "location": "Wicker Park • 1.8 miles away",
+            "verified": true,
+            "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+            "archetype": "Creative Minimalist",
+            "tags": [
+              "Ceramics",
+              "Brutalist Architecture",
+              "Specialty Pour-Over",
+              "Vinyl Records"
+            ],
+            "bio": "Drafting daylight spaces by trade, hand-throwing stoneware cups by weekend. Looking for unhurried dinners and intentional conversation.",
+            "traits": {
+              "weekend": "slow_morning",
+              "conflict": "direct_discussion",
+              "anchor": "creative_autonomy",
+              "energyVibe": "calm_reflective",
+              "intentTier4": "serious_connection"
             },
-            {
-              "id": "date_julian_2",
-              "title": "Chamber Music Rehearsal & Intimate Bistro Wine",
-              "tag": "Cultural • Sensory Immersion",
-              "icon": "🎻",
-              "description": "Sit in on a quiet open cello rehearsal followed by natural natural pinot noir at a corner French bistro.",
-              "matchNote": "Direct immersion in his acoustic and artistic passion."
-            },
-            {
-              "id": "date_julian_3",
-              "title": "Observatory Stargazing & Late-Night Ramen",
-              "tag": "Deep Curiosity • Night Rhythm",
-              "icon": "🔭",
-              "description": "Telescope viewing at Adler Planetarium followed by steaming tonkotsu ramen in West Loop.",
-              "matchNote": "Pairs intellectual curiosity with cozy warmth."
-            }
-          ],
-          "icebreakers": [
-            "Playing cello while doing cognitive neurobiology is such a cool synthesis of arts and logic!",
-            "What bouldering grade are you working on right now?",
-            "I see your conflict style is taking calm space before talking—I really respect that emotional pacing."
-          ],
-          "simulatedReplies": [
-            "Haha thank you! There's actually a huge overlap between polyphonic music and neuronal firing rhythms.",
-            "Currently stuck on a tricky V5 crimp problem, but determined to crack it this week!",
-            "I find taking an hour to breathe avoids so much unnecessary reaction. Great to see we're aligned there."
-          ],
-          "compatibility": {
-            "overall": 88,
-            "scores": {
-              "coreAnchor": 88,
-              "conflictStyle": 86,
-              "revealedSwipe": 88,
-              "weekendRhythm": 87,
-              "activeIntent": 94
-            },
-            "breakdowns": [
+            "dateActivities": [
               {
-                "dimension": "Core Life Anchor",
-                "score": 88,
-                "weight": "30%",
-                "badge": "Complementary Minds",
-                "rationale": "Creative craft harmonizes with analytical curiosity"
+                "id": "date_maya_1",
+                "title": "Artisanal Pour-Over & Independent Bookstore Stroll",
+                "tag": "Low-Pressure • High Conversation",
+                "icon": "☕",
+                "description": "Explore quiet architectural monographs at City Lit Books followed by single-origin Ethiopian pour-overs.",
+                "matchNote": "Matches your shared morning energy and creative anchor."
               },
               {
-                "dimension": "Communication Philosophy",
-                "score": 86,
-                "weight": "25%",
-                "badge": "Healthy Pacing Balance",
-                "rationale": "Direct vulnerability paired with calm space to reflect"
+                "id": "date_maya_2",
+                "title": "Ceramic Wheel Workshop & Casual Matcha",
+                "tag": "Interactive • Creative Flow",
+                "icon": "🏺",
+                "description": "A 45-minute casual wheel throwing session at Penguin Foot Clay Studio with warm ceremonial matcha.",
+                "matchNote": "Taps into tactile creativity with zero awkward staring."
               },
               {
-                "dimension": "Implicit Taste Alignment",
-                "score": 88,
-                "weight": "20%",
-                "badge": "Curious Analytical Affinity",
-                "rationale": "Strong correlation based on your calibration deck interactions"
-              },
-              {
-                "dimension": "Weekend Rhythm",
-                "score": 87,
-                "weight": "15%",
-                "badge": "Balanced Energy",
-                "rationale": "Quiet morning restoration followed by outdoor activity"
-              },
-              {
-                "dimension": "Fortnight Intent Sync",
-                "score": 94,
-                "weight": "10%",
-                "badge": "Mutual Intentionality",
-                "rationale": "Both looking for an intentional connection in Tier-4 pulse"
+                "id": "date_maya_3",
+                "title": "Intimate Japanese Vinyl Listening Bar & Small Plates",
+                "tag": "Atmospheric • Evening Vibe",
+                "icon": "🎷",
+                "description": "Sip yuzu spritzers while listening to classic Blue Note jazz on analog McIntosh tube amplifiers.",
+                "matchNote": "Syncs with your Friday night acoustic preferences."
               }
             ],
-            "highlightBadge": "High Chemistry Potential"
+            "icebreakers": [
+              "I noticed you draft daylight architecture—what's your absolute favorite space in the city?",
+              "Saw your ceramic cups! Do you throw stoneware or porcelain mostly?",
+              "We both prefer direct, same-day communication over cooling off. Such a rare trait on here!"
+            ],
+            "simulatedReplies": [
+              "That's so true! Really glad the algorithm paired us up. I love direct conversation—saves so much guesswork.",
+              "Stoneware all the way! There's something so grounding about the raw clay texture.",
+              "Would honestly love to check out that coffee & bookstore spot you ranked!"
+            ],
+            "compatibility": {
+              "overall": 95,
+              "scores": {
+                "coreAnchor": 96,
+                "conflictStyle": 98,
+                "revealedSwipe": 88,
+                "weekendRhythm": 95,
+                "activeIntent": 94
+              },
+              "breakdowns": [
+                {
+                  "dimension": "Core Life Anchor",
+                  "score": 96,
+                  "weight": "30%",
+                  "badge": "Shared Life Direction",
+                  "rationale": "Both value creative autonomy & unhurried intellectual curiosity"
+                },
+                {
+                  "dimension": "Communication Philosophy",
+                  "score": 98,
+                  "weight": "25%",
+                  "badge": "Same Emotional Wavelength",
+                  "rationale": "Both favor direct, respectful same-day resolution with zero games"
+                },
+                {
+                  "dimension": "Implicit Taste Alignment",
+                  "score": 88,
+                  "weight": "20%",
+                  "badge": "Creative Minimalist Affinity",
+                  "rationale": "Strong correlation based on your calibration deck interactions"
+                },
+                {
+                  "dimension": "Weekend Rhythm",
+                  "score": 95,
+                  "weight": "15%",
+                  "badge": "Identical Pacing",
+                  "rationale": "Both protect slow mornings, artisanal coffee, and unhurried hours"
+                },
+                {
+                  "dimension": "Fortnight Intent Sync",
+                  "score": 94,
+                  "weight": "10%",
+                  "badge": "Mutual Intentionality",
+                  "rationale": "Both looking for an intentional connection in Tier-4 pulse"
+                }
+              ],
+              "highlightBadge": "Exceptional Harmony"
+            }
+          },
+          {
+            "id": "julian",
+            "name": "Julian Vance",
+            "age": 28,
+            "profession": "Cognitive Neuroscientist & Cellist",
+            "location": "Lincoln Park • 2.4 miles away",
+            "verified": true,
+            "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+            "archetype": "Curious Analytical",
+            "tags": [
+              "Computational Neuroscience",
+              "Bach Suites",
+              "Rock Climbing",
+              "Espresso Machines"
+            ],
+            "bio": "Deciphering synaptic plasticity in the lab by day, playing chamber quartets by night. Fascinated by people who question conventional wisdom.",
+            "traits": {
+              "weekend": "active_nature",
+              "conflict": "space_then_talk",
+              "anchor": "curious_analytical",
+              "energyVibe": "intellectual_playful",
+              "intentTier4": "serious_connection"
+            },
+            "dateActivities": [
+              {
+                "id": "date_julian_1",
+                "title": "Bouldering Session & Rooftop Post-Climb Cider",
+                "tag": "Active • Playful Energy",
+                "icon": "🧗",
+                "description": "Casual problem-solving routes at Brooklyn Boulders followed by crisp hard cider overlooking the river.",
+                "matchNote": "Combines dynamic problem solving with relaxed banter."
+              },
+              {
+                "id": "date_julian_2",
+                "title": "Chamber Music Rehearsal & Intimate Bistro Wine",
+                "tag": "Cultural • Sensory Immersion",
+                "icon": "🎻",
+                "description": "Sit in on a quiet open cello rehearsal followed by natural natural pinot noir at a corner French bistro.",
+                "matchNote": "Direct immersion in his acoustic and artistic passion."
+              },
+              {
+                "id": "date_julian_3",
+                "title": "Observatory Stargazing & Late-Night Ramen",
+                "tag": "Deep Curiosity • Night Rhythm",
+                "icon": "🔭",
+                "description": "Telescope viewing at Adler Planetarium followed by steaming tonkotsu ramen in West Loop.",
+                "matchNote": "Pairs intellectual curiosity with cozy warmth."
+              }
+            ],
+            "icebreakers": [
+              "Playing cello while doing cognitive neurobiology is such a cool synthesis of arts and logic!",
+              "What bouldering grade are you working on right now?",
+              "I see your conflict style is taking calm space before talking—I really respect that emotional pacing."
+            ],
+            "simulatedReplies": [
+              "Haha thank you! There's actually a huge overlap between polyphonic music and neuronal firing rhythms.",
+              "Currently stuck on a tricky V5 crimp problem, but determined to crack it this week!",
+              "I find taking an hour to breathe avoids so much unnecessary reaction. Great to see we're aligned there."
+            ],
+            "compatibility": {
+              "overall": 88,
+              "scores": {
+                "coreAnchor": 88,
+                "conflictStyle": 86,
+                "revealedSwipe": 88,
+                "weekendRhythm": 87,
+                "activeIntent": 94
+              },
+              "breakdowns": [
+                {
+                  "dimension": "Core Life Anchor",
+                  "score": 88,
+                  "weight": "30%",
+                  "badge": "Complementary Minds",
+                  "rationale": "Creative craft harmonizes with analytical curiosity"
+                },
+                {
+                  "dimension": "Communication Philosophy",
+                  "score": 86,
+                  "weight": "25%",
+                  "badge": "Healthy Pacing Balance",
+                  "rationale": "Direct vulnerability paired with calm space to reflect"
+                },
+                {
+                  "dimension": "Implicit Taste Alignment",
+                  "score": 88,
+                  "weight": "20%",
+                  "badge": "Curious Analytical Affinity",
+                  "rationale": "Strong correlation based on your calibration deck interactions"
+                },
+                {
+                  "dimension": "Weekend Rhythm",
+                  "score": 87,
+                  "weight": "15%",
+                  "badge": "Balanced Energy",
+                  "rationale": "Quiet morning restoration followed by outdoor activity"
+                },
+                {
+                  "dimension": "Fortnight Intent Sync",
+                  "score": 94,
+                  "weight": "10%",
+                  "badge": "Mutual Intentionality",
+                  "rationale": "Both looking for an intentional connection in Tier-4 pulse"
+                }
+              ],
+              "highlightBadge": "High Chemistry Potential"
+            }
           }
-        }
-      ],
-      "createdAt": "2026-10-27T16:18:54.976Z",
-      "expiresAt": "2026-10-29T16:18:54.976Z",
-      "selectedCandidateId": null,
-      "status": "active"
+        ],
+        "createdAt": "2026-10-29T17:47:57.100Z",
+        "expiresAt": "2026-11-05T17:47:57.100Z",
+        "selectedCandidateId": "maya",
+        "status": "selected",
+        "updatedAt": "2026-10-31T23:51:59.573Z",
+        "__v": 0
+      },
+      "userId": "usr_john_doe",
+      "candidates": []
     },
     "usr_1792844361873": {
       "$__": {

@@ -1,0 +1,2110 @@
+{
+  "schema_version": "0.1.0",
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "project": {
+    "name": "sparkduo",
+    "root": "C:\\Users\\Ritesh\\Downloads\\sparkduo",
+    "profile_path": "project-profile.md",
+    "technology_stack": [
+      "JavaScript (ES Modules)",
+      "HTML5",
+      "CSS3",
+      "Express.js 4.21.2",
+      "React 19.3.1",
+      "Vite 5.4.21",
+      "Socket.io 4.8.4",
+      "Capacitor 8.5.3",
+      "npm"
+    ],
+    "profile_status": "updated_from_reconnaissance"
+  },
+  "framework": {
+    "version": "0.4.1",
+    "skill_versions": {
+      "reconnaissance": "0.3.0",
+      "authentication": "0.3.0",
+      "authorization": "0.3.0",
+      "session-security": "0.3.0",
+      "api-security": "0.3.0",
+      "input-security": "0.3.0",
+      "business-logic": "0.3.0",
+      "data-security": "0.3.0",
+      "file-security": "0.3.0",
+      "frontend-security": "0.3.0",
+      "infrastructure": "0.3.0",
+      "dependency-security": "0.3.0",
+      "availability": "0.3.0",
+      "crypto-secrets": "0.3.0",
+      "logging-monitoring": "0.3.0",
+      "websocket-realtime": "0.3.0",
+      "mobile-client": "0.3.0",
+      "third-party-integrations": "0.3.0",
+      "threat-modeling": "0.3.0",
+      "security-testing": "0.3.0"
+    }
+  },
+  "configuration": {
+    "mode": "full",
+    "scope": "Authorized local source repository; read-only source review. No active testing or remediation.",
+    "authorized_targets": [
+      "C:\\Users\\Ritesh\\Downloads\\sparkduo"
+    ],
+    "execution_policy": {
+      "default_execution_mode": "ai_agent_source_review",
+      "active_testing_authorized": false,
+      "remediation_requires_approval": true,
+      "mock_results_count_as_coverage": false
+    },
+    "permissions": {
+      "read_only": true,
+      "remediation": false,
+      "active_testing": false
+    }
+  },
+  "status": "completed_with_limitations",
+  "progress": {
+    "total_skills": 20,
+    "completed_skills": 20,
+    "remaining_skills": 0
+  },
+  "skills": {
+    "reconnaissance": {
+      "name": "Project Reconnaissance",
+      "version": "0.3.0",
+      "status": "completed",
+      "execution_id": "exec-5cbe933c2fb8",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": []
+    },
+    "authentication": {
+      "name": "Authentication Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-8e283be3dbc7",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 2,
+        "failed": 1,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 3
+      },
+      "findings": [
+        {
+          "finding_id": "AUTH-unthrottled-login",
+          "finding_type": "vulnerability",
+          "title": "Authentication Endpoints Lack Rate Limiting and Brute-Force Protection",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/routes/auth.js",
+          "description": "The /api/auth/login and /api/auth/register routes do not implement request rate-limiting, failed attempt lockouts, or proof-of-work/CAPTCHA challenges. An attacker can perform automated credential stuffing or dictionary attacks against user accounts without restriction.",
+          "impact": "Allows automated brute-force attacks against user credentials and potential denial of service through unthrottled registration requests.",
+          "evidence": [
+            {
+              "file": "server/src/routes/auth.js",
+              "line_start": 74,
+              "line_end": 126,
+              "snippet": "router.post('/login', async (req, res) => {\n    const { email, password } = req.body;\n    if (!email || !password) {\n      return res.status(400).json({ error: 'Email and password are required' });\n    }\n    // processes credentials directly without throttling or lockout checks\n  });",
+              "supports": "Login route processes authentication attempts without rate limiting, exposing the endpoint to brute-force attacks",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Implement express-rate-limit or Redis-backed rate limiting on auth endpoints (e.g. max 5 failed attempts per IP/account within 15 minutes), and introduce progressive delays or account lockouts.",
+          "related_check_ids": [
+            "AUTH-005"
+          ],
+          "evidence_refs": [
+            "evidence/exec-8e283be3dbc7/AUTH-unthrottled-login.json"
+          ],
+          "history": [
+            {
+              "at": "2026-10-31T23:56:12Z",
+              "event": "first_observed",
+              "execution_id": "exec-8e283be3dbc7"
+            }
+          ]
+        }
+      ]
+    },
+    "authorization": {
+      "name": "Authorization and Access Control",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-3cd4704cc727",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 1,
+        "failed": 2,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 3
+      },
+      "findings": [
+        {
+          "finding_id": "AUTHZ-idor-match-messages",
+          "finding_type": "vulnerability",
+          "title": "Broken Object-Level Authorization (IDOR) Exposes Private Match Messages",
+          "severity": "high",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/routes/matches.js",
+          "description": "In server/src/routes/matches.js, the GET /:matchId/messages and POST /:matchId/messages routes use optionalAuth middleware instead of requireAuth, and fallback to Match.findOne({ id: matchId }) without filtering by the authenticated user's ID. An attacker can supply any matchId parameter to read private transcripts between arbitrary daters or inject messages into their conversation.",
+          "impact": "Unauthorized access and disclosure of private dating messages, candidate profiles, and date rankings across all application users.",
+          "evidence": [
+            {
+              "file": "server/src/routes/matches.js",
+              "line_start": 141,
+              "line_end": 144,
+              "snippet": "match = await Match.findOne({ id: matchId, userId }).lean();\n    if (!match) {\n      match = await Match.findOne({ id: matchId }).lean();\n    }",
+              "supports": "If user-scoped query returns null, the endpoint queries Match by id alone without ownership checks, returning private messages to unauthorized callers",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Enforce requireAuth on all /api/matches routes and strictly require that the match record contains the authenticated req.userId as either the primary user or the matched candidate before returning messages or accepting new posts.",
+          "related_check_ids": [
+            "AUTHZ-001",
+            "AUTHZ-002"
+          ],
+          "evidence_refs": [
+            "evidence/exec-3cd4704cc727/AUTHZ-idor-match-messages.json"
+          ],
+          "history": [
+            {
+              "at": "2026-10-31T23:58:42Z",
+              "event": "first_observed",
+              "execution_id": "exec-3cd4704cc727"
+            }
+          ]
+        }
+      ]
+    },
+    "session-security": {
+      "name": "Session and Token Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-07a2059a9fce",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 1,
+        "failed": 1,
+        "inconclusive": 2,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 2
+      },
+      "findings": [
+        {
+          "finding_id": "SESS-hardcoded-jwt-secret",
+          "finding_type": "vulnerability",
+          "title": "Hardcoded JWT Secret Fallback Enables Token Forgery",
+          "severity": "high",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/middleware/auth.js",
+          "description": "server/src/middleware/auth.js defines a fallback hardcoded secret string ('sparkduo_super_secret_jwt_key_2026_dev_prod') when process.env.JWT_SECRET is unset. An attacker with access to this public repository can sign custom JWT tokens with arbitrary user IDs and completely bypass authentication.",
+          "impact": "Complete authentication bypass and full account takeover if the application is deployed without explicit environment variable configuration.",
+          "evidence": [
+            {
+              "file": "server/src/middleware/auth.js",
+              "line_start": 5,
+              "line_end": 5,
+              "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';",
+              "supports": "A static predictable fallback string is used when process.env.JWT_SECRET is missing, allowing offline token forging",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Enforce that server startup fails immediately if process.env.JWT_SECRET is undefined, preventing execution with default or predictable secret keys.",
+          "related_check_ids": [
+            "SESS-001"
+          ],
+          "evidence_refs": [
+            "evidence/exec-07a2059a9fce/SESS-hardcoded-jwt-secret.json"
+          ],
+          "history": [
+            {
+              "at": "2026-10-31T23:57:26Z",
+              "event": "first_observed",
+              "execution_id": "exec-07a2059a9fce"
+            }
+          ]
+        }
+      ]
+    },
+    "api-security": {
+      "name": "API Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-ca9e25b5f058",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 8,
+        "passed": 2,
+        "failed": 4,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 1
+      },
+      "findings": [
+        {
+          "finding_id": "API-cors-wildcard",
+          "finding_type": "vulnerability",
+          "title": "Permissive Global Wildcard CORS Policy",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/index.js",
+          "description": "server/src/index.js configures cors middleware with origin: '*', allowing web pages on any external domain to make requests to the backend API.",
+          "impact": "Enables cross-origin read and mutation capabilities from arbitrary domains when clients interact with the API.",
+          "evidence": [
+            {
+              "file": "server/src/index.js",
+              "line_start": 27,
+              "line_end": 30,
+              "snippet": "app.use(cors({\n  origin: '*',\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']\n}));",
+              "supports": "Wildcard origin '*' is configured across all API routes",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Restrict CORS origins to authorized frontend domains specified via environment variable (e.g. process.env.ALLOWED_ORIGINS) rather than using a wildcard.",
+          "related_check_ids": [
+            "API-005"
+          ],
+          "evidence_refs": [
+            "evidence/exec-ca9e25b5f058/API-cors-wildcard.json"
+          ],
+          "history": [
+            {
+              "at": "2026-10-31T23:59:42Z",
+              "event": "first_observed",
+              "execution_id": "exec-ca9e25b5f058"
+            }
+          ]
+        },
+        {
+          "finding_id": "API-unauthenticated-demo-endpoint",
+          "finding_type": "vulnerability",
+          "title": "Unauthenticated Demo Login Route Issues Valid Production JWTs",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/routes/auth.js",
+          "description": "The /api/auth/demo-login endpoint unconditionally returns a valid, signed JWT for user 'usr_john_doe' without requiring credentials.",
+          "impact": "Allows any unauthenticated user to obtain legitimate session credentials and interact with user resources without authentication.",
+          "evidence": [
+            {
+              "file": "server/src/routes/auth.js",
+              "line_start": 132,
+              "line_end": 150,
+              "snippet": "router.post('/demo-login', async (req, res) => {\n  let user = await User.findOne({ email: 'john.doe@sparkduo.app' });\n  // ...\n  const token = generateToken(user);\n  res.json({ success: true, token, user: userJson });\n});",
+              "supports": "Unauthenticated endpoint issues signed JWT without requiring a password or secret",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Disable or remove the demo-login endpoint in production environments, or protect it behind strict environment gating (e.g. process.env.NODE_ENV !== 'production').",
+          "related_check_ids": [
+            "API-001",
+            "API-006"
+          ],
+          "evidence_refs": [
+            "evidence/exec-ca9e25b5f058/API-unauthenticated-demo-endpoint.json"
+          ],
+          "history": [
+            {
+              "at": "2026-10-31T23:59:42Z",
+              "event": "first_observed",
+              "execution_id": "exec-ca9e25b5f058"
+            }
+          ]
+        },
+        {
+          "finding_id": "API-error-message-disclosure",
+          "finding_type": "vulnerability",
+          "title": "Central Error Handler Reflects Raw Exception Messages",
+          "severity": "low",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/index.js",
+          "description": "server/src/index.js implements a central error handler that includes err.message directly in 500 JSON responses.",
+          "impact": "Leaking database exception details, query parameters, or file paths assists attackers in fingerprinting backend architecture and debugging injection vectors.",
+          "evidence": [
+            {
+              "file": "server/src/index.js",
+              "line_start": 56,
+              "line_end": 62,
+              "snippet": "app.use((err, req, res, next) => {\n  console.error('SparkDuo Server Error:', err);\n  res.status(500).json({\n    error: 'Internal Server Error',\n    message: err.message\n  });\n});",
+              "supports": "Raw error message string is reflected back to the HTTP client on unhandled exceptions",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Sanitize production error responses to return generic messages (e.g. 'An unexpected error occurred') while logging detailed diagnostics only to secure server logs.",
+          "related_check_ids": [
+            "API-008"
+          ],
+          "evidence_refs": [
+            "evidence/exec-ca9e25b5f058/API-error-message-disclosure.json"
+          ],
+          "history": [
+            {
+              "at": "2026-10-31T23:59:42Z",
+              "event": "first_observed",
+              "execution_id": "exec-ca9e25b5f058"
+            }
+          ]
+        }
+      ]
+    },
+    "input-security": {
+      "name": "Input Validation and Injection Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-a4503fa75774",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 9,
+        "passed": 3,
+        "failed": 1,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 5
+      },
+      "findings": [
+        {
+          "finding_id": "INP-unbounded-message-payload",
+          "finding_type": "vulnerability",
+          "title": "Unbounded Message Text Length Allows Database and Memory Bloat",
+          "severity": "low",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/routes/matches.js",
+          "description": "POST /api/matches/:matchId/messages verifies that req.body.text is not empty, but enforces no maximum string length bound. Callers can submit multi-megabyte text payloads, consuming disproportionate database storage and heap memory.",
+          "impact": "Storage exhaustion and potential denial of service if oversized messages are repeatedly submitted.",
+          "evidence": [
+            {
+              "file": "server/src/routes/matches.js",
+              "line_start": 213,
+              "line_end": 215,
+              "snippet": "if (!text || !text.trim()) {\n  return res.status(400).json({ error: 'Message text cannot be empty' });\n}",
+              "supports": "Message validation only checks for presence, lacking any maximum character constraint",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Enforce a reasonable upper bound on message length (e.g. max 2000 characters) in route validation.",
+          "related_check_ids": [
+            "INP-009"
+          ],
+          "evidence_refs": [
+            "evidence/exec-a4503fa75774/INP-unbounded-message-payload.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:17:27Z",
+              "event": "first_observed",
+              "execution_id": "exec-a4503fa75774"
+            }
+          ]
+        }
+      ]
+    },
+    "business-logic": {
+      "name": "Business Logic and Workflow Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-2092100522c8",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 3,
+        "failed": 2,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 1
+      },
+      "findings": [
+        {
+          "finding_id": "BIZ-unauthenticated-workflow-override",
+          "finding_type": "vulnerability",
+          "title": "Unauthenticated State Transition Overrides Core Dater Duo Drop Workflow",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/routes/duo.js",
+          "description": "POST /api/duo/select utilizes optionalAuth without requiring user verification. When accessed unauthenticated, it defaults userId to 'usr_john_doe' and locks in a candidate selection, mutating the active DuoDrop state and forging match records for that account.",
+          "impact": "Unauthorized mutation of user dating choices and race condition injection in the core matchmaking workflow.",
+          "evidence": [
+            {
+              "file": "server/src/routes/duo.js",
+              "line_start": 82,
+              "line_end": 84,
+              "snippet": "router.post('/select', optionalAuth, async (req, res) => {\n  const userId = req.userId || 'usr_john_doe';\n  const { candidateId } = req.body;",
+              "supports": "Endpoint allows unauthenticated callers to execute state transitions for John Doe",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Enforce requireAuth on /api/duo/select to prevent unauthorized or anonymous callers from triggering choice lock-ins.",
+          "related_check_ids": [
+            "BIZ-001",
+            "BIZ-005"
+          ],
+          "evidence_refs": [
+            "evidence/exec-2092100522c8/BIZ-unauthenticated-workflow-override.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:22:02Z",
+              "event": "first_observed",
+              "execution_id": "exec-2092100522c8"
+            }
+          ]
+        }
+      ]
+    },
+    "data-security": {
+      "name": "Data Security and Privacy",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-82e22d58f2f0",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 3,
+        "failed": 2,
+        "inconclusive": 2,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "DATA-plaintext-local-datastore",
+          "finding_type": "vulnerability",
+          "title": "Unencrypted Local JSON File Fallback Stores Application Data in Repository Directory",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/config/db.js",
+          "description": "server/src/config/db.js implements an automatic fallback persistent store that writes daters, messages, matches, and preferences directly to a plaintext JSON file (server/data-store.json). If deployed in this mode or committed to source control, sensitive personal dating information and communication transcripts are stored unencrypted on disk.",
+          "impact": "Local or repository exposure of daters' personal profiles, message logs, and location preferences.",
+          "evidence": [
+            {
+              "file": "server/src/config/db.js",
+              "line_start": 14,
+              "line_end": 16,
+              "snippet": "const __filename = fileURLToPath(import.meta.url);\nconst __dirname = path.dirname(__filename);\nconst DATA_FILE = path.join(__dirname, '../../data-store.json');",
+              "supports": "Fallback database persists user profiles and messages into an unencrypted local JSON file",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Ensure data-store.json is added to .gitignore, and disallow fallback file storage in staging and production environments by requiring a valid managed database connection.",
+          "related_check_ids": [
+            "DATA-002",
+            "DATA-007"
+          ],
+          "evidence_refs": [
+            "evidence/exec-82e22d58f2f0/DATA-plaintext-local-datastore.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:18:29Z",
+              "event": "first_observed",
+              "execution_id": "exec-82e22d58f2f0"
+            }
+          ]
+        }
+      ]
+    },
+    "file-security": {
+      "name": "File Upload and Download Security",
+      "version": "0.3.0",
+      "status": "not_applicable",
+      "execution_id": "exec-035d473ed4cb",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 0,
+        "failed": 0,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 7
+      },
+      "findings": []
+    },
+    "frontend-security": {
+      "name": "Frontend and Browser Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-ee2ec9c28beb",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 3,
+        "failed": 4,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "FE-insecure-token-storage-and-missing-framing",
+          "finding_type": "vulnerability",
+          "title": "Browser LocalStorage Token Persistence and Missing Frame Ancestors",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "client/src/services/api.js",
+          "description": "client/src/services/api.js stores the authenticated dater JWT in browser localStorage, accessible to any running script. Concurrently, the application lacks frame-ancestors CSP and X-Frame-Options headers, leaving the dating interface vulnerable to clickjacking overlay attacks.",
+          "impact": "Allows token extraction if client scripts are compromised, and enables UI redressing/clickjacking.",
+          "evidence": [
+            {
+              "file": "client/src/services/api.js",
+              "line_start": 32,
+              "line_end": 33,
+              "snippet": "const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;\nconst authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};",
+              "supports": "JWT is read from and written to browser localStorage without HttpOnly protection",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Migrate authentication tokens to secure, HttpOnly, SameSite cookies, and configure Content-Security-Policy: frame-ancestors 'none'.",
+          "related_check_ids": [
+            "FE-002",
+            "FE-003",
+            "FE-004"
+          ],
+          "evidence_refs": [
+            "evidence/exec-ee2ec9c28beb/FE-insecure-token-storage-and-missing-framing.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:23:30Z",
+              "event": "first_observed",
+              "execution_id": "exec-ee2ec9c28beb"
+            }
+          ]
+        }
+      ]
+    },
+    "infrastructure": {
+      "name": "Infrastructure and Deployment Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-38c71c4ed4b4",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 1,
+        "failed": 3,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 3
+      },
+      "findings": [
+        {
+          "finding_id": "INFRA-missing-security-headers",
+          "finding_type": "vulnerability",
+          "title": "Missing Standard HTTP Security Headers (Helmet Not Configured)",
+          "severity": "low",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/index.js",
+          "description": "server/src/index.js mounts express, cors, and morgan middleware, but does not configure standard HTTP security response headers (such as helmet). Responses lack X-Content-Type-Options, Strict-Transport-Security, X-Frame-Options, and Content-Security-Policy.",
+          "impact": "Leaves browser clients susceptible to MIME-type sniffing, clickjacking embedding, and protocol downgrade without HSTS enforcement.",
+          "evidence": [
+            {
+              "file": "server/src/index.js",
+              "line_start": 26,
+              "line_end": 33,
+              "snippet": "// Middleware\napp.use(cors({\n  origin: '*', // Allow frontend dev server\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']\n}));\napp.use(express.json());\napp.use(morgan('dev'));",
+              "supports": "Express server sets up cors, json, and morgan, but omits helmet or equivalent security headers",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Install and mount helmet middleware (e.g. app.use(helmet())) to inject standard defensive HTTP headers.",
+          "related_check_ids": [
+            "INFRA-002"
+          ],
+          "evidence_refs": [
+            "evidence/exec-38c71c4ed4b4/INFRA-missing-security-headers.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:20:27Z",
+              "event": "first_observed",
+              "execution_id": "exec-38c71c4ed4b4"
+            }
+          ]
+        }
+      ]
+    },
+    "dependency-security": {
+      "name": "Dependency and Software Supply Chain Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-e8d1423e7b49",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 4,
+        "failed": 1,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "DEP-vite-dev-server-vulnerabilities",
+          "finding_type": "vulnerability",
+          "title": "Vite Dev Server Dependency Vulnerabilities in Client Package",
+          "severity": "high",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "client/package.json",
+          "description": "client/package.json:31 specifies vite version ^5.4.21. National and GitHub advisory databases report multiple vulnerabilities in Vite <=6.4.3 (including GHSA-587h-7wmj-h5pm High severity Windows path handling, GHSA-4w7w-66w2-5vf9 path traversal, and esbuild GHSA-67mh-4wv8-2f99 dev server request bypass).",
+          "impact": "Path traversal and arbitrary command execution during local development if malicious projects or crafted requests reach the Vite dev server on Windows.",
+          "evidence": [
+            {
+              "file": "client/package.json",
+              "line_start": 31,
+              "line_end": 31,
+              "snippet": "\"vite\": \"^5.4.21\"",
+              "supports": "client/package.json pins Vite to a version vulnerable to path traversal and dev server exploitation",
+              "source_type": "dependency_advisory"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Upgrade vite in client/package.json to version 6.4.4+ or 8.x to remediate known dev server path traversal and command execution advisories.",
+          "related_check_ids": [
+            "DEP-001",
+            "DEP-002"
+          ],
+          "evidence_refs": [
+            "evidence/exec-e8d1423e7b49/DEP-vite-dev-server-vulnerabilities.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:19:41Z",
+              "event": "first_observed",
+              "execution_id": "exec-e8d1423e7b49"
+            }
+          ]
+        }
+      ]
+    },
+    "availability": {
+      "name": "Availability and Abuse Protection",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-ca9d1c47fd6c",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 2,
+        "failed": 3,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 1
+      },
+      "findings": [
+        {
+          "finding_id": "AVAIL-unbounded-chat-and-lack-of-rate-limiting",
+          "title": "Global Absence of Rate Limiting and Unthrottled Resource Consumption",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/index.js",
+          "description": "The Express application and Socket.IO server do not implement rate limiting, concurrency caps, or message throttling across any HTTP endpoints or WebSocket events. An attacker can send thousands of messages or connection requests in seconds, exhausting memory and server event loops.",
+          "impact": "Denial of service against real-time chat and matchmaking services; memory exhaustion from unthrottled concurrent connections and message arrays.",
+          "evidence": [
+            {
+              "file": "server/src/index.js",
+              "line_start": 26,
+              "line_end": 35,
+              "snippet": "app.use(cors({ origin: '*', credentials: true }));\napp.use(express.json());\napp.use(morgan('dev'));\n// No express-rate-limit or throttling middleware registered",
+              "supports": "Express application registers no rate limiting middleware before route handlers",
+              "source_type": "source_code"
+            },
+            {
+              "file": "server/src/services/socketService.js",
+              "line_start": 47,
+              "line_end": 64,
+              "snippet": "socket.on('message:send', (data) => {\n  const { matchId, receiverId, text } = data;\n  // Immediately emits message without rate or velocity checking\n  io.to(`match:${matchId}`).emit('message:received', message);\n});",
+              "supports": "Socket message event broadcasts immediately without message frequency throttling",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "static_code_inspection",
+          "recommendation": "Implement express-rate-limit on all API endpoints and integrate sliding-window message velocity limiting in Socket.IO handlers.",
+          "finding_type": "vulnerability",
+          "related_check_ids": [
+            "AVAIL-001",
+            "AVAIL-002",
+            "AVAIL-006"
+          ],
+          "evidence_refs": [
+            "evidence/exec-ca9d1c47fd6c/AVAIL-unbounded-chat-and-lack-of-rate-limiting.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:29:01Z",
+              "event": "first_observed",
+              "execution_id": "exec-ca9d1c47fd6c"
+            }
+          ]
+        }
+      ]
+    },
+    "crypto-secrets": {
+      "name": "Cryptography and Secret Management",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-eb803fb063eb",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 2,
+        "failed": 2,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 1
+      },
+      "findings": [
+        {
+          "finding_id": "CRYPTO-hardcoded-secret-and-demo-password",
+          "finding_type": "vulnerability",
+          "title": "Hardcoded Secret Fallback and Static Demo Password Present in Repository Code",
+          "severity": "high",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/services/socketService.js",
+          "description": "server/src/services/socketService.js:6 duplicates the hardcoded fallback JWT_SECRET string ('sparkduo_super_secret_jwt_key_2026_dev_prod'), and server/src/routes/auth.js:109 embeds a plaintext demo password check ('Demo@123') directly in application logic.",
+          "impact": "Enables unauthorized access, token forgery across WebSocket sessions, and credential compromise if code is exposed.",
+          "evidence": [
+            {
+              "file": "server/src/services/socketService.js",
+              "line_start": 6,
+              "line_end": 6,
+              "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';",
+              "supports": "Hardcoded secret duplicated in socket service",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Extract all secrets into environment variables without fallback values in source code, and remove hardcoded password strings.",
+          "related_check_ids": [
+            "CRYPTO-001",
+            "CRYPTO-002"
+          ],
+          "evidence_refs": [
+            "evidence/exec-eb803fb063eb/CRYPTO-hardcoded-secret-and-demo-password.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:02:45Z",
+              "event": "first_observed",
+              "execution_id": "exec-eb803fb063eb"
+            }
+          ]
+        }
+      ]
+    },
+    "logging-monitoring": {
+      "name": "Logging, Monitoring and Error Handling",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-a1b4994c1883",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 1,
+        "failed": 4,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "LOG-absence-of-security-audit-logging",
+          "title": "Absence of Security Event Audit Logging and Centralized Monitoring",
+          "severity": "low",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/index.js",
+          "description": "The application lacks any dedicated security event logging mechanism. Critical security events\u2014including authentication failures, brute force attempts, unauthorized resource access attempts, and administrative actions\u2014are not logged or structured. The server only utilizes Morgan in dev mode to log HTTP verbs to stdout without persistent retention or alert monitoring.",
+          "impact": "In the event of an attack or breach, security incident responders have no forensic audit trail to investigate unauthorized access, account takeover, or data exfiltration.",
+          "evidence": [
+            {
+              "file": "server/src/index.js",
+              "line_start": 32,
+              "line_end": 32,
+              "snippet": "app.use(morgan('dev'));",
+              "supports": "Logging is limited to generic HTTP verb outputs in dev format without security metadata",
+              "source_type": "source_code"
+            },
+            {
+              "file": "server/src/routes/auth.js",
+              "line_start": 82,
+              "line_end": 85,
+              "snippet": "if (!user) {\n  return res.status(401).json({ error: 'Invalid credentials' });\n}",
+              "supports": "Failed authentication events return error responses without recording security log audit entries",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "static_code_inspection",
+          "recommendation": "Implement structured JSON security logging (e.g. Winston or Pino) capturing authentication attempts (success/failure, email hash/id, client IP, user agent) and authorization failures, and pipe to a persistent log store.",
+          "finding_type": "vulnerability",
+          "related_check_ids": [
+            "LOG-001",
+            "LOG-004",
+            "LOG-006"
+          ],
+          "evidence_refs": [
+            "evidence/exec-a1b4994c1883/LOG-absence-of-security-audit-logging.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:29:38Z",
+              "event": "first_observed",
+              "execution_id": "exec-a1b4994c1883"
+            }
+          ]
+        }
+      ]
+    },
+    "websocket-realtime": {
+      "name": "WebSocket and Real-Time Communication Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-da3dde4ff1e3",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 2,
+        "failed": 3,
+        "inconclusive": 1,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "WS-unauthorized-room-join",
+          "finding_type": "vulnerability",
+          "title": "Missing Room Authorization on WebSocket match:join Allows Eavesdropping",
+          "severity": "high",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/services/socketService.js",
+          "description": "In server/src/services/socketService.js, the match:join event handler subscribes the client socket to the match room room without verifying that socket.userId is an authorized member of that match.",
+          "impact": "Allows an authenticated attacker to join arbitrary match chat rooms and intercept real-time conversation messages and signaling events of other users.",
+          "evidence": [
+            {
+              "file": "server/src/services/socketService.js",
+              "line_start": 54,
+              "line_end": 58,
+              "snippet": "socket.on('match:join', ({ matchId }) => {\n  if (matchId) {\n    socket.join(`match_${matchId}`);\n  }\n});",
+              "supports": "Clients can join any match room without membership or ownership verification",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Query the Match model or database before socket.join to confirm socket.userId is either user1 or user2 in the match, rejecting unauthorized room join requests.",
+          "related_check_ids": [
+            "WS-002",
+            "WS-005"
+          ],
+          "evidence_refs": [
+            "evidence/exec-da3dde4ff1e3/WS-unauthorized-room-join.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:01:09Z",
+              "event": "first_observed",
+              "execution_id": "exec-da3dde4ff1e3"
+            }
+          ]
+        },
+        {
+          "finding_id": "WS-unauthorized-call-initiation",
+          "finding_type": "vulnerability",
+          "title": "WebRTC Call Signaling Lacks Match Validation Prior to Direct Invocations",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/src/services/socketService.js",
+          "description": "The call:initiate event accepts arbitrary calleeId and matchId parameters from the client and broadcasts call:incoming without validating whether an active, valid match exists between the caller and callee.",
+          "impact": "Enables harassment and unsolicited audio/video call spam against arbitrary users on the platform.",
+          "evidence": [
+            {
+              "file": "server/src/services/socketService.js",
+              "line_start": 69,
+              "line_end": 75,
+              "snippet": "socket.on('call:initiate', async (data) => {\n  const { matchId, calleeId, callType, callerInfo } = data;\n  socket.join(`call_${matchId}`);\n  activeCalls.set(matchId, { callerId: userId, calleeId, callType });",
+              "supports": "Call initiation registers and broadcasts incoming call payload without checking match validity",
+              "source_type": "source_code"
+            }
+          ],
+          "verification_method": "source_code_inspection",
+          "recommendation": "Verify active match relationship and recipient consent prior to establishing WebRTC signaling state and dispatching incoming call alerts.",
+          "related_check_ids": [
+            "WS-006"
+          ],
+          "evidence_refs": [
+            "evidence/exec-da3dde4ff1e3/WS-unauthorized-call-initiation.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:01:09Z",
+              "event": "first_observed",
+              "execution_id": "exec-da3dde4ff1e3"
+            }
+          ]
+        }
+      ]
+    },
+    "mobile-client": {
+      "name": "Mobile Client Security",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-fe1c16237118",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 3,
+        "failed": 3,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "MOB-cleartext-and-insecure-backup",
+          "title": "Cleartext Traffic Permitted and Sensitive Auth Token Exposed via Android Backup",
+          "severity": "high",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "client/capacitor.config.json",
+          "description": "The Android application package enables cleartext HTTP traffic (usesCleartextTraffic=true in AndroidManifest.xml and cleartext: true in capacitor.config.json) and allows full application backup (android:allowBackup=true). In conjunction with storing JWT auth tokens in localStorage, sensitive credentials can be intercepted in transit on untrusted networks or extracted via adb backup.",
+          "impact": "Unencrypted HTTP allows man-in-the-middle credential and chat interception over local Wi-Fi. In addition, allowBackup permits unauthorized extraction of user sessions from physical devices.",
+          "evidence": [
+            {
+              "file": "client/capacitor.config.json",
+              "line_start": 7,
+              "line_end": 10,
+              "snippet": "\"server\": {\n    \"androidScheme\": \"http\",\n    \"cleartext\": true\n  }",
+              "supports": "Capacitor server configuration permits cleartext HTTP network requests",
+              "source_type": "configuration"
+            },
+            {
+              "file": "client/android/app/src/main/AndroidManifest.xml",
+              "line_start": 6,
+              "line_end": 11,
+              "snippet": "android:allowBackup=\"true\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:label=\"@string/app_name\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"\n        android:supportsRtl=\"true\"\n        android:usesCleartextTraffic=\"true\"",
+              "supports": "AndroidManifest enables cleartext traffic and backup extraction of application data",
+              "source_type": "configuration"
+            }
+          ],
+          "verification_method": "static_code_inspection",
+          "recommendation": "Set android:usesCleartextTraffic=\"false\" and cleartext: false for production builds, set android:allowBackup=\"false\" in AndroidManifest.xml, and migrate JWT storage to Capacitor Secure Storage plugin.",
+          "finding_type": "vulnerability",
+          "related_check_ids": [
+            "MOB-001",
+            "MOB-002",
+            "MOB-004"
+          ],
+          "evidence_refs": [
+            "evidence/exec-fe1c16237118/MOB-cleartext-and-insecure-backup.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:27:53Z",
+              "event": "first_observed",
+              "execution_id": "exec-fe1c16237118"
+            }
+          ]
+        }
+      ]
+    },
+    "third-party-integrations": {
+      "name": "Third-Party Integrations and Webhooks",
+      "version": "0.3.0",
+      "status": "not_applicable",
+      "execution_id": "exec-ad0430bc17fa",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 6,
+        "passed": 0,
+        "failed": 0,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 6
+      },
+      "findings": []
+    },
+    "threat-modeling": {
+      "name": "Security Architecture and Threat Modeling",
+      "version": "0.3.0",
+      "status": "completed",
+      "execution_id": "exec-598ec6a1cfe5",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": []
+    },
+    "security-testing": {
+      "name": "Security Regression Tests and Verification Readiness",
+      "version": "0.3.0",
+      "status": "completed_with_findings",
+      "execution_id": "exec-f4082e8aea34",
+      "execution_mode": "ai_agent_source_review",
+      "summary": {
+        "total": 7,
+        "passed": 1,
+        "failed": 6,
+        "inconclusive": 0,
+        "not_tested": 0,
+        "blocked": 0,
+        "not_applicable": 0
+      },
+      "findings": [
+        {
+          "finding_id": "TESTSEC-absence-of-security-regression-tests",
+          "title": "Complete Absence of Automated Security and Authorization Regression Testing",
+          "severity": "medium",
+          "confidence": "high",
+          "status": "verified",
+          "affected_asset": "server/package.json",
+          "description": "The project lacks any automated test infrastructure, security test suites, or CI regression testing. Critical authorization boundaries (e.g. IDOR on /api/matches/:matchId/messages), token validation logic, and WebSocket room join authorization have zero automated test coverage.",
+          "impact": "Code modifications and refactors can inadvertently introduce or reintroduce severe security vulnerabilities without regression alerts.",
+          "evidence": [
+            {
+              "file": "server/package.json",
+              "line_start": 6,
+              "line_end": 9,
+              "snippet": "\"scripts\": {\n    \"start\": \"node src/index.js\",\n    \"dev\": \"node --watch src/index.js\"\n  }",
+              "supports": "Server configuration lacks test runner or test command definitions",
+              "source_type": "configuration"
+            },
+            {
+              "file": "client/package.json",
+              "line_start": 7,
+              "line_end": 14,
+              "snippet": "\"scripts\": {\n    \"dev\": \"vite --host\",\n    \"build\": \"vite build\",\n    \"lint\": \"oxlint\",\n    \"preview\": \"vite preview\",\n    \"cap:sync\": \"vite build && cap sync\",\n    \"cap:android\": \"vite build && cap add android && cap sync\",\n    \"cap:ios\": \"vite build && cap add ios && cap sync\"\n  }",
+              "supports": "Client configuration lacks test runner or automated testing suites",
+              "source_type": "configuration"
+            }
+          ],
+          "verification_method": "static_code_inspection",
+          "recommendation": "Implement an automated integration test framework (e.g. Vitest + Supertest) covering authentication flows, authorization checks (preventing IDOR regressions), and WebSocket event boundaries, and integrate into a CI pipeline.",
+          "finding_type": "vulnerability",
+          "related_check_ids": [
+            "TESTSEC-001",
+            "TESTSEC-002",
+            "TESTSEC-006",
+            "TESTSEC-007"
+          ],
+          "evidence_refs": [
+            "evidence/exec-f4082e8aea34/TESTSEC-absence-of-security-regression-tests.json"
+          ],
+          "history": [
+            {
+              "at": "2026-11-01T00:30:19Z",
+              "event": "first_observed",
+              "execution_id": "exec-f4082e8aea34"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "finding_id": "AUTH-unthrottled-login",
+      "finding_type": "vulnerability",
+      "title": "Authentication Endpoints Lack Rate Limiting and Brute-Force Protection",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/auth.js",
+      "description": "The /api/auth/login and /api/auth/register routes do not implement request rate-limiting, failed attempt lockouts, or proof-of-work/CAPTCHA challenges. An attacker can perform automated credential stuffing or dictionary attacks against user accounts without restriction.",
+      "impact": "Allows automated brute-force attacks against user credentials and potential denial of service through unthrottled registration requests.",
+      "evidence": [
+        {
+          "file": "server/src/routes/auth.js",
+          "line_start": 74,
+          "line_end": 126,
+          "snippet": "router.post('/login', async (req, res) => {\n    const { email, password } = req.body;\n    if (!email || !password) {\n      return res.status(400).json({ error: 'Email and password are required' });\n    }\n    // processes credentials directly without throttling or lockout checks\n  });",
+          "supports": "Login route processes authentication attempts without rate limiting, exposing the endpoint to brute-force attacks",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Implement express-rate-limit or Redis-backed rate limiting on auth endpoints (e.g. max 5 failed attempts per IP/account within 15 minutes), and introduce progressive delays or account lockouts.",
+      "related_check_ids": [
+        "AUTH-005"
+      ],
+      "evidence_refs": [
+        "evidence/exec-8e283be3dbc7/AUTH-unthrottled-login.json"
+      ],
+      "history": [
+        {
+          "at": "2026-10-31T23:56:12Z",
+          "event": "first_observed",
+          "execution_id": "exec-8e283be3dbc7"
+        }
+      ]
+    },
+    {
+      "finding_id": "SESS-hardcoded-jwt-secret",
+      "finding_type": "vulnerability",
+      "title": "Hardcoded JWT Secret Fallback Enables Token Forgery",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/middleware/auth.js",
+      "description": "server/src/middleware/auth.js defines a fallback hardcoded secret string ('sparkduo_super_secret_jwt_key_2026_dev_prod') when process.env.JWT_SECRET is unset. An attacker with access to this public repository can sign custom JWT tokens with arbitrary user IDs and completely bypass authentication.",
+      "impact": "Complete authentication bypass and full account takeover if the application is deployed without explicit environment variable configuration.",
+      "evidence": [
+        {
+          "file": "server/src/middleware/auth.js",
+          "line_start": 5,
+          "line_end": 5,
+          "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';",
+          "supports": "A static predictable fallback string is used when process.env.JWT_SECRET is missing, allowing offline token forging",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce that server startup fails immediately if process.env.JWT_SECRET is undefined, preventing execution with default or predictable secret keys.",
+      "related_check_ids": [
+        "SESS-001"
+      ],
+      "evidence_refs": [
+        "evidence/exec-07a2059a9fce/SESS-hardcoded-jwt-secret.json"
+      ],
+      "history": [
+        {
+          "at": "2026-10-31T23:57:26Z",
+          "event": "first_observed",
+          "execution_id": "exec-07a2059a9fce"
+        }
+      ]
+    },
+    {
+      "finding_id": "AUTHZ-idor-match-messages",
+      "finding_type": "vulnerability",
+      "title": "Broken Object-Level Authorization (IDOR) Exposes Private Match Messages",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/matches.js",
+      "description": "In server/src/routes/matches.js, the GET /:matchId/messages and POST /:matchId/messages routes use optionalAuth middleware instead of requireAuth, and fallback to Match.findOne({ id: matchId }) without filtering by the authenticated user's ID. An attacker can supply any matchId parameter to read private transcripts between arbitrary daters or inject messages into their conversation.",
+      "impact": "Unauthorized access and disclosure of private dating messages, candidate profiles, and date rankings across all application users.",
+      "evidence": [
+        {
+          "file": "server/src/routes/matches.js",
+          "line_start": 141,
+          "line_end": 144,
+          "snippet": "match = await Match.findOne({ id: matchId, userId }).lean();\n    if (!match) {\n      match = await Match.findOne({ id: matchId }).lean();\n    }",
+          "supports": "If user-scoped query returns null, the endpoint queries Match by id alone without ownership checks, returning private messages to unauthorized callers",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce requireAuth on all /api/matches routes and strictly require that the match record contains the authenticated req.userId as either the primary user or the matched candidate before returning messages or accepting new posts.",
+      "related_check_ids": [
+        "AUTHZ-001",
+        "AUTHZ-002"
+      ],
+      "evidence_refs": [
+        "evidence/exec-3cd4704cc727/AUTHZ-idor-match-messages.json"
+      ],
+      "history": [
+        {
+          "at": "2026-10-31T23:58:42Z",
+          "event": "first_observed",
+          "execution_id": "exec-3cd4704cc727"
+        }
+      ]
+    },
+    {
+      "finding_id": "API-cors-wildcard",
+      "finding_type": "vulnerability",
+      "title": "Permissive Global Wildcard CORS Policy",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "server/src/index.js configures cors middleware with origin: '*', allowing web pages on any external domain to make requests to the backend API.",
+      "impact": "Enables cross-origin read and mutation capabilities from arbitrary domains when clients interact with the API.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 27,
+          "line_end": 30,
+          "snippet": "app.use(cors({\n  origin: '*',\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']\n}));",
+          "supports": "Wildcard origin '*' is configured across all API routes",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Restrict CORS origins to authorized frontend domains specified via environment variable (e.g. process.env.ALLOWED_ORIGINS) rather than using a wildcard.",
+      "related_check_ids": [
+        "API-005"
+      ],
+      "evidence_refs": [
+        "evidence/exec-ca9e25b5f058/API-cors-wildcard.json"
+      ],
+      "history": [
+        {
+          "at": "2026-10-31T23:59:42Z",
+          "event": "first_observed",
+          "execution_id": "exec-ca9e25b5f058"
+        }
+      ]
+    },
+    {
+      "finding_id": "API-unauthenticated-demo-endpoint",
+      "finding_type": "vulnerability",
+      "title": "Unauthenticated Demo Login Route Issues Valid Production JWTs",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/auth.js",
+      "description": "The /api/auth/demo-login endpoint unconditionally returns a valid, signed JWT for user 'usr_john_doe' without requiring credentials.",
+      "impact": "Allows any unauthenticated user to obtain legitimate session credentials and interact with user resources without authentication.",
+      "evidence": [
+        {
+          "file": "server/src/routes/auth.js",
+          "line_start": 132,
+          "line_end": 150,
+          "snippet": "router.post('/demo-login', async (req, res) => {\n  let user = await User.findOne({ email: 'john.doe@sparkduo.app' });\n  // ...\n  const token = generateToken(user);\n  res.json({ success: true, token, user: userJson });\n});",
+          "supports": "Unauthenticated endpoint issues signed JWT without requiring a password or secret",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Disable or remove the demo-login endpoint in production environments, or protect it behind strict environment gating (e.g. process.env.NODE_ENV !== 'production').",
+      "related_check_ids": [
+        "API-001",
+        "API-006"
+      ],
+      "evidence_refs": [
+        "evidence/exec-ca9e25b5f058/API-unauthenticated-demo-endpoint.json"
+      ],
+      "history": [
+        {
+          "at": "2026-10-31T23:59:42Z",
+          "event": "first_observed",
+          "execution_id": "exec-ca9e25b5f058"
+        }
+      ]
+    },
+    {
+      "finding_id": "API-error-message-disclosure",
+      "finding_type": "vulnerability",
+      "title": "Central Error Handler Reflects Raw Exception Messages",
+      "severity": "low",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "server/src/index.js implements a central error handler that includes err.message directly in 500 JSON responses.",
+      "impact": "Leaking database exception details, query parameters, or file paths assists attackers in fingerprinting backend architecture and debugging injection vectors.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 56,
+          "line_end": 62,
+          "snippet": "app.use((err, req, res, next) => {\n  console.error('SparkDuo Server Error:', err);\n  res.status(500).json({\n    error: 'Internal Server Error',\n    message: err.message\n  });\n});",
+          "supports": "Raw error message string is reflected back to the HTTP client on unhandled exceptions",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Sanitize production error responses to return generic messages (e.g. 'An unexpected error occurred') while logging detailed diagnostics only to secure server logs.",
+      "related_check_ids": [
+        "API-008"
+      ],
+      "evidence_refs": [
+        "evidence/exec-ca9e25b5f058/API-error-message-disclosure.json"
+      ],
+      "history": [
+        {
+          "at": "2026-10-31T23:59:42Z",
+          "event": "first_observed",
+          "execution_id": "exec-ca9e25b5f058"
+        }
+      ]
+    },
+    {
+      "finding_id": "WS-unauthorized-room-join",
+      "finding_type": "vulnerability",
+      "title": "Missing Room Authorization on WebSocket match:join Allows Eavesdropping",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/services/socketService.js",
+      "description": "In server/src/services/socketService.js, the match:join event handler subscribes the client socket to the match room room without verifying that socket.userId is an authorized member of that match.",
+      "impact": "Allows an authenticated attacker to join arbitrary match chat rooms and intercept real-time conversation messages and signaling events of other users.",
+      "evidence": [
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 54,
+          "line_end": 58,
+          "snippet": "socket.on('match:join', ({ matchId }) => {\n  if (matchId) {\n    socket.join(`match_${matchId}`);\n  }\n});",
+          "supports": "Clients can join any match room without membership or ownership verification",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Query the Match model or database before socket.join to confirm socket.userId is either user1 or user2 in the match, rejecting unauthorized room join requests.",
+      "related_check_ids": [
+        "WS-002",
+        "WS-005"
+      ],
+      "evidence_refs": [
+        "evidence/exec-da3dde4ff1e3/WS-unauthorized-room-join.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:01:09Z",
+          "event": "first_observed",
+          "execution_id": "exec-da3dde4ff1e3"
+        }
+      ]
+    },
+    {
+      "finding_id": "WS-unauthorized-call-initiation",
+      "finding_type": "vulnerability",
+      "title": "WebRTC Call Signaling Lacks Match Validation Prior to Direct Invocations",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/services/socketService.js",
+      "description": "The call:initiate event accepts arbitrary calleeId and matchId parameters from the client and broadcasts call:incoming without validating whether an active, valid match exists between the caller and callee.",
+      "impact": "Enables harassment and unsolicited audio/video call spam against arbitrary users on the platform.",
+      "evidence": [
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 69,
+          "line_end": 75,
+          "snippet": "socket.on('call:initiate', async (data) => {\n  const { matchId, calleeId, callType, callerInfo } = data;\n  socket.join(`call_${matchId}`);\n  activeCalls.set(matchId, { callerId: userId, calleeId, callType });",
+          "supports": "Call initiation registers and broadcasts incoming call payload without checking match validity",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Verify active match relationship and recipient consent prior to establishing WebRTC signaling state and dispatching incoming call alerts.",
+      "related_check_ids": [
+        "WS-006"
+      ],
+      "evidence_refs": [
+        "evidence/exec-da3dde4ff1e3/WS-unauthorized-call-initiation.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:01:09Z",
+          "event": "first_observed",
+          "execution_id": "exec-da3dde4ff1e3"
+        }
+      ]
+    },
+    {
+      "finding_id": "CRYPTO-hardcoded-secret-and-demo-password",
+      "finding_type": "vulnerability",
+      "title": "Hardcoded Secret Fallback and Static Demo Password Present in Repository Code",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/services/socketService.js",
+      "description": "server/src/services/socketService.js:6 duplicates the hardcoded fallback JWT_SECRET string ('sparkduo_super_secret_jwt_key_2026_dev_prod'), and server/src/routes/auth.js:109 embeds a plaintext demo password check ('Demo@123') directly in application logic.",
+      "impact": "Enables unauthorized access, token forgery across WebSocket sessions, and credential compromise if code is exposed.",
+      "evidence": [
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 6,
+          "line_end": 6,
+          "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';",
+          "supports": "Hardcoded secret duplicated in socket service",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Extract all secrets into environment variables without fallback values in source code, and remove hardcoded password strings.",
+      "related_check_ids": [
+        "CRYPTO-001",
+        "CRYPTO-002"
+      ],
+      "evidence_refs": [
+        "evidence/exec-eb803fb063eb/CRYPTO-hardcoded-secret-and-demo-password.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:02:45Z",
+          "event": "first_observed",
+          "execution_id": "exec-eb803fb063eb"
+        }
+      ]
+    },
+    {
+      "finding_id": "INP-unbounded-message-payload",
+      "finding_type": "vulnerability",
+      "title": "Unbounded Message Text Length Allows Database and Memory Bloat",
+      "severity": "low",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/matches.js",
+      "description": "POST /api/matches/:matchId/messages verifies that req.body.text is not empty, but enforces no maximum string length bound. Callers can submit multi-megabyte text payloads, consuming disproportionate database storage and heap memory.",
+      "impact": "Storage exhaustion and potential denial of service if oversized messages are repeatedly submitted.",
+      "evidence": [
+        {
+          "file": "server/src/routes/matches.js",
+          "line_start": 213,
+          "line_end": 215,
+          "snippet": "if (!text || !text.trim()) {\n  return res.status(400).json({ error: 'Message text cannot be empty' });\n}",
+          "supports": "Message validation only checks for presence, lacking any maximum character constraint",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce a reasonable upper bound on message length (e.g. max 2000 characters) in route validation.",
+      "related_check_ids": [
+        "INP-009"
+      ],
+      "evidence_refs": [
+        "evidence/exec-a4503fa75774/INP-unbounded-message-payload.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:17:27Z",
+          "event": "first_observed",
+          "execution_id": "exec-a4503fa75774"
+        }
+      ]
+    },
+    {
+      "finding_id": "DATA-plaintext-local-datastore",
+      "finding_type": "vulnerability",
+      "title": "Unencrypted Local JSON File Fallback Stores Application Data in Repository Directory",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/config/db.js",
+      "description": "server/src/config/db.js implements an automatic fallback persistent store that writes daters, messages, matches, and preferences directly to a plaintext JSON file (server/data-store.json). If deployed in this mode or committed to source control, sensitive personal dating information and communication transcripts are stored unencrypted on disk.",
+      "impact": "Local or repository exposure of daters' personal profiles, message logs, and location preferences.",
+      "evidence": [
+        {
+          "file": "server/src/config/db.js",
+          "line_start": 14,
+          "line_end": 16,
+          "snippet": "const __filename = fileURLToPath(import.meta.url);\nconst __dirname = path.dirname(__filename);\nconst DATA_FILE = path.join(__dirname, '../../data-store.json');",
+          "supports": "Fallback database persists user profiles and messages into an unencrypted local JSON file",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Ensure data-store.json is added to .gitignore, and disallow fallback file storage in staging and production environments by requiring a valid managed database connection.",
+      "related_check_ids": [
+        "DATA-002",
+        "DATA-007"
+      ],
+      "evidence_refs": [
+        "evidence/exec-82e22d58f2f0/DATA-plaintext-local-datastore.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:18:29Z",
+          "event": "first_observed",
+          "execution_id": "exec-82e22d58f2f0"
+        }
+      ]
+    },
+    {
+      "finding_id": "DEP-vite-dev-server-vulnerabilities",
+      "finding_type": "vulnerability",
+      "title": "Vite Dev Server Dependency Vulnerabilities in Client Package",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "client/package.json",
+      "description": "client/package.json:31 specifies vite version ^5.4.21. National and GitHub advisory databases report multiple vulnerabilities in Vite <=6.4.3 (including GHSA-587h-7wmj-h5pm High severity Windows path handling, GHSA-4w7w-66w2-5vf9 path traversal, and esbuild GHSA-67mh-4wv8-2f99 dev server request bypass).",
+      "impact": "Path traversal and arbitrary command execution during local development if malicious projects or crafted requests reach the Vite dev server on Windows.",
+      "evidence": [
+        {
+          "file": "client/package.json",
+          "line_start": 31,
+          "line_end": 31,
+          "snippet": "\"vite\": \"^5.4.21\"",
+          "supports": "client/package.json pins Vite to a version vulnerable to path traversal and dev server exploitation",
+          "source_type": "dependency_advisory"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Upgrade vite in client/package.json to version 6.4.4+ or 8.x to remediate known dev server path traversal and command execution advisories.",
+      "related_check_ids": [
+        "DEP-001",
+        "DEP-002"
+      ],
+      "evidence_refs": [
+        "evidence/exec-e8d1423e7b49/DEP-vite-dev-server-vulnerabilities.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:19:41Z",
+          "event": "first_observed",
+          "execution_id": "exec-e8d1423e7b49"
+        }
+      ]
+    },
+    {
+      "finding_id": "INFRA-missing-security-headers",
+      "finding_type": "vulnerability",
+      "title": "Missing Standard HTTP Security Headers (Helmet Not Configured)",
+      "severity": "low",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "server/src/index.js mounts express, cors, and morgan middleware, but does not configure standard HTTP security response headers (such as helmet). Responses lack X-Content-Type-Options, Strict-Transport-Security, X-Frame-Options, and Content-Security-Policy.",
+      "impact": "Leaves browser clients susceptible to MIME-type sniffing, clickjacking embedding, and protocol downgrade without HSTS enforcement.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 26,
+          "line_end": 33,
+          "snippet": "// Middleware\napp.use(cors({\n  origin: '*', // Allow frontend dev server\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']\n}));\napp.use(express.json());\napp.use(morgan('dev'));",
+          "supports": "Express server sets up cors, json, and morgan, but omits helmet or equivalent security headers",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Install and mount helmet middleware (e.g. app.use(helmet())) to inject standard defensive HTTP headers.",
+      "related_check_ids": [
+        "INFRA-002"
+      ],
+      "evidence_refs": [
+        "evidence/exec-38c71c4ed4b4/INFRA-missing-security-headers.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:20:27Z",
+          "event": "first_observed",
+          "execution_id": "exec-38c71c4ed4b4"
+        }
+      ]
+    },
+    {
+      "finding_id": "BIZ-unauthenticated-workflow-override",
+      "finding_type": "vulnerability",
+      "title": "Unauthenticated State Transition Overrides Core Dater Duo Drop Workflow",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/duo.js",
+      "description": "POST /api/duo/select utilizes optionalAuth without requiring user verification. When accessed unauthenticated, it defaults userId to 'usr_john_doe' and locks in a candidate selection, mutating the active DuoDrop state and forging match records for that account.",
+      "impact": "Unauthorized mutation of user dating choices and race condition injection in the core matchmaking workflow.",
+      "evidence": [
+        {
+          "file": "server/src/routes/duo.js",
+          "line_start": 82,
+          "line_end": 84,
+          "snippet": "router.post('/select', optionalAuth, async (req, res) => {\n  const userId = req.userId || 'usr_john_doe';\n  const { candidateId } = req.body;",
+          "supports": "Endpoint allows unauthenticated callers to execute state transitions for John Doe",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce requireAuth on /api/duo/select to prevent unauthorized or anonymous callers from triggering choice lock-ins.",
+      "related_check_ids": [
+        "BIZ-001",
+        "BIZ-005"
+      ],
+      "evidence_refs": [
+        "evidence/exec-2092100522c8/BIZ-unauthenticated-workflow-override.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:22:02Z",
+          "event": "first_observed",
+          "execution_id": "exec-2092100522c8"
+        }
+      ]
+    },
+    {
+      "finding_id": "FE-insecure-token-storage-and-missing-framing",
+      "finding_type": "vulnerability",
+      "title": "Browser LocalStorage Token Persistence and Missing Frame Ancestors",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "client/src/services/api.js",
+      "description": "client/src/services/api.js stores the authenticated dater JWT in browser localStorage, accessible to any running script. Concurrently, the application lacks frame-ancestors CSP and X-Frame-Options headers, leaving the dating interface vulnerable to clickjacking overlay attacks.",
+      "impact": "Allows token extraction if client scripts are compromised, and enables UI redressing/clickjacking.",
+      "evidence": [
+        {
+          "file": "client/src/services/api.js",
+          "line_start": 32,
+          "line_end": 33,
+          "snippet": "const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;\nconst authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};",
+          "supports": "JWT is read from and written to browser localStorage without HttpOnly protection",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Migrate authentication tokens to secure, HttpOnly, SameSite cookies, and configure Content-Security-Policy: frame-ancestors 'none'.",
+      "related_check_ids": [
+        "FE-002",
+        "FE-003",
+        "FE-004"
+      ],
+      "evidence_refs": [
+        "evidence/exec-ee2ec9c28beb/FE-insecure-token-storage-and-missing-framing.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:23:30Z",
+          "event": "first_observed",
+          "execution_id": "exec-ee2ec9c28beb"
+        }
+      ]
+    },
+    {
+      "finding_id": "MOB-cleartext-and-insecure-backup",
+      "title": "Cleartext Traffic Permitted and Sensitive Auth Token Exposed via Android Backup",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "client/capacitor.config.json",
+      "description": "The Android application package enables cleartext HTTP traffic (usesCleartextTraffic=true in AndroidManifest.xml and cleartext: true in capacitor.config.json) and allows full application backup (android:allowBackup=true). In conjunction with storing JWT auth tokens in localStorage, sensitive credentials can be intercepted in transit on untrusted networks or extracted via adb backup.",
+      "impact": "Unencrypted HTTP allows man-in-the-middle credential and chat interception over local Wi-Fi. In addition, allowBackup permits unauthorized extraction of user sessions from physical devices.",
+      "evidence": [
+        {
+          "file": "client/capacitor.config.json",
+          "line_start": 7,
+          "line_end": 10,
+          "snippet": "\"server\": {\n    \"androidScheme\": \"http\",\n    \"cleartext\": true\n  }",
+          "supports": "Capacitor server configuration permits cleartext HTTP network requests",
+          "source_type": "configuration"
+        },
+        {
+          "file": "client/android/app/src/main/AndroidManifest.xml",
+          "line_start": 6,
+          "line_end": 11,
+          "snippet": "android:allowBackup=\"true\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:label=\"@string/app_name\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"\n        android:supportsRtl=\"true\"\n        android:usesCleartextTraffic=\"true\"",
+          "supports": "AndroidManifest enables cleartext traffic and backup extraction of application data",
+          "source_type": "configuration"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Set android:usesCleartextTraffic=\"false\" and cleartext: false for production builds, set android:allowBackup=\"false\" in AndroidManifest.xml, and migrate JWT storage to Capacitor Secure Storage plugin.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "MOB-001",
+        "MOB-002",
+        "MOB-004"
+      ],
+      "evidence_refs": [
+        "evidence/exec-fe1c16237118/MOB-cleartext-and-insecure-backup.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:27:53Z",
+          "event": "first_observed",
+          "execution_id": "exec-fe1c16237118"
+        }
+      ]
+    },
+    {
+      "finding_id": "AVAIL-unbounded-chat-and-lack-of-rate-limiting",
+      "title": "Global Absence of Rate Limiting and Unthrottled Resource Consumption",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "The Express application and Socket.IO server do not implement rate limiting, concurrency caps, or message throttling across any HTTP endpoints or WebSocket events. An attacker can send thousands of messages or connection requests in seconds, exhausting memory and server event loops.",
+      "impact": "Denial of service against real-time chat and matchmaking services; memory exhaustion from unthrottled concurrent connections and message arrays.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 26,
+          "line_end": 35,
+          "snippet": "app.use(cors({ origin: '*', credentials: true }));\napp.use(express.json());\napp.use(morgan('dev'));\n// No express-rate-limit or throttling middleware registered",
+          "supports": "Express application registers no rate limiting middleware before route handlers",
+          "source_type": "source_code"
+        },
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 47,
+          "line_end": 64,
+          "snippet": "socket.on('message:send', (data) => {\n  const { matchId, receiverId, text } = data;\n  // Immediately emits message without rate or velocity checking\n  io.to(`match:${matchId}`).emit('message:received', message);\n});",
+          "supports": "Socket message event broadcasts immediately without message frequency throttling",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Implement express-rate-limit on all API endpoints and integrate sliding-window message velocity limiting in Socket.IO handlers.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "AVAIL-001",
+        "AVAIL-002",
+        "AVAIL-006"
+      ],
+      "evidence_refs": [
+        "evidence/exec-ca9d1c47fd6c/AVAIL-unbounded-chat-and-lack-of-rate-limiting.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:29:01Z",
+          "event": "first_observed",
+          "execution_id": "exec-ca9d1c47fd6c"
+        }
+      ]
+    },
+    {
+      "finding_id": "LOG-absence-of-security-audit-logging",
+      "title": "Absence of Security Event Audit Logging and Centralized Monitoring",
+      "severity": "low",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "The application lacks any dedicated security event logging mechanism. Critical security events\u2014including authentication failures, brute force attempts, unauthorized resource access attempts, and administrative actions\u2014are not logged or structured. The server only utilizes Morgan in dev mode to log HTTP verbs to stdout without persistent retention or alert monitoring.",
+      "impact": "In the event of an attack or breach, security incident responders have no forensic audit trail to investigate unauthorized access, account takeover, or data exfiltration.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 32,
+          "line_end": 32,
+          "snippet": "app.use(morgan('dev'));",
+          "supports": "Logging is limited to generic HTTP verb outputs in dev format without security metadata",
+          "source_type": "source_code"
+        },
+        {
+          "file": "server/src/routes/auth.js",
+          "line_start": 82,
+          "line_end": 85,
+          "snippet": "if (!user) {\n  return res.status(401).json({ error: 'Invalid credentials' });\n}",
+          "supports": "Failed authentication events return error responses without recording security log audit entries",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Implement structured JSON security logging (e.g. Winston or Pino) capturing authentication attempts (success/failure, email hash/id, client IP, user agent) and authorization failures, and pipe to a persistent log store.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "LOG-001",
+        "LOG-004",
+        "LOG-006"
+      ],
+      "evidence_refs": [
+        "evidence/exec-a1b4994c1883/LOG-absence-of-security-audit-logging.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:29:38Z",
+          "event": "first_observed",
+          "execution_id": "exec-a1b4994c1883"
+        }
+      ]
+    },
+    {
+      "finding_id": "TESTSEC-absence-of-security-regression-tests",
+      "title": "Complete Absence of Automated Security and Authorization Regression Testing",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/package.json",
+      "description": "The project lacks any automated test infrastructure, security test suites, or CI regression testing. Critical authorization boundaries (e.g. IDOR on /api/matches/:matchId/messages), token validation logic, and WebSocket room join authorization have zero automated test coverage.",
+      "impact": "Code modifications and refactors can inadvertently introduce or reintroduce severe security vulnerabilities without regression alerts.",
+      "evidence": [
+        {
+          "file": "server/package.json",
+          "line_start": 6,
+          "line_end": 9,
+          "snippet": "\"scripts\": {\n    \"start\": \"node src/index.js\",\n    \"dev\": \"node --watch src/index.js\"\n  }",
+          "supports": "Server configuration lacks test runner or test command definitions",
+          "source_type": "configuration"
+        },
+        {
+          "file": "client/package.json",
+          "line_start": 7,
+          "line_end": 14,
+          "snippet": "\"scripts\": {\n    \"dev\": \"vite --host\",\n    \"build\": \"vite build\",\n    \"lint\": \"oxlint\",\n    \"preview\": \"vite preview\",\n    \"cap:sync\": \"vite build && cap sync\",\n    \"cap:android\": \"vite build && cap add android && cap sync\",\n    \"cap:ios\": \"vite build && cap add ios && cap sync\"\n  }",
+          "supports": "Client configuration lacks test runner or automated testing suites",
+          "source_type": "configuration"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Implement an automated integration test framework (e.g. Vitest + Supertest) covering authentication flows, authorization checks (preventing IDOR regressions), and WebSocket event boundaries, and integrate into a CI pipeline.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "TESTSEC-001",
+        "TESTSEC-002",
+        "TESTSEC-006",
+        "TESTSEC-007"
+      ],
+      "evidence_refs": [
+        "evidence/exec-f4082e8aea34/TESTSEC-absence-of-security-regression-tests.json"
+      ],
+      "history": [
+        {
+          "at": "2026-11-01T00:30:19Z",
+          "event": "first_observed",
+          "execution_id": "exec-f4082e8aea34"
+        }
+      ]
+    }
+  ],
+  "remediations": [],
+  "approvals": [],
+  "history": [
+    {
+      "at": "2026-10-31T23:29:12Z",
+      "event": "audit_initialized",
+      "details": "Initialized audit; AI-agent instruction skills registered; ledger v0"
+    },
+    {
+      "at": "2026-10-31T23:29:15Z",
+      "event": "agent_skill_started",
+      "details": "reconnaissance assigned execution exec-5cbe933c2fb8"
+    },
+    {
+      "at": "2026-10-31T23:30:20Z",
+      "event": "agent_skill_result_recorded",
+      "details": "reconnaissance result persisted from exec-5cbe933c2fb8.json; execution_mode=ai_agent_source_review; completed_at=2026-10-31T23:29:30Z"
+    },
+    {
+      "at": "2026-10-31T23:54:36Z",
+      "event": "agent_skill_started",
+      "details": "threat-modeling assigned execution exec-598ec6a1cfe5"
+    },
+    {
+      "at": "2026-10-31T23:55:06Z",
+      "event": "agent_skill_result_recorded",
+      "details": "threat-modeling result persisted from exec-598ec6a1cfe5.json; execution_mode=ai_agent_source_review; completed_at=2026-10-31T23:55:00Z"
+    },
+    {
+      "at": "2026-10-31T23:55:44Z",
+      "event": "agent_skill_started",
+      "details": "authentication assigned execution exec-8e283be3dbc7"
+    },
+    {
+      "at": "2026-10-31T23:56:12Z",
+      "event": "agent_skill_result_recorded",
+      "details": "authentication result persisted from exec-8e283be3dbc7.json; execution_mode=ai_agent_source_review; completed_at=2026-10-31T23:55:40Z"
+    },
+    {
+      "at": "2026-10-31T23:56:58Z",
+      "event": "agent_skill_started",
+      "details": "session-security assigned execution exec-07a2059a9fce"
+    },
+    {
+      "at": "2026-10-31T23:57:26Z",
+      "event": "agent_skill_result_recorded",
+      "details": "session-security result persisted from exec-07a2059a9fce.json; execution_mode=ai_agent_source_review; completed_at=2026-10-31T23:57:00Z"
+    },
+    {
+      "at": "2026-10-31T23:58:10Z",
+      "event": "agent_skill_started",
+      "details": "authorization assigned execution exec-3cd4704cc727"
+    },
+    {
+      "at": "2026-10-31T23:58:42Z",
+      "event": "agent_skill_result_recorded",
+      "details": "authorization result persisted from exec-3cd4704cc727.json; execution_mode=ai_agent_source_review; completed_at=2026-10-31T23:58:15Z"
+    },
+    {
+      "at": "2026-10-31T23:59:05Z",
+      "event": "agent_skill_started",
+      "details": "api-security assigned execution exec-ca9e25b5f058"
+    },
+    {
+      "at": "2026-10-31T23:59:42Z",
+      "event": "agent_skill_result_recorded",
+      "details": "api-security result persisted from exec-ca9e25b5f058.json; execution_mode=ai_agent_source_review; completed_at=2026-10-31T23:59:10Z"
+    },
+    {
+      "at": "2026-11-01T00:00:35Z",
+      "event": "agent_skill_started",
+      "details": "websocket-realtime assigned execution exec-da3dde4ff1e3"
+    },
+    {
+      "at": "2026-11-01T00:01:09Z",
+      "event": "agent_skill_result_recorded",
+      "details": "websocket-realtime result persisted from exec-da3dde4ff1e3.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:00:35Z"
+    },
+    {
+      "at": "2026-11-01T00:02:07Z",
+      "event": "agent_skill_started",
+      "details": "crypto-secrets assigned execution exec-eb803fb063eb"
+    },
+    {
+      "at": "2026-11-01T00:02:45Z",
+      "event": "agent_skill_result_recorded",
+      "details": "crypto-secrets result persisted from exec-eb803fb063eb.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:02:00Z"
+    },
+    {
+      "at": "2026-11-01T00:16:47Z",
+      "event": "agent_skill_started",
+      "details": "input-security assigned execution exec-a4503fa75774"
+    },
+    {
+      "at": "2026-11-01T00:17:27Z",
+      "event": "agent_skill_result_recorded",
+      "details": "input-security result persisted from exec-a4503fa75774.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:16:50Z"
+    },
+    {
+      "at": "2026-11-01T00:18:03Z",
+      "event": "agent_skill_started",
+      "details": "data-security assigned execution exec-82e22d58f2f0"
+    },
+    {
+      "at": "2026-11-01T00:18:29Z",
+      "event": "agent_skill_result_recorded",
+      "details": "data-security result persisted from exec-82e22d58f2f0.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:18:10Z"
+    },
+    {
+      "at": "2026-11-01T00:19:17Z",
+      "event": "agent_skill_started",
+      "details": "dependency-security assigned execution exec-e8d1423e7b49"
+    },
+    {
+      "at": "2026-11-01T00:19:41Z",
+      "event": "agent_skill_result_recorded",
+      "details": "dependency-security result persisted from exec-e8d1423e7b49.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:19:15Z"
+    },
+    {
+      "at": "2026-11-01T00:20:03Z",
+      "event": "agent_skill_started",
+      "details": "infrastructure assigned execution exec-38c71c4ed4b4"
+    },
+    {
+      "at": "2026-11-01T00:20:27Z",
+      "event": "agent_skill_result_recorded",
+      "details": "infrastructure result persisted from exec-38c71c4ed4b4.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:20:00Z"
+    },
+    {
+      "at": "2026-11-01T00:21:38Z",
+      "event": "agent_skill_started",
+      "details": "business-logic assigned execution exec-2092100522c8"
+    },
+    {
+      "at": "2026-11-01T00:22:02Z",
+      "event": "agent_skill_result_recorded",
+      "details": "business-logic result persisted from exec-2092100522c8.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:21:30Z"
+    },
+    {
+      "at": "2026-11-01T00:22:27Z",
+      "event": "agent_skill_started",
+      "details": "file-security assigned execution exec-035d473ed4cb"
+    },
+    {
+      "at": "2026-11-01T00:22:44Z",
+      "event": "agent_skill_result_recorded",
+      "details": "file-security result persisted from exec-035d473ed4cb.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:22:20Z"
+    },
+    {
+      "at": "2026-11-01T00:23:06Z",
+      "event": "agent_skill_started",
+      "details": "frontend-security assigned execution exec-ee2ec9c28beb"
+    },
+    {
+      "at": "2026-11-01T00:23:30Z",
+      "event": "agent_skill_result_recorded",
+      "details": "frontend-security result persisted from exec-ee2ec9c28beb.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:23:00Z"
+    },
+    {
+      "at": "2026-11-01T00:24:26Z",
+      "event": "agent_skill_started",
+      "details": "mobile-client assigned execution exec-fe1c16237118"
+    },
+    {
+      "at": "2026-11-01T00:27:53Z",
+      "event": "agent_skill_result_recorded",
+      "details": "mobile-client result persisted from exec-fe1c16237118.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:28:00Z"
+    },
+    {
+      "at": "2026-11-01T00:28:06Z",
+      "event": "agent_skill_started",
+      "details": "third-party-integrations assigned execution exec-ad0430bc17fa"
+    },
+    {
+      "at": "2026-11-01T00:28:26Z",
+      "event": "agent_skill_result_recorded",
+      "details": "third-party-integrations result persisted from exec-ad0430bc17fa.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:28:30Z"
+    },
+    {
+      "at": "2026-11-01T00:28:38Z",
+      "event": "agent_skill_started",
+      "details": "availability assigned execution exec-ca9d1c47fd6c"
+    },
+    {
+      "at": "2026-11-01T00:29:01Z",
+      "event": "agent_skill_result_recorded",
+      "details": "availability result persisted from exec-ca9d1c47fd6c.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:29:00Z"
+    },
+    {
+      "at": "2026-11-01T00:29:18Z",
+      "event": "agent_skill_started",
+      "details": "logging-monitoring assigned execution exec-a1b4994c1883"
+    },
+    {
+      "at": "2026-11-01T00:29:38Z",
+      "event": "agent_skill_result_recorded",
+      "details": "logging-monitoring result persisted from exec-a1b4994c1883.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:29:30Z"
+    },
+    {
+      "at": "2026-11-01T00:29:49Z",
+      "event": "agent_skill_started",
+      "details": "security-testing assigned execution exec-f4082e8aea34"
+    },
+    {
+      "at": "2026-11-01T00:30:19Z",
+      "event": "agent_skill_result_recorded",
+      "details": "security-testing result persisted from exec-f4082e8aea34.json; execution_mode=ai_agent_source_review; completed_at=2026-11-01T00:30:30Z"
+    }
+  ],
+  "ledger_path": "security_audit_v0.md",
+  "created_at": "2026-10-31T23:29:12Z",
+  "updated_at": "2026-11-01T00:30:19Z"
+}

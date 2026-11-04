@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-3cd4704cc727",
+  "skill_id": "authorization",
+  "finding_id": "AUTHZ-idor-match-messages",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/routes/matches.js",
+      "line_start": 141,
+      "line_end": 144,
+      "snippet": "match = await Match.findOne({ id: matchId, userId }).lean();\n    if (!match) {\n      match = await Match.findOne({ id: matchId }).lean();\n    }",
+      "supports": "If user-scoped query returns null, the endpoint queries Match by id alone without ownership checks, returning private messages to unauthorized callers",
+      "source_type": "source_code"
+    }
+  ]
+}

@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import Badge from '../common/Badge';
 import CalibrationMeter from './CalibrationMeter';
-import { api } from '../../services/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchCandidates, recordSwipe } from '../../slices/candidatesSlice';
 import { X, Heart, Star, Sparkles, MapPin, CheckCircle, RotateCcw, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
+import { api } from '../../services/api';
+
 export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
+  const dispatch = useDispatch();
+  const reduxCandidates = useSelector((state) => state.candidates?.items) || [];
+  const reduxCalibration = useSelector((state) => state.candidates?.calibration);
+  const reduxLoading = useSelector((state) => state.candidates?.loading);
+
   const [candidates, setCandidates] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -20,11 +28,22 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
   const loadDeck = async () => {
     try {
       setLoading(true);
-      const res = await api.getCandidates();
-      setCandidates(res.candidates);
-      setCalibration(res.calibration);
+      const res = await dispatch(fetchCandidates()).unwrap();
+      if (res?.candidates) {
+        setCandidates(res.candidates);
+      }
+      if (res?.calibration) {
+        setCalibration(res.calibration);
+      }
     } catch (err) {
-      console.error('Failed to load swipe candidates:', err);
+      console.error('Failed to load swipe candidates via Redux:', err);
+      try {
+        const res = await api.getCandidates();
+        setCandidates(res.candidates);
+        setCalibration(res.calibration);
+      } catch (e) {
+        console.error('Failed fallback fetch:', e);
+      }
     } finally {
       setLoading(false);
     }
@@ -37,12 +56,18 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
     setSwipeAnimation(action === 'pass' ? 'left' : action === 'like' ? 'right' : 'up');
 
     try {
-      const res = await api.recordSwipe(currentCandidate.id, action);
-      if (res.calibration) {
+      let res;
+      try {
+        res = await dispatch(recordSwipe({ candidateId: currentCandidate.id, action })).unwrap();
+      } catch (e) {
+        res = await api.recordSwipe(currentCandidate.id, action);
+      }
+
+      if (res?.calibration) {
         setCalibration(res.calibration);
       }
 
-      if (res.match) {
+      if (res?.match) {
         setMatchedCandidate(res.match.candidate);
         confetti({
           particleCount: 70,
@@ -138,11 +163,12 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
               Mutual Spark!
             </h3>
             <p style={{ color: 'var(--muted)', fontSize: '0.95rem', lineHeight: 1.5, marginBottom: '20px' }}>
-              You and <strong>{matchedCandidate.name}</strong> both appreciate intentional connections. Your 1-week unhurried conversation window has unlocked! Connect deeply with no everyday phone distraction.
+              You and <strong>{matchedCandidate.name}</strong> both value intentional conversation. Your 7-day unhurried conversation window is now open.
             </p>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button
                 onClick={() => setMatchedCandidate(null)}
+                className="btn-press"
                 style={{
                   flex: 1,
                   padding: '12px',
@@ -154,13 +180,14 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                   cursor: 'pointer',
                 }}
               >
-                Keep Swiping
+                Continue Calibrating
               </button>
               <button
                 onClick={() => {
                   setMatchedCandidate(null);
                   onNavigateToMatches();
                 }}
+                className="btn-press"
                 style={{
                   flex: 1,
                   padding: '12px',
@@ -173,7 +200,7 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                   boxShadow: 'var(--shadow-lemon)',
                 }}
               >
-                Start Chatting
+                Say Hello
               </button>
             </div>
           </div>
@@ -257,22 +284,24 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
         </div>
       ) : (
         <div style={{ position: 'relative' }}>
-          {/* Main Swipeable Card */}
+          {/* Main Intentional Calibration Card */}
           <div
+            className="bento-card"
             style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '24px',
-              border: '1px solid #E5DFD5',
-              boxShadow: '0 12px 32px -4px rgba(26, 27, 32, 0.08)',
+              padding: 0,
+              backgroundColor: 'var(--surface)',
+              borderRadius: 'var(--r-card)',
+              border: '1px solid var(--border)',
+              boxShadow: 'var(--shadow-card)',
               overflow: 'hidden',
-              transition: 'transform 0.3s ease, opacity 0.3s ease',
+              transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease',
               transform:
                 swipeAnimation === 'left'
-                  ? 'translateX(-120px) rotate(-8deg)'
+                  ? 'translateX(-90px) rotate(-5deg)'
                   : swipeAnimation === 'right'
-                  ? 'translateX(120px) rotate(8deg)'
+                  ? 'translateX(90px) rotate(5deg)'
                   : swipeAnimation === 'up'
-                  ? 'translateY(-120px) scale(0.95)'
+                  ? 'translateY(-90px) scale(0.97)'
                   : 'none',
               opacity: swipeAnimation ? 0 : 1,
             }}
@@ -332,7 +361,7 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
             </div>
 
             {/* Card Body */}
-            <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 <Badge variant="clay">{currentCandidate.archetype}</Badge>
                 {currentCandidate.tags?.slice(0, 3).map((tag, i) => (
@@ -340,97 +369,96 @@ export default function SwipeDeck({ onNavigateToMatches, onNavigateToDuo }) {
                 ))}
               </div>
 
-              <p style={{ fontSize: '0.92rem', color: 'var(--ink)', lineHeight: 1.55 }}>
+              <p style={{ fontSize: '0.95rem', color: 'var(--ink)', lineHeight: 1.6, margin: 0 }}>
                 "{currentCandidate.bio}"
               </p>
             </div>
           </div>
 
-          {/* Action Controls */}
+          {/* Intentional Calibration Controls */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '20px',
+              gap: '16px',
               marginTop: '24px',
             }}
           >
-            {/* Pass */}
+            {/* Pass with Respect */}
             <button
               onClick={() => handleSwipe('pass')}
+              className="btn-press"
               style={{
-                width: '60px',
-                height: '60px',
-                borderRadius: '50%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '12px 20px',
+                borderRadius: 'var(--r-pill)',
                 backgroundColor: 'var(--surface)',
                 border: '1px solid var(--border)',
                 color: 'var(--muted)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                fontWeight: 600,
+                fontSize: '0.9rem',
                 cursor: 'pointer',
                 boxShadow: 'var(--shadow-card)',
-                transition: 'transform 0.15s ease',
               }}
-              title="Pass (Left Arrow)"
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.08)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              aria-label="Pass on this profile (Left arrow key)"
             >
-              <X size={26} />
+              <X size={18} />
+              <span>Pass</span>
             </button>
 
-            {/* Super Spark */}
+            {/* Deep Resonance */}
             <button
               onClick={() => handleSwipe('super_spark')}
+              className="btn-press"
               style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--lemon)',
-                color: 'var(--chip-text)',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                gap: '8px',
+                padding: '12px 20px',
+                borderRadius: 'var(--r-pill)',
+                backgroundColor: 'var(--tint)',
+                border: '1px solid var(--border)',
+                color: 'var(--chip-text)',
+                fontWeight: 600,
+                fontSize: '0.9rem',
                 cursor: 'pointer',
-                boxShadow: 'var(--shadow-lemon)',
-                transition: 'transform 0.15s ease',
               }}
-              title="Super Spark (Up Arrow)"
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.08)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              aria-label="Mark deep resonance (Up arrow key)"
             >
-              <Star size={24} fill="var(--lemon)" color="var(--chip-text)" />
+              <Star size={18} fill="var(--lemon)" color="var(--chip-text)" />
+              <span>Resonate</span>
             </button>
 
-            {/* Like */}
+            {/* Connect & Calibrate */}
             <button
               onClick={() => handleSwipe('like')}
+              className="btn-press"
               style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '50%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '12px 24px',
+                borderRadius: 'var(--r-pill)',
                 backgroundColor: 'var(--lemon)',
                 border: 'none',
                 color: 'var(--ink)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                fontWeight: 700,
+                fontSize: '0.95rem',
                 cursor: 'pointer',
                 boxShadow: 'var(--shadow-lemon)',
-                transition: 'transform 0.15s ease',
               }}
-              title="Like & Calibrate (Right Arrow)"
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.08)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+              aria-label="Connect with this profile and calibrate taste (Right arrow key)"
             >
-              <Heart size={28} fill="var(--ink)" color="var(--ink)" />
+              <Heart size={18} fill="var(--ink)" color="var(--ink)" />
+              <span>Connect</span>
             </button>
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '16px', color: 'var(--muted)', fontSize: '0.78rem' }}>
-            Keyboard controls: ← Pass &nbsp;•&nbsp; ↑ Super Spark &nbsp;•&nbsp; → Like
+          <div style={{ textAlign: 'center', marginTop: '16px', color: 'var(--muted)', fontSize: '0.8rem' }}>
+            Keyboard: ← Pass &nbsp;•&nbsp; ↑ Resonate &nbsp;•&nbsp; → Connect
           </div>
         </div>
       )}

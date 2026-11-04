@@ -1,0 +1,25 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-fe1c16237118",
+  "skill_id": "mobile-client",
+  "finding_id": "MOB-cleartext-and-insecure-backup",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "client/capacitor.config.json",
+      "line_start": 7,
+      "line_end": 10,
+      "snippet": "\"server\": {\n    \"androidScheme\": \"http\",\n    \"cleartext\": true\n  }",
+      "supports": "Capacitor server configuration permits cleartext HTTP network requests",
+      "source_type": "configuration"
+    },
+    {
+      "file": "client/android/app/src/main/AndroidManifest.xml",
+      "line_start": 6,
+      "line_end": 11,
+      "snippet": "android:allowBackup=\"true\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:label=\"@string/app_name\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"\n        android:supportsRtl=\"true\"\n        android:usesCleartextTraffic=\"true\"",
+      "supports": "AndroidManifest enables cleartext traffic and backup extraction of application data",
+      "source_type": "configuration"
+    }
+  ]
+}

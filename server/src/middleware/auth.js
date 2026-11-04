@@ -1,8 +1,20 @@
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 import { db } from '../config/db.js';
+import { logSecurityEvent } from '../utils/auditLogger.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';
+// Central JWT secret resolver
+export function getJwtSecret() {
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('FATAL: JWT_SECRET environment variable must be configured in production.');
+  }
+  return 'sparkduo_development_fallback_secret_key_2026';
+}
+
+const JWT_SECRET = getJwtSecret();
 
 /**
  * Middleware: Requires a valid JWT token
@@ -31,6 +43,7 @@ export async function requireAuth(req, res, next) {
     }
 
     if (!user) {
+      logSecurityEvent('AUTH_USER_NOT_FOUND', { ip: req.ip, userId: decoded.userId });
       return res.status(401).json({ error: 'Unauthorized: User not found or session expired' });
     }
 
@@ -38,6 +51,7 @@ export async function requireAuth(req, res, next) {
     req.userId = user.id || decoded.userId;
     next();
   } catch (err) {
+    logSecurityEvent('AUTH_TOKEN_REJECTED', { ip: req.ip, error: err.name });
     if (err.name === 'TokenExpiredError') {
       return res.status(401).json({ error: 'Session expired. Please log in again.' });
     }

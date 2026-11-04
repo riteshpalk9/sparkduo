@@ -7,7 +7,9 @@ import ProfileView from './components/profile/ProfileView';
 import OnboardingWizard from './components/onboarding/OnboardingWizard';
 import AuthModal from './components/auth/AuthModal';
 import Homepage from './components/home/Homepage';
-import { CallProvider } from './context/CallContext';
+
+import { useSelector, useDispatch } from 'react-redux';
+import { login, getMe, logout, setUser } from './slices/authSlice'; // Deprecated, using Redux
 import IncomingCallModal from './components/call/IncomingCallModal';
 import ActiveCallModal from './components/call/ActiveCallModal';
 import { api } from './services/api';
@@ -29,7 +31,9 @@ export default function App() {
     return 'matches';
   });
   const [mode, setMode] = useState('hybrid'); // 'hybrid' | 'duo_only'
-  const [user, setUser] = useState(null);
+  const dispatch = useDispatch();
+  const { user, token, isAuthenticated, loading: authLoading } = useSelector(state => state.auth);
+
   const [authChecking, setAuthChecking] = useState(() => {
     return typeof window !== 'undefined' && !!localStorage.getItem('sparkduo_token');
   });
@@ -51,7 +55,7 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     try {
       localStorage.setItem('sparkduo_theme', theme);
-    } catch (e) {}
+    } catch (e) { }
   }, [theme]);
 
   const handleToggleTheme = () => {
@@ -97,7 +101,7 @@ export default function App() {
   const loadUserData = async () => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
     if (!token) {
-      setUser(null);
+      dispatch(setUser(null));
       setAuthChecking(false);
       return;
     }
@@ -106,31 +110,31 @@ export default function App() {
       setAuthChecking(true);
       const res = await api.getMe();
       if (res?.user) {
-        setUser(res.user);
+        dispatch(setUser(res.user));
         try {
           localStorage.setItem('sparkduo_user', JSON.stringify(res.user));
-        } catch (e) {}
+        } catch (e) { }
         if (res.user.mode) setMode(res.user.mode);
         loadMatchesCount();
       } else {
         localStorage.removeItem('sparkduo_token');
         localStorage.removeItem('sparkduo_user');
-        setUser(null);
+        dispatch(setUser(null));
       }
     } catch (err) {
       localStorage.removeItem('sparkduo_token');
       localStorage.removeItem('sparkduo_user');
-      setUser(null);
+      dispatch(setUser(null));
     } finally {
       setAuthChecking(false);
     }
   };
 
   const handleAuthSuccess = (authUser, token) => {
-    setUser(authUser);
+    dispatch(setUser(authUser));
     try {
       localStorage.setItem('sparkduo_user', JSON.stringify(authUser));
-    } catch (e) {}
+    } catch (e) { }
     setIsAuthModalOpen(false);
     showToast(`Welcome back, ${authUser.name}!`);
     loadMatchesCount();
@@ -139,10 +143,10 @@ export default function App() {
   const handleLogout = async () => {
     try {
       await api.logout();
-    } catch (e) {}
+    } catch (e) { }
     localStorage.removeItem('sparkduo_token');
     localStorage.removeItem('sparkduo_user');
-    setUser(null);
+    dispatch(setUser(null));
     showToast('Signed out of SparkDuo.');
   };
 
@@ -227,17 +231,17 @@ export default function App() {
   }
 
   return (
-    <CallProvider currentUser={user}>
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--bg)',
-          color: 'var(--ink)',
-          transition: 'background-color 200ms ease, color 200ms ease',
-        }}
-      >
+
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: 'var(--bg)',
+        color: 'var(--ink)',
+        transition: 'background-color 200ms ease, color 200ms ease',
+      }}
+    >
       {/* Top Single Header: Handles both logged-in and logged-out states with theme changer */}
       <Navbar
         activeTab={activeTab}
@@ -314,182 +318,553 @@ export default function App() {
               />
             )}
 
-        {activeTab === 'duo' && (
-          <DuoComparisonView
-            onNavigateToMatches={() => setActiveTab('matches')}
-          />
-        )}
-
-        {activeTab === 'deck' && (
-          <div>
-            {mode === 'duo_only' ? (
-              <div
-                style={{
-                  maxWidth: '540px',
-                  margin: '60px auto',
-                  padding: '36px',
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: '24px',
-                  textAlign: 'center',
-                  border: '1px solid #E5DFD5',
-                }}
-              >
-                <div
-                  style={{
-                    width: '56px',
-                    height: '56px',
-                    borderRadius: '50%',
-                    backgroundColor: 'rgba(80, 114, 85, 0.1)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 16px',
-                    color: '#507255',
-                  }}
-                >
-                  <ShieldCheck size={28} />
-                </div>
-                <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.5rem', color: '#1A1B20' }}>
-                  Swipe Deck is Paused
-                </h3>
-                <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
-                  You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. You can change your operating mode at any time in your Profile settings.
-                </p>
-                <button
-                  onClick={() => setActiveTab('profile')}
-                  style={{
-                    marginTop: '20px',
-                    padding: '12px 24px',
-                    borderRadius: 'var(--r-pill)',
-                    backgroundColor: 'var(--lemon)',
-                    color: 'var(--ink)',
-                    border: 'none',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    boxShadow: 'var(--shadow-lemon)',
-                  }}
-                >
-                  Manage in Profile
-                </button>
-              </div>
-            ) : (
-              <SwipeDeck
+            {activeTab === 'duo' && (
+              <DuoComparisonView
                 onNavigateToMatches={() => setActiveTab('matches')}
-                onNavigateToDuo={() => setActiveTab('duo')}
               />
             )}
-          </div>
-        )}
 
-        {(activeTab === 'matches' || activeTab === 'chat') && (
-          <MatchesView
-            onNavigateToDuo={() => setActiveTab('duo')}
-            onNavigateToDeck={() => setActiveTab('deck')}
-            resetTrigger={chatResetTrigger}
-            onChatOpenChange={setIsChatOpenOnMobile}
-            currentUser={user}
-          />
-        )}
+            {activeTab === 'deck' && (
+              <div>
+                {mode === 'duo_only' ? (
+                  <div
+                    style={{
+                      maxWidth: '540px',
+                      margin: '60px auto',
+                      padding: '36px',
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '24px',
+                      textAlign: 'center',
+                      border: '1px solid #E5DFD5',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: '50%',
+                        backgroundColor: 'rgba(80, 114, 85, 0.1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        margin: '0 auto 16px',
+                        color: '#507255',
+                      }}
+                    >
+                      <ShieldCheck size={28} />
+                    </div>
+                    <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.5rem', color: '#1A1B20' }}>
+                      Swipe Deck is Paused
+                    </h3>
+                    <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
+                      You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. You can change your operating mode at any time in your Profile settings.
+                    </p>
+                    <button
+                      onClick={() => setActiveTab('profile')}
+                      style={{
+                        marginTop: '20px',
+                        padding: '12px 24px',
+                        borderRadius: 'var(--r-pill)',
+                        backgroundColor: 'var(--lemon)',
+                        color: 'var(--ink)',
+                        border: 'none',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        boxShadow: 'var(--shadow-lemon)',
+                      }}
+                    >
+                      Manage in Profile
+                    </button>
+                  </div>
+                ) : (
+                  <SwipeDeck
+                    onNavigateToMatches={() => setActiveTab('matches')}
+                    onNavigateToDuo={() => setActiveTab('duo')}
+                  />
+                )}
+              </div>
+            )}
 
-        {activeTab === 'profile' && (
-          <ProfileView
-            mode={mode}
-            onToggleMode={handleToggleMode}
-            user={user}
-            onUserUpdate={(updatedUser) => {
-              setUser(updatedUser);
-              try {
-                localStorage.setItem('sparkduo_user', JSON.stringify(updatedUser));
-              } catch (e) {}
-            }}
-          />
-        )}
+            {(activeTab === 'matches' || activeTab === 'chat') && (
+              <MatchesView
+                onNavigateToDuo={() => setActiveTab('duo')}
+                onNavigateToDeck={() => setActiveTab('deck')}
+                resetTrigger={chatResetTrigger}
+                onChatOpenChange={setIsChatOpenOnMobile}
+                currentUser={user}
+              />
+            )}
 
-        {activeTab === 'onboarding' && (
-          <OnboardingWizard
-            onComplete={() => {
-              setActiveTab('duo');
-              loadUserData();
-            }}
-          />
-        )}
+            {activeTab === 'profile' && (
+              <ProfileView
+                mode={mode}
+                onToggleMode={handleToggleMode}
+                user={user}
+                onUserUpdate={(updatedUser) => {
+                  setUser(updatedUser);
+                  try {
+                    localStorage.setItem('sparkduo_user', JSON.stringify(updatedUser));
+                  } catch (e) { }
+                }}
+              />
+            )}
+
+            {activeTab === 'onboarding' && (
+              <OnboardingWizard
+                onComplete={() => {
+                  setActiveTab('duo');
+                  loadUserData();
+                }}
+              />
+            )}
           </>
         )}
       </main>
 
-      {/* Footer: Rendered ONLY below the Homepage, not below app tabs after login */}
+      {/* Footer: Redesigned based on Formulo-style layout with Brand Logo, Tagline, Socials, Multi-Column Links, Copyright & Location */}
       {(!user || activeTab === 'home') && (
         <footer
           style={{
             borderTop: '1px solid var(--border)',
             backgroundColor: 'var(--surface)',
-            padding: user ? '36px 20px 84px' : '40px 20px 40px',
-            textAlign: 'center',
-            fontSize: '0.84rem',
+            padding: user ? '56px 24px 96px' : '64px 24px 44px',
             color: 'var(--muted)',
             transition: 'background-color 200ms ease, border-color 200ms ease',
           }}
         >
-          <div style={{ maxWidth: '1080px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '14px', alignItems: 'center' }}>
-            {/* Brand Row */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--font-headline)', fontSize: '1.2rem', color: 'var(--ink)', fontWeight: 800 }}>
-              <img src="/logo/sparkduo_logo.png" alt="SparkDuo" style={{ width: '26px', height: '26px', borderRadius: '7px', objectFit: 'contain' }} />
-              <span>SparkDuo</span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontWeight: 600 }}>
-                • 1-Week Intentional Dating ($N=2$)
-              </span>
-            </div>
+          <div style={{ maxWidth: '1120px', margin: '0 auto' }}>
+            {/* Main Footer Row: Brand/Tagline/Socials on Left, 2-3 Columns on Right */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
+                flexWrap: 'wrap',
+                gap: '40px',
+                paddingBottom: '48px',
+              }}
+            >
+              {/* ── LEFT SECTION: Logo, Tagline & Socials ── */}
+              <div style={{ maxWidth: '360px' }}>
+                {/* Logo + Name + Subtitle */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                  <img
+                    src="/logo/sparkduo_logo.png"
+                    alt="SparkDuo"
+                    style={{ width: '40px', height: '40px', borderRadius: '10px', objectFit: 'contain' }}
+                  />
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-headline)',
+                        fontSize: '1.55rem',
+                        fontWeight: 800,
+                        color: 'var(--ink)',
+                        letterSpacing: '-0.02em',
+                        lineHeight: 1,
+                        display: 'block',
+                      }}
+                    >
+                      SparkDuo
+                    </span>
+                    <div
+                      style={{
+                        fontSize: '0.72rem',
+                        letterSpacing: '0.09em',
+                        textTransform: 'uppercase',
+                        color: 'var(--muted)',
+                        fontWeight: 600,
+                        lineHeight: 1,
+                        marginTop: '4px',
+                      }}
+                    >
+                      Intentional Dating
+                    </div>
+                  </div>
+                </div>
 
-            <p style={{ margin: 0, maxWidth: '640px', lineHeight: 1.5, color: 'var(--muted)' }}>
-              Fewer, better choices. 1-week intentional rhythm. Zero everyday phone distraction. Curated 2-choice introductions designed for real human connection.
-            </p>
-
-            {/* Nav & Legal Links */}
-            <div style={{ display: 'flex', gap: '18px', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: '4px' }}>
-              {user ? (
-                <button
-                  onClick={() => setActiveTab('onboarding')}
-                  style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
-                >
-                  Re-run Onboarding
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setIsRegisterInitial(false);
-                    setIsAuthModalOpen(true);
+                {/* Tagline */}
+                <p
+                  style={{
+                    margin: '0 0 24px',
+                    fontSize: '15px',
+                    color: 'var(--muted)',
+                    lineHeight: 1.6,
                   }}
-                  style={{ background: 'none', border: 'none', color: 'var(--partner)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700 }}
                 >
-                  Sign In
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  if (user) {
-                    setActiveTab('home');
-                  } else {
-                    window.location.hash = 'manifesto';
-                  }
+                  Two handpicked introductions every Sunday. One week to decide. Zero everyday phone distractions. The intentional dating standard.
+                </p>
+
+                {/* Social Buttons: Filled dark circular pills (matching Formulo style) */}
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  {/* Instagram */}
+                  <a
+                    href="https://instagram.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Instagram"
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: '#171614',
+                      color: '#F4EFE2',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textDecoration: 'none',
+                      transition: 'transform 140ms ease, background-color 140ms ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.backgroundColor = 'var(--partner)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.backgroundColor = '#171614';
+                    }}
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  </a>
+
+                  {/* LinkedIn */}
+                  <a
+                    href="https://linkedin.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: '#171614',
+                      color: '#F4EFE2',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textDecoration: 'none',
+                      transition: 'transform 140ms ease, background-color 140ms ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.backgroundColor = 'var(--partner)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.backgroundColor = '#171614';
+                    }}
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                      <rect width="4" height="12" x="2" y="9" />
+                      <circle cx="4" cy="4" r="2" />
+                    </svg>
+                  </a>
+
+                  {/* X / Twitter */}
+                  <a
+                    href="https://x.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="X (formerly Twitter)"
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: '#171614',
+                      color: '#F4EFE2',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textDecoration: 'none',
+                      transition: 'transform 140ms ease, background-color 140ms ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.backgroundColor = 'var(--partner)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.backgroundColor = '#171614';
+                    }}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                  </a>
+
+                  {/* Email / Support */}
+                  <a
+                    href="mailto:hello@sparkduo.com"
+                    aria-label="Email Support"
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: '#171614',
+                      color: '#F4EFE2',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textDecoration: 'none',
+                      transition: 'transform 140ms ease, background-color 140ms ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.backgroundColor = 'var(--partner)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.backgroundColor = '#171614';
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              {/* ── RIGHT SECTION: 2-3 Columns ── */}
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '56px',
+                  flexWrap: 'wrap',
+                  minWidth: '280px',
                 }}
-                style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 500 }}
               >
-                Our Manifesto
-              </button>
-              <a href="/safety.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-                Safety Guidelines
-              </a>
-              <a href="/privacy.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-                Privacy Pledge & Policy
-              </a>
-              <a href="/terms.html" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)', textDecoration: 'none' }}>
-                Terms of Service
-              </a>
+                {/* Column 1: COMPANY */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: '130px' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-headline)',
+                      fontWeight: 800,
+                      fontSize: '15px',
+                      letterSpacing: '0.04em',
+                      color: 'var(--ink)',
+                      textTransform: 'uppercase',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Company
+                  </span>
+                  <a
+                    href="#manifesto"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.getElementById('manifesto');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Our Manifesto
+                  </a>
+                  <a
+                    href="#paradox"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.getElementById('paradox');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    The N=2 Science
+                  </a>
+                  <a
+                    href="#problem"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.getElementById('problem');
+                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Why It's Broken
+                  </a>
+                  <a
+                    href="mailto:contact@sparkduo.com"
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Contact Us
+                  </a>
+                </div>
+
+                {/* Column 2: ABOUT & LEGAL */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: '130px' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-headline)',
+                      fontWeight: 800,
+                      fontSize: '15px',
+                      letterSpacing: '0.04em',
+                      color: 'var(--ink)',
+                      textTransform: 'uppercase',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    About
+                  </span>
+                  <a
+                    href="/terms.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Terms & Conditions
+                  </a>
+                  <a
+                    href="/privacy.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Privacy Policy
+                  </a>
+                  <a
+                    href="/safety.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Safety Guidelines
+                  </a>
+                  <a
+                    href="mailto:support@sparkduo.com"
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Help & Support
+                  </a>
+                </div>
+
+                {/* Column 3: GET STARTED */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: '130px' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-headline)',
+                      fontWeight: 800,
+                      fontSize: '15px',
+                      letterSpacing: '0.04em',
+                      color: 'var(--ink)',
+                      textTransform: 'uppercase',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Experience
+                  </span>
+                  {user ? (
+                    <>
+                      <button
+                        onClick={() => setActiveTab('onboarding')}
+                        style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', color: 'var(--partner)', cursor: 'pointer', fontSize: '15px', fontWeight: 600 }}
+                      >
+                        Re-run Onboarding
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('duo')}
+                        style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', color: 'var(--muted)', cursor: 'pointer', fontSize: '15px', transition: 'color 140ms ease' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                      >
+                        My Sunday Duo
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => {
+                          setIsRegisterInitial(true);
+                          setIsAuthModalOpen(true);
+                        }}
+                        style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', color: 'var(--partner)', cursor: 'pointer', fontSize: '15px', fontWeight: 600 }}
+                      >
+                        Create Account
+                      </button>
+                      <button
+                        onClick={() => {
+                          setIsRegisterInitial(false);
+                          setIsAuthModalOpen(true);
+                        }}
+                        style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', color: 'var(--muted)', cursor: 'pointer', fontSize: '15px', transition: 'color 140ms ease' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                      >
+                        Sign In
+                      </button>
+                    </>
+                  )}
+                  <a
+                    href="#drop-preview"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.scrollTo({ top: 380, behavior: 'smooth' });
+                    }}
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Sunday Drop Preview
+                  </a>
+                </div>
+              </div>
             </div>
 
-            {/* Copyright Notice */}
-            <div style={{ fontSize: '0.78rem', color: 'var(--muted)', opacity: 0.85, marginTop: '6px' }}>
-              © 2026 SparkDuo Inc. All rights reserved. • The Intentional Dating Standard ($N=2$)
+            {/* ── LOWEST BOTTOM BAR: Copyright & Delhi Location (Matching Formulo style) ── */}
+            <div
+              style={{
+                borderTop: '1px solid var(--border)',
+                paddingTop: '32px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '8px',
+                textAlign: 'center',
+              }}
+            >
+              {/* Copyright Line */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  color: 'var(--ink)',
+                }}
+              >
+                <span>COPYRIGHT © 2026 SPARKDUO INC. ALL RIGHTS RESERVED</span>
+                <span style={{ color: 'var(--partner)', fontSize: '15px' }}>●</span>
+              </div>
+
+              {/* Version & Delhi Location */}
+              <div style={{ fontSize: '13.5px', color: 'var(--muted)', lineHeight: 1.6 }}>
+                <div>Version: 1.0.0</div>
+                <div>Connaught Place, New Delhi, Delhi, 110001, India</div>
+              </div>
             </div>
           </div>
         </footer>
@@ -508,6 +883,6 @@ export default function App() {
       <IncomingCallModal />
       <ActiveCallModal />
     </div>
-  </CallProvider>
+
   );
 }

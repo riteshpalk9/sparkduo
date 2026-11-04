@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-da3dde4ff1e3",
+  "skill_id": "websocket-realtime",
+  "finding_id": "WS-unauthorized-room-join",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/services/socketService.js",
+      "line_start": 54,
+      "line_end": 58,
+      "snippet": "socket.on('match:join', ({ matchId }) => {\n  if (matchId) {\n    socket.join(`match_${matchId}`);\n  }\n});",
+      "supports": "Clients can join any match room without membership or ownership verification",
+      "source_type": "source_code"
+    }
+  ]
+}

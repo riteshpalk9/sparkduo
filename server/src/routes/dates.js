@@ -1,4 +1,5 @@
 import express from 'express';
+import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { Match } from '../models/index.js';
@@ -26,6 +27,27 @@ async function findMatch(matchId, userId) {
 /**
  * GET /api/dates/:matchId
  * Returns date activities for this candidate and user's current ranking status
+ */
+/**
+ * @openapi
+ * /api/dates/{matchId}:
+ *   get:
+ *     tags:
+ *       - Dates
+ *     summary: Get date activities for a match
+ *     parameters:
+ *       - in: path
+ *         name: matchId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Date activities and ranking info
+ *       404:
+ *         description: Match not found
  */
 router.get('/:matchId', optionalAuth, async (req, res) => {
   const { matchId } = req.params;

@@ -1,0 +1,118 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-f4082e8aea34",
+  "skill_id": "security-testing",
+  "skill_version": "0.3.0",
+  "execution_status": "completed_with_findings",
+  "execution_mode": "ai_agent_source_review",
+  "completed_at": "2026-11-01T00:30:30Z",
+  "limitations": [
+    "No test runner or suites are installed; evaluation is based on package configurations and repository file tree."
+  ],
+  "summary": {
+    "total": 7,
+    "passed": 1,
+    "failed": 6,
+    "inconclusive": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "checks": [
+    {
+      "check_id": "TESTSEC-001",
+      "title": "Identify existing security-focused automated tests",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "No unit, integration, or security-focused test files exist anywhere in the repository.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "TESTSEC-002",
+      "title": "Check coverage of authentication and authorization boundaries",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "No automated test suites exist to verify JWT token enforcement or IDOR authorization boundaries.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "TESTSEC-003",
+      "title": "Check input-validation and injection regression coverage",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "No regression tests exist to validate input sanitization or payload constraints.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "TESTSEC-004",
+      "title": "Check business workflow and race-condition test coverage",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "No tests exist to assert mutual consent, duo selection validity, or concurrent matching behavior.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "TESTSEC-005",
+      "title": "Review test fixtures for secrets and production data",
+      "outcome": "passed",
+      "method": "static_code_inspection",
+      "details": "No test fixtures or mock directories exist containing leaked production secrets.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "TESTSEC-006",
+      "title": "Review CI execution and failure enforcement",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "No continuous integration (CI) pipeline or automated security regression gate is configured.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "TESTSEC-007",
+      "title": "Identify high-risk controls lacking repeatable tests",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "All core security controls (IDOR authorization, WebSocket room verification, rate-limiting) lack repeatable automated tests.",
+      "check_type": "security_control"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "TESTSEC-absence-of-security-regression-tests",
+      "title": "Complete Absence of Automated Security and Authorization Regression Testing",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/package.json",
+      "description": "The project lacks any automated test infrastructure, security test suites, or CI regression testing. Critical authorization boundaries (e.g. IDOR on /api/matches/:matchId/messages), token validation logic, and WebSocket room join authorization have zero automated test coverage.",
+      "impact": "Code modifications and refactors can inadvertently introduce or reintroduce severe security vulnerabilities without regression alerts.",
+      "evidence": [
+        {
+          "file": "server/package.json",
+          "line_start": 6,
+          "line_end": 9,
+          "snippet": "\"scripts\": {\n    \"start\": \"node src/index.js\",\n    \"dev\": \"node --watch src/index.js\"\n  }",
+          "supports": "Server configuration lacks test runner or test command definitions",
+          "source_type": "configuration"
+        },
+        {
+          "file": "client/package.json",
+          "line_start": 7,
+          "line_end": 14,
+          "snippet": "\"scripts\": {\n    \"dev\": \"vite --host\",\n    \"build\": \"vite build\",\n    \"lint\": \"oxlint\",\n    \"preview\": \"vite preview\",\n    \"cap:sync\": \"vite build && cap sync\",\n    \"cap:android\": \"vite build && cap add android && cap sync\",\n    \"cap:ios\": \"vite build && cap add ios && cap sync\"\n  }",
+          "supports": "Client configuration lacks test runner or automated testing suites",
+          "source_type": "configuration"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Implement an automated integration test framework (e.g. Vitest + Supertest) covering authentication flows, authorization checks (preventing IDOR regressions), and WebSocket event boundaries, and integrate into a CI pipeline.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "TESTSEC-001",
+        "TESTSEC-002",
+        "TESTSEC-006",
+        "TESTSEC-007"
+      ]
+    }
+  ]
+}

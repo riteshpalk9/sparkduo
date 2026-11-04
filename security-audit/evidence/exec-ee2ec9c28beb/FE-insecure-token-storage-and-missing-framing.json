@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ee2ec9c28beb",
+  "skill_id": "frontend-security",
+  "finding_id": "FE-insecure-token-storage-and-missing-framing",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "client/src/services/api.js",
+      "line_start": 32,
+      "line_end": 33,
+      "snippet": "const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;\nconst authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};",
+      "supports": "JWT is read from and written to browser localStorage without HttpOnly protection",
+      "source_type": "source_code"
+    }
+  ]
+}

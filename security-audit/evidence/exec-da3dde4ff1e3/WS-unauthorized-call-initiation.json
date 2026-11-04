@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-da3dde4ff1e3",
+  "skill_id": "websocket-realtime",
+  "finding_id": "WS-unauthorized-call-initiation",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/services/socketService.js",
+      "line_start": 69,
+      "line_end": 75,
+      "snippet": "socket.on('call:initiate', async (data) => {\n  const { matchId, calleeId, callType, callerInfo } = data;\n  socket.join(`call_${matchId}`);\n  activeCalls.set(matchId, { callerId: userId, calleeId, callType });",
+      "supports": "Call initiation registers and broadcasts incoming call payload without checking match validity",
+      "source_type": "source_code"
+    }
+  ]
+}

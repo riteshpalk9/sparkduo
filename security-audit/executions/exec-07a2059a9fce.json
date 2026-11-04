@@ -1,0 +1,128 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-07a2059a9fce",
+  "skill_id": "session-security",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 6,
+    "passed": 1,
+    "failed": 1,
+    "inconclusive": 2,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 2
+  },
+  "checks": [
+    {
+      "check_id": "SESS-001",
+      "title": "Session/token generation and entropy",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "JWT signing in server/src/middleware/auth.js utilizes a hardcoded fallback string when process.env.JWT_SECRET is undefined, enabling offline token generation.",
+      "evidence_refs": [
+        "server/src/middleware/auth.js:5"
+      ]
+    },
+    {
+      "check_id": "SESS-002",
+      "title": "Cookie flags and browser storage",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Client stores JWTs in browser localStorage ('sparkduo_token') instead of secure, HttpOnly cookies, exposing tokens to potential XSS exfiltration.",
+      "evidence_refs": [
+        "client/src/services/api.js:32"
+      ]
+    },
+    {
+      "check_id": "SESS-003",
+      "title": "Token expiry, rotation and refresh",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "JWT tokens are generated with an explicit expiration timeframe ('7d') and expiration validation is verified on incoming requests via jsonwebtoken library.",
+      "evidence_refs": [
+        "server/src/middleware/auth.js:84-87",
+        "server/src/middleware/auth.js:41-43"
+      ]
+    },
+    {
+      "check_id": "SESS-004",
+      "title": "Logout, revocation and session invalidation",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Logout is handled client-side by deleting local storage keys; no server-side token revocation or blocklist mechanism exists to invalidate tokens before expiration.",
+      "evidence_refs": [
+        "client/src/services/api.js:32"
+      ]
+    },
+    {
+      "check_id": "SESS-005",
+      "title": "CSRF protections for cookie-authenticated actions",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "API relies strictly on Bearer tokens passed via the Authorization header rather than browser cookies, making traditional ambient-cookie CSRF attacks not applicable.",
+      "evidence_refs": [
+        "server/src/middleware/auth.js:12-18",
+        "client/src/services/api.js:33"
+      ]
+    },
+    {
+      "check_id": "SESS-006",
+      "title": "Concurrent sessions and device/session management",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Concurrent session limits and active device listings are not implemented in the application.",
+      "evidence_refs": [
+        "server/src/models/User.js:1-68"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "SESS-hardcoded-jwt-secret",
+      "finding_type": "vulnerability",
+      "title": "Hardcoded JWT Secret Fallback Enables Token Forgery",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/middleware/auth.js",
+      "description": "server/src/middleware/auth.js defines a fallback hardcoded secret string ('sparkduo_super_secret_jwt_key_2026_dev_prod') when process.env.JWT_SECRET is unset. An attacker with access to this public repository can sign custom JWT tokens with arbitrary user IDs and completely bypass authentication.",
+      "impact": "Complete authentication bypass and full account takeover if the application is deployed without explicit environment variable configuration.",
+      "evidence": [
+        {
+          "file": "server/src/middleware/auth.js",
+          "line_start": 5,
+          "line_end": 5,
+          "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';",
+          "supports": "A static predictable fallback string is used when process.env.JWT_SECRET is missing, allowing offline token forging",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce that server startup fails immediately if process.env.JWT_SECRET is undefined, preventing execution with default or predictable secret keys.",
+      "related_check_ids": [
+        "SESS-001"
+      ]
+    }
+  ],
+  "limitations": [
+    "Token revocation testing limited to source analysis of middleware and route handlers.",
+    "No active token brute forcing was performed."
+  ],
+  "files_reviewed": [
+    "server/src/middleware/auth.js",
+    "client/src/services/api.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-10-31T23:57:00Z"
+}

@@ -1,0 +1,132 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-eb803fb063eb",
+  "skill_id": "crypto-secrets",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 6,
+    "passed": 2,
+    "failed": 2,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 1
+  },
+  "checks": [
+    {
+      "check_id": "CRYPTO-001",
+      "title": "Hardcoded secrets and accidental credential commits",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Hardcoded fallback JWT secret is present in socketService.js and static demo password check is present in auth.js.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:6",
+        "server/src/routes/auth.js:109"
+      ]
+    },
+    {
+      "check_id": "CRYPTO-002",
+      "title": "Secret loading, storage, rotation and access scope",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Application falls back to insecure default strings rather than halting startup when critical cryptographic keys are missing from the environment.",
+      "evidence_refs": [
+        "server/src/middleware/auth.js:5",
+        "server/src/services/socketService.js:6"
+      ]
+    },
+    {
+      "check_id": "CRYPTO-003",
+      "title": "Cryptographic algorithms, modes and key sizes",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Uses standard bcrypt for password hashing and HMAC-SHA256 for JSON Web Tokens.",
+      "evidence_refs": [
+        "server/src/models/User.js:74-75",
+        "server/src/middleware/auth.js:76-87"
+      ]
+    },
+    {
+      "check_id": "CRYPTO-004",
+      "title": "Randomness, tokens, nonces and password hashing",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Password salting utilizes bcrypt.genSalt(10) with adaptive work factor.",
+      "evidence_refs": [
+        "server/src/models/User.js:74"
+      ]
+    },
+    {
+      "check_id": "CRYPTO-005",
+      "title": "Certificate validation and TLS usage",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Node.js HTTP server listens over plain HTTP without native TLS, requiring an upstream reverse proxy (e.g. Nginx, Cloudflare) for transport encryption.",
+      "evidence_refs": [
+        "server/src/index.js:64-70"
+      ]
+    },
+    {
+      "check_id": "CRYPTO-006",
+      "title": "Key separation, derivation and lifecycle management",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Application does not perform multi-tier key derivation (KDF) or envelope encryption.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "CRYPTO-hardcoded-secret-and-demo-password",
+      "finding_type": "vulnerability",
+      "title": "Hardcoded Secret Fallback and Static Demo Password Present in Repository Code",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/services/socketService.js",
+      "description": "server/src/services/socketService.js:6 duplicates the hardcoded fallback JWT_SECRET string ('sparkduo_super_secret_jwt_key_2026_dev_prod'), and server/src/routes/auth.js:109 embeds a plaintext demo password check ('Demo@123') directly in application logic.",
+      "impact": "Enables unauthorized access, token forgery across WebSocket sessions, and credential compromise if code is exposed.",
+      "evidence": [
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 6,
+          "line_end": 6,
+          "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';",
+          "supports": "Hardcoded secret duplicated in socket service",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Extract all secrets into environment variables without fallback values in source code, and remove hardcoded password strings.",
+      "related_check_ids": [
+        "CRYPTO-001",
+        "CRYPTO-002"
+      ]
+    }
+  ],
+  "limitations": [
+    ".env contents were excluded from inspection per framework rules.",
+    "No external key vault was audited."
+  ],
+  "files_reviewed": [
+    "server/src/services/socketService.js",
+    "server/src/middleware/auth.js",
+    "server/src/routes/auth.js",
+    "server/src/models/User.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-11-01T00:02:00Z"
+}

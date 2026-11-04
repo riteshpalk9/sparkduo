@@ -1,0 +1,25 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-a1b4994c1883",
+  "skill_id": "logging-monitoring",
+  "finding_id": "LOG-absence-of-security-audit-logging",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/index.js",
+      "line_start": 32,
+      "line_end": 32,
+      "snippet": "app.use(morgan('dev'));",
+      "supports": "Logging is limited to generic HTTP verb outputs in dev format without security metadata",
+      "source_type": "source_code"
+    },
+    {
+      "file": "server/src/routes/auth.js",
+      "line_start": 82,
+      "line_end": 85,
+      "snippet": "if (!user) {\n  return res.status(401).json({ error: 'Invalid credentials' });\n}",
+      "supports": "Failed authentication events return error responses without recording security log audit entries",
+      "source_type": "source_code"
+    }
+  ]
+}

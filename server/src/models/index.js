@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { User } from './User.js';
 import { Candidate } from './Candidate.js';
 import { Match } from './Match.js';
@@ -5,6 +6,9 @@ import { Message } from './Message.js';
 import { DuoDrop } from './DuoDrop.js';
 import { Swipe } from './Swipe.js';
 import { SEED_CANDIDATES } from '../data/seedCandidates.js';
+
+// Disable command buffering so offline/local fallback activates instantly without 30s connection timeout
+mongoose.set('bufferCommands', false);
 
 export { User, Candidate, Match, Message, DuoDrop, Swipe };
 

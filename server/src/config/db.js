@@ -71,7 +71,7 @@ class DataStore {
 
   save() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.data, null, 2), 'utf-8');
+      fs.writeFileSync(DATA_FILE, JSON.stringify(this.data, null, 2), { encoding: 'utf-8', mode: 0o600 });
     } catch (err) {
       console.warn('Could not write data-store.json to disk:', err.message);
     }
@@ -158,6 +158,11 @@ class DataStore {
     const list = this.data.matches || [];
     // Only return matches belonging to this user
     return list.filter(m => (m.userId || 'usr_john_doe') === userId);
+  }
+
+  getMatch(matchId) {
+    const list = this.data.matches || [];
+    return list.find(m => m.id === matchId) || null;
   }
 
   addMatch(match, userId = 'usr_john_doe') {

@@ -1,0 +1,140 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-3cd4704cc727",
+  "skill_id": "authorization",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 7,
+    "passed": 1,
+    "failed": 2,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 3
+  },
+  "checks": [
+    {
+      "check_id": "AUTHZ-001",
+      "title": "Server-side authorization enforcement",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Routes in server/src/routes/matches.js rely on optionalAuth and default unauthenticated requests to mock user 'usr_john_doe' instead of enforcing strict mandatory authentication.",
+      "evidence_refs": [
+        "server/src/routes/matches.js:36-37",
+        "server/src/routes/matches.js:125-127"
+      ]
+    },
+    {
+      "check_id": "AUTHZ-002",
+      "title": "Object-level access control / IDOR",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "GET /api/matches/:matchId/messages and POST /api/matches/:matchId/messages fall back to searching Match records without verifying the authenticated user is a participant in the match.",
+      "evidence_refs": [
+        "server/src/routes/matches.js:141-144",
+        "server/src/routes/matches.js:221-224"
+      ]
+    },
+    {
+      "check_id": "AUTHZ-003",
+      "title": "Function-level and role-based access control",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Application is single-tier without role-based administrative tiers or function-level permission matrices.",
+      "evidence_refs": [
+        "server/src/models/User.js:1-68"
+      ]
+    },
+    {
+      "check_id": "AUTHZ-004",
+      "title": "Tenant and organization isolation",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Multi-tenant architecture is not present in this application.",
+      "evidence_refs": [
+        "server/src/models/index.js:1-25"
+      ]
+    },
+    {
+      "check_id": "AUTHZ-005",
+      "title": "Ownership checks and mass assignment",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Profile updates in server/src/routes/profile.js modify user profiles based on the session userId.",
+      "evidence_refs": [
+        "server/src/routes/profile.js:15-45"
+      ]
+    },
+    {
+      "check_id": "AUTHZ-006",
+      "title": "Privilege escalation and default permissions",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "All user accounts possess homogeneous consumer-dating permissions; no privilege escalation paths exist.",
+      "evidence_refs": [
+        "server/src/models/User.js:1-68"
+      ]
+    },
+    {
+      "check_id": "AUTHZ-007",
+      "title": "Authorization consistency across alternate interfaces",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Socket.io real-time chat interface accepts matchId in send_message events without independently querying database ownership.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:45-75"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "AUTHZ-idor-match-messages",
+      "finding_type": "vulnerability",
+      "title": "Broken Object-Level Authorization (IDOR) Exposes Private Match Messages",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/matches.js",
+      "description": "In server/src/routes/matches.js, the GET /:matchId/messages and POST /:matchId/messages routes use optionalAuth middleware instead of requireAuth, and fallback to Match.findOne({ id: matchId }) without filtering by the authenticated user's ID. An attacker can supply any matchId parameter to read private transcripts between arbitrary daters or inject messages into their conversation.",
+      "impact": "Unauthorized access and disclosure of private dating messages, candidate profiles, and date rankings across all application users.",
+      "evidence": [
+        {
+          "file": "server/src/routes/matches.js",
+          "line_start": 141,
+          "line_end": 144,
+          "snippet": "match = await Match.findOne({ id: matchId, userId }).lean();\n    if (!match) {\n      match = await Match.findOne({ id: matchId }).lean();\n    }",
+          "supports": "If user-scoped query returns null, the endpoint queries Match by id alone without ownership checks, returning private messages to unauthorized callers",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce requireAuth on all /api/matches routes and strictly require that the match record contains the authenticated req.userId as either the primary user or the matched candidate before returning messages or accepting new posts.",
+      "related_check_ids": [
+        "AUTHZ-001",
+        "AUTHZ-002"
+      ]
+    }
+  ],
+  "limitations": [
+    "Read-only static code review only; no active injection or unauthorized cross-account token calls were dispatched."
+  ],
+  "files_reviewed": [
+    "server/src/routes/matches.js",
+    "server/src/routes/profile.js",
+    "server/src/services/socketService.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-10-31T23:58:15Z"
+}

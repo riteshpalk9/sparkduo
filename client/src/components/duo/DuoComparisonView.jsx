@@ -77,10 +77,10 @@ export default function DuoComparisonView({ onNavigateToMatches }) {
       <div style={{ textAlign: 'center', padding: '80px 20px', color: 'var(--muted)' }}>
         <Sparkles size={32} color="var(--partner)" style={{ animation: 'spin 3s linear infinite', margin: '0 auto 16px' }} />
         <h3 style={{ fontFamily: 'var(--font-headline)', fontSize: '1.4rem', color: 'var(--ink)' }}>
-          Curating Your 1-Week Duo Drop...
+          Curating Your Weekly Duo...
         </h3>
-        <p style={{ marginTop: '8px', fontSize: '0.9rem' }}>
-          Evaluating 5-dimension compatibility and weekly contrast equilibrium.
+        <p style={{ marginTop: '8px', fontSize: '0.9rem', color: 'var(--muted)' }}>
+          Finding two people who share what matters to you.
         </p>
       </div>
     );

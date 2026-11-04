@@ -1,0 +1,204 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ca9e25b5f058",
+  "skill_id": "api-security",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 8,
+    "passed": 2,
+    "failed": 4,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 1
+  },
+  "checks": [
+    {
+      "check_id": "API-001",
+      "title": "Endpoint inventory and consistent access controls",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Access control is inconsistently applied across API endpoints, with several core endpoints using optionalAuth rather than requireAuth.",
+      "evidence_refs": [
+        "server/src/routes/matches.js:36",
+        "server/src/routes/matches.js:125"
+      ]
+    },
+    {
+      "check_id": "API-002",
+      "title": "HTTP methods, content types and status handling",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "REST endpoints utilize proper HTTP verbs (GET, POST, PUT) and return JSON payloads with standard status codes (200, 201, 400, 401, 404, 500).",
+      "evidence_refs": [
+        "server/src/index.js:31",
+        "server/src/routes/auth.js:12-68"
+      ]
+    },
+    {
+      "check_id": "API-003",
+      "title": "Request schema validation and property allowlists",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Request bodies rely on manual procedural validation rather than a centralized schema validation library such as Zod or Joi.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:14-23"
+      ]
+    },
+    {
+      "check_id": "API-004",
+      "title": "Pagination, filtering, sorting and query controls",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Candidate lists and active matches return bounded query sets tailored to daily drops and match limits.",
+      "evidence_refs": [
+        "server/src/routes/candidates.js:10-35"
+      ]
+    },
+    {
+      "check_id": "API-005",
+      "title": "CORS and cross-origin policy",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "CORS middleware is initialized with a wildcard origin allowing any origin to submit requests to the API.",
+      "evidence_refs": [
+        "server/src/index.js:27-30"
+      ]
+    },
+    {
+      "check_id": "API-006",
+      "title": "API versioning, deprecated routes and debug endpoints",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Unauthenticated test/demo login endpoint is exposed on /api/auth/demo-login.",
+      "evidence_refs": [
+        "server/src/routes/auth.js:132-150"
+      ]
+    },
+    {
+      "check_id": "API-007",
+      "title": "GraphQL-specific depth, complexity and resolver controls",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "The application does not expose a GraphQL API surface.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    },
+    {
+      "check_id": "API-008",
+      "title": "Error responses and information disclosure",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "The central Express error handler includes err.message directly in 500 response bodies.",
+      "evidence_refs": [
+        "server/src/index.js:56-62"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "API-cors-wildcard",
+      "finding_type": "vulnerability",
+      "title": "Permissive Global Wildcard CORS Policy",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "server/src/index.js configures cors middleware with origin: '*', allowing web pages on any external domain to make requests to the backend API.",
+      "impact": "Enables cross-origin read and mutation capabilities from arbitrary domains when clients interact with the API.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 27,
+          "line_end": 30,
+          "snippet": "app.use(cors({\n  origin: '*',\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']\n}));",
+          "supports": "Wildcard origin '*' is configured across all API routes",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Restrict CORS origins to authorized frontend domains specified via environment variable (e.g. process.env.ALLOWED_ORIGINS) rather than using a wildcard.",
+      "related_check_ids": [
+        "API-005"
+      ]
+    },
+    {
+      "finding_id": "API-unauthenticated-demo-endpoint",
+      "finding_type": "vulnerability",
+      "title": "Unauthenticated Demo Login Route Issues Valid Production JWTs",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/auth.js",
+      "description": "The /api/auth/demo-login endpoint unconditionally returns a valid, signed JWT for user 'usr_john_doe' without requiring credentials.",
+      "impact": "Allows any unauthenticated user to obtain legitimate session credentials and interact with user resources without authentication.",
+      "evidence": [
+        {
+          "file": "server/src/routes/auth.js",
+          "line_start": 132,
+          "line_end": 150,
+          "snippet": "router.post('/demo-login', async (req, res) => {\n  let user = await User.findOne({ email: 'john.doe@sparkduo.app' });\n  // ...\n  const token = generateToken(user);\n  res.json({ success: true, token, user: userJson });\n});",
+          "supports": "Unauthenticated endpoint issues signed JWT without requiring a password or secret",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Disable or remove the demo-login endpoint in production environments, or protect it behind strict environment gating (e.g. process.env.NODE_ENV !== 'production').",
+      "related_check_ids": [
+        "API-001",
+        "API-006"
+      ]
+    },
+    {
+      "finding_id": "API-error-message-disclosure",
+      "finding_type": "vulnerability",
+      "title": "Central Error Handler Reflects Raw Exception Messages",
+      "severity": "low",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "server/src/index.js implements a central error handler that includes err.message directly in 500 JSON responses.",
+      "impact": "Leaking database exception details, query parameters, or file paths assists attackers in fingerprinting backend architecture and debugging injection vectors.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 56,
+          "line_end": 62,
+          "snippet": "app.use((err, req, res, next) => {\n  console.error('SparkDuo Server Error:', err);\n  res.status(500).json({\n    error: 'Internal Server Error',\n    message: err.message\n  });\n});",
+          "supports": "Raw error message string is reflected back to the HTTP client on unhandled exceptions",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Sanitize production error responses to return generic messages (e.g. 'An unexpected error occurred') while logging detailed diagnostics only to secure server logs.",
+      "related_check_ids": [
+        "API-008"
+      ]
+    }
+  ],
+  "limitations": [
+    "Dynamic fuzzing and active payload injection were not conducted per read-only audit rules."
+  ],
+  "files_reviewed": [
+    "server/src/index.js",
+    "server/src/routes/auth.js",
+    "server/src/routes/matches.js",
+    "server/src/routes/candidates.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-10-31T23:59:10Z"
+}

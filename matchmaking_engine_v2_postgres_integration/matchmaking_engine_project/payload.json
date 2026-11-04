@@ -1,0 +1,34 @@
+{
+  "requester": {
+    "user_id": "user1",
+    "age": 30,
+    "gender": "female",
+    "interested_in_genders": ["male"],
+    "min_preferred_age": 25,
+    "max_preferred_age": 40,
+    "attributes": {},
+    "preferences": {},
+    "max_distance_km": null,
+    "distance_mode": "flexible",
+    "blocked_user_ids": [],
+    "dealbreakers": {},
+    "active": true
+  },
+  "candidate": {
+    "user_id": "user2",
+    "age": 32,
+    "gender": "male",
+    "interested_in_genders": ["female"],
+    "min_preferred_age": 20,
+    "max_preferred_age": 45,
+    "attributes": {},
+    "preferences": {},
+    "max_distance_km": null,
+    "distance_mode": "flexible",
+    "blocked_user_ids": [],
+    "dealbreakers": {},
+    "active": true
+  },
+  "distance_km": null,
+  "calibration_factor": null
+}

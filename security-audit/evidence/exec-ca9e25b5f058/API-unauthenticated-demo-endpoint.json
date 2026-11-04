@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ca9e25b5f058",
+  "skill_id": "api-security",
+  "finding_id": "API-unauthenticated-demo-endpoint",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/routes/auth.js",
+      "line_start": 132,
+      "line_end": 150,
+      "snippet": "router.post('/demo-login', async (req, res) => {\n  let user = await User.findOne({ email: 'john.doe@sparkduo.app' });\n  // ...\n  const token = generateToken(user);\n  res.json({ success: true, token, user: userJson });\n});",
+      "supports": "Unauthenticated endpoint issues signed JWT without requiring a password or secret",
+      "source_type": "source_code"
+    }
+  ]
+}

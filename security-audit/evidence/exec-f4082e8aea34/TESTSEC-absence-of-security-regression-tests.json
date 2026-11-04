@@ -1,0 +1,25 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-f4082e8aea34",
+  "skill_id": "security-testing",
+  "finding_id": "TESTSEC-absence-of-security-regression-tests",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/package.json",
+      "line_start": 6,
+      "line_end": 9,
+      "snippet": "\"scripts\": {\n    \"start\": \"node src/index.js\",\n    \"dev\": \"node --watch src/index.js\"\n  }",
+      "supports": "Server configuration lacks test runner or test command definitions",
+      "source_type": "configuration"
+    },
+    {
+      "file": "client/package.json",
+      "line_start": 7,
+      "line_end": 14,
+      "snippet": "\"scripts\": {\n    \"dev\": \"vite --host\",\n    \"build\": \"vite build\",\n    \"lint\": \"oxlint\",\n    \"preview\": \"vite preview\",\n    \"cap:sync\": \"vite build && cap sync\",\n    \"cap:android\": \"vite build && cap add android && cap sync\",\n    \"cap:ios\": \"vite build && cap add ios && cap sync\"\n  }",
+      "supports": "Client configuration lacks test runner or automated testing suites",
+      "source_type": "configuration"
+    }
+  ]
+}

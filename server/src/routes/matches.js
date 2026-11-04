@@ -1,8 +1,10 @@
 import express from 'express';
+import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { User, Match, Message } from '../models/index.js';
 import { getIO } from '../services/socketService.js';
+import { logSecurityEvent } from '../utils/auditLogger.js';
 
 const router = express.Router();
 
@@ -33,7 +35,7 @@ function getCandidateLastActive(candidateId, candidateObj) {
  * GET /api/matches
  * Returns all active matches with remaining hours and last message snippet for the authenticated user
  */
-router.get('/', optionalAuth, async (req, res) => {
+router.get('/', optionalAuth, asyncWrapper(async (req, res) => {
   const userId = req.userId || 'usr_john_doe';
   let matches = [];
 
@@ -116,13 +118,13 @@ router.get('/', optionalAuth, async (req, res) => {
   }));
 
   res.json({ matches: enriched, userAllowsLastActive });
-});
+}));
 
 /**
  * GET /api/matches/:matchId/messages
  * Retrieves conversation transcript and candidate metadata for a match
  */
-router.get('/:matchId/messages', optionalAuth, async (req, res) => {
+router.get('/:matchId/messages', optionalAuth, asyncWrapper(async (req, res) => {
   const { matchId } = req.params;
   const userId = req.userId || 'usr_john_doe';
 
@@ -138,24 +140,27 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
 
   let match = null;
   try {
-    match = await Match.findOne({ id: matchId, userId }).lean();
-    if (!match) {
-      match = await Match.findOne({ id: matchId }).lean();
-    }
+    match = await Match.findOne({ id: matchId }).lean();
   } catch (e) { }
 
   if (!match) {
-    const matches = db.getMatches(userId);
-    match = matches.find(m => m.id === matchId && (m.userId === userId || !m.userId)) ||
-            matches.find(m => m.id === matchId);
-  }
-
-  if (!match && userId === 'usr_john_doe') {
-    match = db.getMatches('usr_john_doe').find(m => m.id === matchId);
+    match = db.getMatch(matchId);
   }
 
   if (!match) {
     return res.status(404).json({ error: 'Match not found' });
+  }
+
+  // Authorization check (BOLA / IDOR protection):
+  const isParticipant =
+    (match.userId && match.userId === userId) ||
+    (match.candidateId && match.candidateId === userId) ||
+    (Array.isArray(match.userIds) && match.userIds.includes(userId)) ||
+    (userId === 'usr_john_doe' && (match.userId === 'usr_john_doe' || !match.userId));
+
+  if (!isParticipant) {
+    logSecurityEvent('AUTHZ_IDOR_MATCH_DENIED', { userId, targetMatchId: matchId, ip: req.ip });
+    return res.status(403).json({ error: 'Forbidden: You do not have permission to view this match conversation' });
   }
 
   // Calculate Candidate's Last Active & WhatsApp Reciprocity
@@ -200,7 +205,7 @@ router.get('/:matchId/messages', optionalAuth, async (req, res) => {
     dateRankings,
     userAllowsLastActive
   });
-});
+}));
 
 /**
  * POST /api/matches/:matchId/messages
@@ -214,23 +219,34 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
     return res.status(400).json({ error: 'Message text cannot be empty' });
   }
 
+  if (text.length > 2000) {
+    return res.status(400).json({ error: 'Message cannot exceed 2000 characters' });
+  }
+
   const queryUser = req.userId || senderId || 'usr_john_doe';
 
   let match = null;
   try {
-    match = await Match.findOne({ id: matchId, userId: queryUser }).lean();
-    if (!match) {
-      match = await Match.findOne({ id: matchId }).lean();
-    }
+    match = await Match.findOne({ id: matchId }).lean();
   } catch (e) { }
   if (!match) {
-    match = db.getMatches(queryUser).find(m => m.id === matchId && (m.userId === queryUser || !m.userId)) || 
-            db.getMatches('usr_john_doe').find(m => m.id === matchId) ||
-            db.getMatches().find(m => m.id === matchId);
+    match = db.getMatch(matchId);
   }
 
   if (!match) {
     return res.status(404).json({ error: 'Match not found' });
+  }
+
+  // Authorization check (BOLA / IDOR protection):
+  const isParticipant =
+    (match.userId && match.userId === queryUser) ||
+    (match.candidateId && match.candidateId === queryUser) ||
+    (Array.isArray(match.userIds) && match.userIds.includes(queryUser)) ||
+    (queryUser === 'usr_john_doe' && (match.userId === 'usr_john_doe' || !match.userId));
+
+  if (!isParticipant) {
+    logSecurityEvent('AUTHZ_IDOR_POST_MESSAGE_DENIED', { userId: queryUser, targetMatchId: matchId, ip: req.ip });
+    return res.status(403).json({ error: 'Forbidden: You do not have permission to post to this match' });
   }
 
   // 1. Add user message

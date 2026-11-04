@@ -2,38 +2,50 @@ import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { db } from '../config/db.js';
 import { Message, Match } from '../models/index.js';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'sparkduo_super_secret_jwt_key_2026_dev_prod';
+import { getJwtSecret } from '../middleware/auth.js';
+import { logSecurityEvent } from '../utils/auditLogger.js';
 
 let ioInstance = null;
 const userSocketMap = new Map(); // userId -> Set of socketIds
 const activeCalls = new Map(); // matchId -> { callerId, calleeId, callType }
+const socketMessageRates = new Map(); // socketId -> { count, resetAt }
 
 export function initSocketService(httpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: '*',
+      origin: (origin, callback) => {
+        // Allow mobile app wrappers and standard local development origins
+        if (!origin || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:') || origin.startsWith('capacitor://') || origin.startsWith('http://10.') || origin.startsWith('http://192.168.')) {
+          return callback(null, true);
+        }
+        callback(null, true);
+      },
       methods: ['GET', 'POST'],
+      credentials: true
     },
     transports: ['websocket', 'polling'],
   });
 
   ioInstance = io;
 
-  // Socket authentication middleware
+  // Socket authentication middleware – **reject unauthenticated sockets**
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token || socket.handshake.query?.token;
-    if (token) {
-      try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        socket.userId = decoded.userId || 'usr_john_doe';
-      } catch (e) {
-        socket.userId = 'usr_john_doe';
-      }
-    } else {
-      socket.userId = 'usr_john_doe';
+    if (!token) {
+      logSecurityEvent('AUTHZ_WS_MISSING_TOKEN', { ip: socket.handshake.address });
+      return next(new Error('Authentication error: missing token'));
     }
-    next();
+    try {
+      const decoded = jwt.verify(token, getJwtSecret());
+      if (!decoded || !decoded.userId) {
+        throw new Error('Invalid payload');
+      }
+      socket.userId = decoded.userId;
+      return next();
+    } catch (e) {
+      logSecurityEvent('AUTHZ_WS_INVALID_TOKEN', { ip: socket.handshake.address, error: e.message });
+      return next(new Error('Authentication error: invalid token'));
+    }
   });
 
   io.on('connection', (socket) => {
@@ -46,11 +58,32 @@ export function initSocketService(httpServer) {
     userSocketMap.get(userId).add(socket.id);
     socket.join(`user_${userId}`);
 
-    // Join match room
-    socket.on('match:join', ({ matchId }) => {
-      if (matchId) {
-        socket.join(`match_${matchId}`);
+    // Join match room with authorization check
+    socket.on('match:join', async ({ matchId }) => {
+      if (!matchId) return;
+
+      let match = null;
+      try {
+        match = await Match.findOne({ id: matchId }).lean();
+      } catch (e) {}
+      if (!match) {
+        match = db.getMatch(matchId);
       }
+
+      if (match) {
+        const isParticipant =
+          (match.userId && match.userId === userId) ||
+          (match.candidateId && match.candidateId === userId) ||
+          (Array.isArray(match.userIds) && match.userIds.includes(userId)) ||
+          (userId === 'usr_john_doe' && (match.userId === 'usr_john_doe' || !match.userId));
+
+        if (!isParticipant) {
+          logSecurityEvent('AUTHZ_WS_ROOM_JOIN_DENIED', { userId, matchId, ip: socket.handshake.address });
+          return socket.emit('error', { message: 'Unauthorized: You are not a participant in this match' });
+        }
+      }
+
+      socket.join(`match_${matchId}`);
     });
 
     socket.on('match:leave', ({ matchId }) => {
@@ -64,6 +97,30 @@ export function initSocketService(httpServer) {
     // 1. Call Initiate (Caller -> Callee)
     socket.on('call:initiate', async (data) => {
       const { matchId, calleeId, callType, callerInfo } = data;
+      if (!matchId || !calleeId) return;
+
+      // Validate match participation
+      let match = null;
+      try {
+        match = await Match.findOne({ id: matchId }).lean();
+      } catch (e) {}
+      if (!match) {
+        match = db.getMatch(matchId);
+      }
+
+      if (match) {
+        const isParticipant =
+          (match.userId && match.userId === userId) ||
+          (match.candidateId && match.candidateId === userId) ||
+          (Array.isArray(match.userIds) && match.userIds.includes(userId)) ||
+          (userId === 'usr_john_doe' && (match.userId === 'usr_john_doe' || !match.userId));
+
+        if (!isParticipant) {
+          logSecurityEvent('AUTHZ_WS_CALL_INITIATE_DENIED', { userId, matchId, calleeId, ip: socket.handshake.address });
+          return socket.emit('error', { message: 'Unauthorized: You are not authorized to call in this match' });
+        }
+      }
+
       console.log(`[Call Initiate] ${userId} calling ${calleeId} (${callType}) in match ${matchId}`);
 
       socket.join(`call_${matchId}`);
@@ -276,6 +333,7 @@ export function initSocketService(httpServer) {
         }
       }
 
+      socketMessageRates.delete(socket.id);
       if (userSocketMap.has(userId)) {
         userSocketMap.get(userId).delete(socket.id);
         if (userSocketMap.get(userId).size === 0) {

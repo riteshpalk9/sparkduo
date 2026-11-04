@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-e8d1423e7b49",
+  "skill_id": "dependency-security",
+  "finding_id": "DEP-vite-dev-server-vulnerabilities",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "client/package.json",
+      "line_start": 31,
+      "line_end": 31,
+      "snippet": "\"vite\": \"^5.4.21\"",
+      "supports": "client/package.json pins Vite to a version vulnerable to path traversal and dev server exploitation",
+      "source_type": "dependency_advisory"
+    }
+  ]
+}

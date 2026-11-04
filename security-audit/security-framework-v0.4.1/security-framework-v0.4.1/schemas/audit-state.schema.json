@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/security-framework/audit-state.schema.json",
+  "title": "Security Audit State",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "audit_id",
+    "project",
+    "framework",
+    "configuration",
+    "status",
+    "progress",
+    "skills",
+    "findings",
+    "remediations",
+    "approvals",
+    "history",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "audit_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name",
+        "root"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "root": {
+          "type": "string"
+        },
+        "profile_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "technology_stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "profile_status": {
+          "enum": [
+            "unknown",
+            "in_progress",
+            "completed",
+            "needs_update",
+            "updated_from_reconnaissance"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "framework": {
+      "type": "object",
+      "required": [
+        "version",
+        "skill_versions"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "skill_versions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "required": [
+        "mode",
+        "scope",
+        "authorized_targets",
+        "permissions"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "full",
+            "guided",
+            "targeted",
+            "resume",
+            "retest",
+            "change_based"
+          ]
+        },
+        "scope": {
+          "type": "string"
+        },
+        "authorized_targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "permissions": {
+          "type": "object"
+        },
+        "execution_policy": {
+          "type": "object",
+          "properties": {
+            "default_execution_mode": {
+              "enum": [
+                "ai_agent_source_review",
+                "static_analysis_tool",
+                "dynamic_test_authorized"
+              ]
+            },
+            "active_testing_authorized": {
+              "type": "boolean"
+            },
+            "remediation_requires_approval": {
+              "type": "boolean"
+            },
+            "mock_results_count_as_coverage": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "created",
+        "discovering",
+        "planned",
+        "running",
+        "consolidating",
+        "awaiting_remediation_decision",
+        "remediating",
+        "retesting",
+        "reporting",
+        "paused",
+        "blocked",
+        "failed",
+        "completed",
+        "completed_with_limitations"
+      ]
+    },
+    "progress": {
+      "type": "object"
+    },
+    "skills": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "remediations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": true
+}

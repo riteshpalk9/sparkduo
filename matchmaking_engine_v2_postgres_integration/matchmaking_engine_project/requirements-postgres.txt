@@ -1,0 +1,2 @@
+# Optional PostgreSQL adapter dependency. The standalone scoring engine uses only stdlib.
+psycopg[binary]>=3.2,<4

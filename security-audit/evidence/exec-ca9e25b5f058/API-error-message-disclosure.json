@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ca9e25b5f058",
+  "skill_id": "api-security",
+  "finding_id": "API-error-message-disclosure",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/index.js",
+      "line_start": 56,
+      "line_end": 62,
+      "snippet": "app.use((err, req, res, next) => {\n  console.error('SparkDuo Server Error:', err);\n  res.status(500).json({\n    error: 'Internal Server Error',\n    message: err.message\n  });\n});",
+      "supports": "Raw error message string is reflected back to the HTTP client on unhandled exceptions",
+      "source_type": "source_code"
+    }
+  ]
+}

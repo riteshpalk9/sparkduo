@@ -1,0 +1,160 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-a4503fa75774",
+  "skill_id": "input-security",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 9,
+    "passed": 3,
+    "failed": 1,
+    "inconclusive": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 5
+  },
+  "checks": [
+    {
+      "check_id": "INP-001",
+      "title": "SQL/NoSQL/ORM injection",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Database interactions use Mongoose model methods with schema casting and parameterized object queries without raw string concatenation.",
+      "evidence_refs": [
+        "server/src/models/User.js:6-17",
+        "server/src/routes/matches.js:51"
+      ]
+    },
+    {
+      "check_id": "INP-002",
+      "title": "OS command and argument injection",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "No child process execution or system command execution APIs are utilized.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    },
+    {
+      "check_id": "INP-003",
+      "title": "Cross-site scripting and output encoding",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Client-side React 19.3.1 JSX enforces automatic contextual HTML escaping; no dangerouslySetInnerHTML sinks exist.",
+      "evidence_refs": [
+        "client/src/components/matches/ChatWindow.jsx:1-80"
+      ]
+    },
+    {
+      "check_id": "INP-004",
+      "title": "Server-side request forgery",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Backend does not issue outbound HTTP requests based on user-controllable URLs.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    },
+    {
+      "check_id": "INP-005",
+      "title": "Path traversal and unsafe file/path construction",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "Application routes do not read or write filesystem paths based on client-supplied parameters.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    },
+    {
+      "check_id": "INP-006",
+      "title": "Template, expression and deserialization injection",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "No server-side template engines or unsafe object deserialization functions are present.",
+      "evidence_refs": [
+        "server/src/index.js:1-70"
+      ]
+    },
+    {
+      "check_id": "INP-007",
+      "title": "XML external entities and parser hardening",
+      "check_type": "security_control",
+      "outcome": "not_applicable",
+      "method": "static_analysis",
+      "details": "No XML parsers or endpoints exist in the application (JSON exclusively).",
+      "evidence_refs": [
+        "server/src/index.js:31"
+      ]
+    },
+    {
+      "check_id": "INP-008",
+      "title": "Header, log and response splitting",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Standard Express headers are used without custom CRLF-vulnerable header writing.",
+      "evidence_refs": [
+        "server/src/index.js:27-33"
+      ]
+    },
+    {
+      "check_id": "INP-009",
+      "title": "Validation of type, length, range and canonicalization",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "POST /api/matches/:matchId/messages verifies that message text is not empty but enforces no maximum character bound.",
+      "evidence_refs": [
+        "server/src/routes/matches.js:213-215"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "INP-unbounded-message-payload",
+      "finding_type": "vulnerability",
+      "title": "Unbounded Message Text Length Allows Database and Memory Bloat",
+      "severity": "low",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/routes/matches.js",
+      "description": "POST /api/matches/:matchId/messages verifies that req.body.text is not empty, but enforces no maximum string length bound. Callers can submit multi-megabyte text payloads, consuming disproportionate database storage and heap memory.",
+      "impact": "Storage exhaustion and potential denial of service if oversized messages are repeatedly submitted.",
+      "evidence": [
+        {
+          "file": "server/src/routes/matches.js",
+          "line_start": 213,
+          "line_end": 215,
+          "snippet": "if (!text || !text.trim()) {\n  return res.status(400).json({ error: 'Message text cannot be empty' });\n}",
+          "supports": "Message validation only checks for presence, lacking any maximum character constraint",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Enforce a reasonable upper bound on message length (e.g. max 2000 characters) in route validation.",
+      "related_check_ids": [
+        "INP-009"
+      ]
+    }
+  ],
+  "limitations": [
+    "No active SQL/NoSQL fuzzing payloads were dispatched against live database endpoints per read-only constraints."
+  ],
+  "files_reviewed": [
+    "server/src/routes/matches.js",
+    "server/src/routes/auth.js",
+    "server/src/models/User.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-11-01T00:16:50Z"
+}

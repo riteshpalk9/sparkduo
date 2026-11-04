@@ -1,0 +1,139 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-82e22d58f2f0",
+  "skill_id": "data-security",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 7,
+    "passed": 3,
+    "failed": 2,
+    "inconclusive": 2,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "checks": [
+    {
+      "check_id": "DATA-001",
+      "title": "Sensitive data inventory and minimization",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "User password hashes are omitted from default queries and serialized JSON models via select: false and toJSON() in User.js.",
+      "evidence_refs": [
+        "server/src/models/User.js:14-17",
+        "server/src/models/User.js:89-93"
+      ]
+    },
+    {
+      "check_id": "DATA-002",
+      "title": "Access control at data/query layer",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Data storage layer provides direct access methods that do not enforce row-level tenant or user boundaries independently of API route logic.",
+      "evidence_refs": [
+        "server/src/config/db.js:18-60"
+      ]
+    },
+    {
+      "check_id": "DATA-003",
+      "title": "Encryption in transit and at rest",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Database connection configuration accepts connection string URIs directly without enforcing mandatory TLS query parameters.",
+      "evidence_refs": [
+        "server/src/config/db.js:1-12"
+      ]
+    },
+    {
+      "check_id": "DATA-004",
+      "title": "Retention, deletion and lifecycle handling",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "No automated data retention limits, account deletion workflows, or data export endpoints are implemented in the API.",
+      "evidence_refs": [
+        "server/src/routes/profile.js:1-60"
+      ]
+    },
+    {
+      "check_id": "DATA-005",
+      "title": "PII exposure in API responses and exports",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Endpoints return user profile fields relevant to matchmaking; credentials and internal session state are not exposed.",
+      "evidence_refs": [
+        "server/src/routes/profile.js:10-40"
+      ]
+    },
+    {
+      "check_id": "DATA-006",
+      "title": "Backups, logs, analytics and secondary copies",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Morgan logging is configured in dev mode logging HTTP status codes without recording sensitive request bodies.",
+      "evidence_refs": [
+        "server/src/index.js:32"
+      ]
+    },
+    {
+      "check_id": "DATA-007",
+      "title": "Database permissions and connection security",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Fallback database layer serializes user profiles, matches, and messages to an unencrypted JSON file in the project directory.",
+      "evidence_refs": [
+        "server/src/config/db.js:16"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "DATA-plaintext-local-datastore",
+      "finding_type": "vulnerability",
+      "title": "Unencrypted Local JSON File Fallback Stores Application Data in Repository Directory",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/config/db.js",
+      "description": "server/src/config/db.js implements an automatic fallback persistent store that writes daters, messages, matches, and preferences directly to a plaintext JSON file (server/data-store.json). If deployed in this mode or committed to source control, sensitive personal dating information and communication transcripts are stored unencrypted on disk.",
+      "impact": "Local or repository exposure of daters' personal profiles, message logs, and location preferences.",
+      "evidence": [
+        {
+          "file": "server/src/config/db.js",
+          "line_start": 14,
+          "line_end": 16,
+          "snippet": "const __filename = fileURLToPath(import.meta.url);\nconst __dirname = path.dirname(__filename);\nconst DATA_FILE = path.join(__dirname, '../../data-store.json');",
+          "supports": "Fallback database persists user profiles and messages into an unencrypted local JSON file",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Ensure data-store.json is added to .gitignore, and disallow fallback file storage in staging and production environments by requiring a valid managed database connection.",
+      "related_check_ids": [
+        "DATA-002",
+        "DATA-007"
+      ]
+    }
+  ],
+  "limitations": [
+    "Production database cluster configuration and encryption-at-rest keys were not accessible for inspection."
+  ],
+  "files_reviewed": [
+    "server/src/config/db.js",
+    "server/src/models/User.js",
+    "server/src/routes/profile.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-11-01T00:18:10Z"
+}

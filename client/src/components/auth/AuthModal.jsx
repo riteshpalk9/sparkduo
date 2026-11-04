@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { api } from '../../services/api';
+import { useAuth } from '../../hooks/useAuth';
+
 import { Sparkles, Mail, Lock, User, MapPin, Briefcase, X, ArrowRight, Eye, EyeOff, ShieldCheck, Heart } from 'lucide-react';
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = true, initialIsRegister = false }) {
+  const { login, demoLogin, register } = useAuth();
   const [isRegister, setIsRegister] = useState(initialIsRegister);
 
   React.useEffect(() => {
@@ -49,16 +51,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
       if (isRegister) {
         if (!name.trim()) throw new Error('Please enter your name');
         if (password.length < 6) throw new Error('Password must be at least 6 characters');
-        res = await api.register({
-          email,
-          password,
-          name,
-          age: Number(age),
-          profession,
-          location,
-        });
+        res = await dispatch(register({ email, password, name, age: Number(age), profession, location })).unwrap();
       } else {
-        res = await api.login(email, password);
+        res = await dispatch(login({ email, password })).unwrap();
       }
 
       if (res.token) {
@@ -79,7 +74,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
     setError(null);
     setLoading(true);
     try {
-      const res = await api.demoLogin();
+      const res = await dispatch(demoLogin()).unwrap();
       if (res.token) {
         localStorage.setItem('sparkduo_token', res.token);
         if (onAuthSuccess) {

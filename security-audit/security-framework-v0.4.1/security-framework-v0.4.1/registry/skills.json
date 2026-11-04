@@ -1,0 +1,315 @@
+{
+  "registry_version": "0.4.1",
+  "skills": [
+    {
+      "id": "reconnaissance",
+      "name": "Project Reconnaissance",
+      "version": "0.3.0",
+      "path": "skills/reconnaissance/SKILL.md",
+      "required": true,
+      "dependencies": [],
+      "applicability": "all_projects",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "discovery"
+    },
+    {
+      "id": "authentication",
+      "name": "Authentication Security",
+      "version": "0.3.0",
+      "path": "skills/authentication/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_authentication_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "authorization",
+      "name": "Authorization and Access Control",
+      "version": "0.3.0",
+      "path": "skills/authorization/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_protected_assets_or_roles_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "session-security",
+      "name": "Session and Token Security",
+      "version": "0.3.0",
+      "path": "skills/session-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "authentication"
+      ],
+      "applicability": "if_sessions_or_tokens_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "api-security",
+      "name": "API Security",
+      "version": "0.3.0",
+      "path": "skills/api-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_api_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 8,
+      "check_type": "security_control"
+    },
+    {
+      "id": "input-security",
+      "name": "Input Validation and Injection Security",
+      "version": "0.3.0",
+      "path": "skills/input-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_untrusted_input_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 9,
+      "check_type": "security_control"
+    },
+    {
+      "id": "business-logic",
+      "name": "Business Logic and Workflow Security",
+      "version": "0.3.0",
+      "path": "skills/business-logic/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_business_workflows_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "data-security",
+      "name": "Data Security and Privacy",
+      "version": "0.3.0",
+      "path": "skills/data-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_data_storage_or_processing_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "file-security",
+      "name": "File Upload and Download Security",
+      "version": "0.3.0",
+      "path": "skills/file-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_file_handling_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "frontend-security",
+      "name": "Frontend and Browser Security",
+      "version": "0.3.0",
+      "path": "skills/frontend-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_browser_client_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure and Deployment Security",
+      "version": "0.3.0",
+      "path": "skills/infrastructure/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_deployment_or_infrastructure_config_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "dependency-security",
+      "name": "Dependency and Software Supply Chain Security",
+      "version": "0.3.0",
+      "path": "skills/dependency-security/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_dependencies_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "availability",
+      "name": "Availability and Abuse Protection",
+      "version": "0.3.0",
+      "path": "skills/availability/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_public_or_resource_intensive_features_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    },
+    {
+      "id": "crypto-secrets",
+      "name": "Cryptography and Secret Management",
+      "version": "0.3.0",
+      "path": "skills/crypto-secrets/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_crypto_or_secrets_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "logging-monitoring",
+      "name": "Logging, Monitoring and Error Handling",
+      "version": "0.3.0",
+      "path": "skills/logging-monitoring/SKILL.md",
+      "required": true,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "all_projects",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "websocket-realtime",
+      "name": "WebSocket and Real-Time Communication Security",
+      "version": "0.3.0",
+      "path": "skills/websocket-realtime/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_websocket_or_realtime_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "mobile-client",
+      "name": "Mobile Client Security",
+      "version": "0.3.0",
+      "path": "skills/mobile-client/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_mobile_client_exists",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "third-party-integrations",
+      "name": "Third-Party Integrations and Webhooks",
+      "version": "0.3.0",
+      "path": "skills/third-party-integrations/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "if_external_integrations_exist",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 6,
+      "check_type": "security_control"
+    },
+    {
+      "id": "threat-modeling",
+      "name": "Security Architecture and Threat Modeling",
+      "version": "0.3.0",
+      "path": "skills/threat-modeling/SKILL.md",
+      "required": true,
+      "dependencies": [],
+      "applicability": "all_projects",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "risk_assessment"
+    },
+    {
+      "id": "security-testing",
+      "name": "Security Regression Tests and Verification Readiness",
+      "version": "0.3.0",
+      "path": "skills/security-testing/SKILL.md",
+      "required": false,
+      "dependencies": [
+        "reconnaissance"
+      ],
+      "applicability": "all_projects",
+      "execution_mode": "ai_agent",
+      "status": "ready",
+      "check_count": 7,
+      "check_type": "security_control"
+    }
+  ],
+  "test_skills": [
+    {
+      "id": "mock-pass",
+      "name": "Mock Passing Skill",
+      "path": "tests/mock-skills/mock-pass/SKILL.md",
+      "status": "test_only"
+    },
+    {
+      "id": "mock-finding",
+      "name": "Mock Finding Skill",
+      "path": "tests/mock-skills/mock-finding/SKILL.md",
+      "status": "test_only"
+    }
+  ]
+}

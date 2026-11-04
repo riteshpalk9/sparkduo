@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Security Skill Input",
+  "type": "object",
+  "required": [
+    "audit_id",
+    "execution_id",
+    "project_root",
+    "skill_id",
+    "skill_version",
+    "mode",
+    "scope",
+    "permissions",
+    "framework_version",
+    "output_paths"
+  ],
+  "properties": {
+    "audit_id": {
+      "type": "string"
+    },
+    "execution_id": {
+      "type": "string"
+    },
+    "project_root": {
+      "type": "string"
+    },
+    "skill_id": {
+      "type": "string"
+    },
+    "skill_version": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "full",
+        "guided",
+        "targeted",
+        "retest",
+        "change_based"
+      ]
+    },
+    "scope": {
+      "type": "object"
+    },
+    "permissions": {
+      "type": "object"
+    },
+    "project_profile": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "previous_findings": {
+      "type": "array"
+    },
+    "framework_version": {
+      "type": "string"
+    },
+    "output_paths": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

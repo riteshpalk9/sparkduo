@@ -1,0 +1,109 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-fe1c16237118",
+  "skill_id": "mobile-client",
+  "skill_version": "0.3.0",
+  "execution_status": "completed_with_findings",
+  "execution_mode": "ai_agent_source_review",
+  "completed_at": "2026-11-01T00:28:00Z",
+  "limitations": [
+    "Native runtime binary (APK) was not decompiled or dynamically executed; review was conducted statically on Capacitor configuration, manifest, and client source code."
+  ],
+  "summary": {
+    "total": 6,
+    "passed": 3,
+    "failed": 3,
+    "inconclusive": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "checks": [
+    {
+      "check_id": "MOB-001",
+      "title": "Secrets and sensitive data embedded in app bundle",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "Hardcoded development LAN IP address http://10.61.164.235:5000 in client/src/services/api.js:22 and socket.js:13 embedded as native Capacitor base URL fallback.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "MOB-002",
+      "title": "Secure token and credential storage",
+      "outcome": "failed",
+      "method": "static_configuration_inspection",
+      "details": "JWT auth tokens stored in unencrypted WebView localStorage; AndroidManifest.xml has android:allowBackup=true allowing full sandbox data extraction via adb backup.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "MOB-003",
+      "title": "Deep links, app links and intent handling",
+      "outcome": "passed",
+      "method": "static_manifest_inspection",
+      "details": "Standard Android launcher intent filter only; no unvalidated custom URI deep link schemes registered.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "MOB-004",
+      "title": "Network security and certificate validation",
+      "outcome": "failed",
+      "method": "static_configuration_inspection",
+      "details": "Cleartext HTTP traffic explicitly enabled via usesCleartextTraffic=true in AndroidManifest.xml and cleartext: true in capacitor.config.json.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "MOB-005",
+      "title": "Local database, cache and screenshot exposure",
+      "outcome": "passed",
+      "method": "static_source_inspection",
+      "details": "No unencrypted sensitive SQLite or Realm local databases present in client codebase.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "MOB-006",
+      "title": "Platform permissions and exported components",
+      "outcome": "passed",
+      "method": "static_manifest_inspection",
+      "details": "Camera and microphone permissions align with video dating feature set; FileProvider component is not exported.",
+      "check_type": "security_control"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "MOB-cleartext-and-insecure-backup",
+      "title": "Cleartext Traffic Permitted and Sensitive Auth Token Exposed via Android Backup",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "client/capacitor.config.json",
+      "description": "The Android application package enables cleartext HTTP traffic (usesCleartextTraffic=true in AndroidManifest.xml and cleartext: true in capacitor.config.json) and allows full application backup (android:allowBackup=true). In conjunction with storing JWT auth tokens in localStorage, sensitive credentials can be intercepted in transit on untrusted networks or extracted via adb backup.",
+      "impact": "Unencrypted HTTP allows man-in-the-middle credential and chat interception over local Wi-Fi. In addition, allowBackup permits unauthorized extraction of user sessions from physical devices.",
+      "evidence": [
+        {
+          "file": "client/capacitor.config.json",
+          "line_start": 7,
+          "line_end": 10,
+          "snippet": "\"server\": {\n    \"androidScheme\": \"http\",\n    \"cleartext\": true\n  }",
+          "supports": "Capacitor server configuration permits cleartext HTTP network requests",
+          "source_type": "configuration"
+        },
+        {
+          "file": "client/android/app/src/main/AndroidManifest.xml",
+          "line_start": 6,
+          "line_end": 11,
+          "snippet": "android:allowBackup=\"true\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:label=\"@string/app_name\"\n        android:roundIcon=\"@mipmap/ic_launcher_round\"\n        android:supportsRtl=\"true\"\n        android:usesCleartextTraffic=\"true\"",
+          "supports": "AndroidManifest enables cleartext traffic and backup extraction of application data",
+          "source_type": "configuration"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Set android:usesCleartextTraffic=\"false\" and cleartext: false for production builds, set android:allowBackup=\"false\" in AndroidManifest.xml, and migrate JWT storage to Capacitor Secure Storage plugin.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "MOB-001",
+        "MOB-002",
+        "MOB-004"
+      ]
+    }
+  ]
+}

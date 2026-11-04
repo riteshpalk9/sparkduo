@@ -1,0 +1,152 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-da3dde4ff1e3",
+  "skill_id": "websocket-realtime",
+  "skill_version": "0.3.0",
+  "execution_mode": "ai_agent_source_review",
+  "execution_status": "completed_with_findings",
+  "summary": {
+    "total": 6,
+    "passed": 2,
+    "failed": 3,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "checks": [
+    {
+      "check_id": "WS-001",
+      "title": "Handshake authentication and origin validation",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Socket.io handshake middleware validates incoming JWT token and rejects unauthenticated connections.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:24-41"
+      ]
+    },
+    {
+      "check_id": "WS-002",
+      "title": "Per-message authorization and tenant isolation",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Incoming match events (e.g. match:join) do not authorize whether socket.userId is an authorized participant of the specified match.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:54-58"
+      ]
+    },
+    {
+      "check_id": "WS-003",
+      "title": "Message schema, size and rate limits",
+      "check_type": "security_control",
+      "outcome": "inconclusive",
+      "method": "static_analysis",
+      "details": "Payload sizes and event frequencies are not capped by socket-level throttling or schema validators.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:69-80"
+      ]
+    },
+    {
+      "check_id": "WS-004",
+      "title": "Connection lifecycle, expiry and revocation",
+      "check_type": "security_control",
+      "outcome": "passed",
+      "method": "static_analysis",
+      "details": "Socket disconnection cleanly unregisters socket IDs from active in-memory user maps.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:46-52"
+      ]
+    },
+    {
+      "check_id": "WS-005",
+      "title": "Room/channel membership and broadcast scoping",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "match:join handler allows any client to subscribe to match rooms without ownership validation.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:54-58"
+      ]
+    },
+    {
+      "check_id": "WS-006",
+      "title": "WebRTC signaling and sensitive metadata handling",
+      "check_type": "security_control",
+      "outcome": "failed",
+      "method": "static_analysis",
+      "details": "Call signaling triggers call:incoming alerts to target user rooms without verifying active mutual match relationship.",
+      "evidence_refs": [
+        "server/src/services/socketService.js:69-93"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "WS-unauthorized-room-join",
+      "finding_type": "vulnerability",
+      "title": "Missing Room Authorization on WebSocket match:join Allows Eavesdropping",
+      "severity": "high",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/services/socketService.js",
+      "description": "In server/src/services/socketService.js, the match:join event handler subscribes the client socket to the match room room without verifying that socket.userId is an authorized member of that match.",
+      "impact": "Allows an authenticated attacker to join arbitrary match chat rooms and intercept real-time conversation messages and signaling events of other users.",
+      "evidence": [
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 54,
+          "line_end": 58,
+          "snippet": "socket.on('match:join', ({ matchId }) => {\n  if (matchId) {\n    socket.join(`match_${matchId}`);\n  }\n});",
+          "supports": "Clients can join any match room without membership or ownership verification",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Query the Match model or database before socket.join to confirm socket.userId is either user1 or user2 in the match, rejecting unauthorized room join requests.",
+      "related_check_ids": [
+        "WS-002",
+        "WS-005"
+      ]
+    },
+    {
+      "finding_id": "WS-unauthorized-call-initiation",
+      "finding_type": "vulnerability",
+      "title": "WebRTC Call Signaling Lacks Match Validation Prior to Direct Invocations",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/services/socketService.js",
+      "description": "The call:initiate event accepts arbitrary calleeId and matchId parameters from the client and broadcasts call:incoming without validating whether an active, valid match exists between the caller and callee.",
+      "impact": "Enables harassment and unsolicited audio/video call spam against arbitrary users on the platform.",
+      "evidence": [
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 69,
+          "line_end": 75,
+          "snippet": "socket.on('call:initiate', async (data) => {\n  const { matchId, calleeId, callType, callerInfo } = data;\n  socket.join(`call_${matchId}`);\n  activeCalls.set(matchId, { callerId: userId, calleeId, callType });",
+          "supports": "Call initiation registers and broadcasts incoming call payload without checking match validity",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "source_code_inspection",
+      "recommendation": "Verify active match relationship and recipient consent prior to establishing WebRTC signaling state and dispatching incoming call alerts.",
+      "related_check_ids": [
+        "WS-006"
+      ]
+    }
+  ],
+  "limitations": [
+    "WebRTC media stream packet captures were not conducted per read-only static review boundaries."
+  ],
+  "files_reviewed": [
+    "server/src/services/socketService.js",
+    "client/src/services/socket.js"
+  ],
+  "files_excluded": [
+    ".env",
+    "server/data-store.json"
+  ],
+  "completed_at": "2026-11-01T00:00:35Z"
+}

@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-a4503fa75774",
+  "skill_id": "input-security",
+  "finding_id": "INP-unbounded-message-payload",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/routes/matches.js",
+      "line_start": 213,
+      "line_end": 215,
+      "snippet": "if (!text || !text.trim()) {\n  return res.status(400).json({ error: 'Message text cannot be empty' });\n}",
+      "supports": "Message validation only checks for presence, lacking any maximum character constraint",
+      "source_type": "source_code"
+    }
+  ]
+}

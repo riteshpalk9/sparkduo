@@ -1,0 +1,17 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ca9e25b5f058",
+  "skill_id": "api-security",
+  "finding_id": "API-cors-wildcard",
+  "finding_type": "vulnerability",
+  "evidence": [
+    {
+      "file": "server/src/index.js",
+      "line_start": 27,
+      "line_end": 30,
+      "snippet": "app.use(cors({\n  origin: '*',\n  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']\n}));",
+      "supports": "Wildcard origin '*' is configured across all API routes",
+      "source_type": "source_code"
+    }
+  ]
+}

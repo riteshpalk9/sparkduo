@@ -1,0 +1,72 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ad0430bc17fa",
+  "skill_id": "third-party-integrations",
+  "skill_version": "0.3.0",
+  "execution_status": "not_applicable",
+  "execution_mode": "ai_agent_source_review",
+  "completed_at": "2026-11-01T00:28:30Z",
+  "limitations": [
+    "No external third-party API clients, webhooks, payment providers, or OAuth services are implemented in this application."
+  ],
+  "summary": {
+    "total": 6,
+    "passed": 0,
+    "failed": 0,
+    "inconclusive": 0,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 6
+  },
+  "checks": [
+    {
+      "check_id": "INT-001",
+      "title": "Webhook signature verification and replay protection",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "Application does not define or consume any inbound webhook endpoints.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "INT-002",
+      "title": "OAuth scopes and integration credential handling",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "Application relies entirely on local email/password JWT authentication; no third-party OAuth integrations exist.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "INT-003",
+      "title": "Inbound event validation and trust boundaries",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "No external partner event handlers or external message brokers are integrated.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "INT-004",
+      "title": "Outbound request destinations and SSRF controls",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "Backend does not issue outbound HTTP requests or fetch user-supplied remote URLs.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "INT-005",
+      "title": "Payment/order reconciliation and duplicate events",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "No payment processors, subscriptions, or checkout flows are present.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "INT-006",
+      "title": "Third-party failure modes and data disclosure",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "No external third-party service dependencies or downstream API error handlers present.",
+      "check_type": "security_control"
+    }
+  ],
+  "findings": []
+}

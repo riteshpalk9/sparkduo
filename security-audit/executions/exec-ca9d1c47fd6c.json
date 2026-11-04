@@ -1,0 +1,117 @@
+{
+  "audit_id": "audit-20261031T232912Z-5053e4a1",
+  "execution_id": "exec-ca9d1c47fd6c",
+  "skill_id": "availability",
+  "skill_version": "0.3.0",
+  "execution_status": "completed_with_findings",
+  "execution_mode": "ai_agent_source_review",
+  "completed_at": "2026-11-01T00:29:00Z",
+  "limitations": [
+    "Load testing and live connection flooding were not executed per non-destructive static review protocol."
+  ],
+  "summary": {
+    "total": 7,
+    "passed": 2,
+    "failed": 3,
+    "inconclusive": 1,
+    "not_tested": 0,
+    "blocked": 0,
+    "not_applicable": 1
+  },
+  "checks": [
+    {
+      "check_id": "AVAIL-001",
+      "title": "Rate limiting by identity, IP and resource",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "No rate limiting middleware (such as express-rate-limit) is registered globally or on sensitive endpoints.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "AVAIL-002",
+      "title": "Expensive endpoints and algorithmic complexity",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "GET /api/matches/:matchId/messages returns full unpaginated message histories from JSON file store without limit/offset controls.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "AVAIL-003",
+      "title": "Upload, request and payload size limits",
+      "outcome": "passed",
+      "method": "static_code_inspection",
+      "details": "express.json() parser is configured without custom oversized limits, defaulting to standard 100kb payload ceiling.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "AVAIL-004",
+      "title": "Timeouts, concurrency and connection limits",
+      "outcome": "inconclusive",
+      "method": "static_code_inspection",
+      "details": "No HTTP server connection timeouts or Socket.IO connection limits configured; relies on Node.js default connection handling.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "AVAIL-005",
+      "title": "Queue, retry and fan-out amplification",
+      "outcome": "not_applicable",
+      "method": "static_code_inspection",
+      "details": "No asynchronous queue workers, message brokers, or retry loops are implemented.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "AVAIL-006",
+      "title": "Abuse controls for OTP, messaging, search and automation",
+      "outcome": "failed",
+      "method": "static_code_inspection",
+      "details": "Neither REST nor WebSocket messaging channels apply velocity caps or abuse detection to prevent message flooding.",
+      "check_type": "security_control"
+    },
+    {
+      "check_id": "AVAIL-007",
+      "title": "Resource cleanup and graceful degradation",
+      "outcome": "passed",
+      "method": "static_code_inspection",
+      "details": "Socket.IO disconnect handlers in socketService.js clean up active call state and remove disconnected socket associations.",
+      "check_type": "security_control"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "AVAIL-unbounded-chat-and-lack-of-rate-limiting",
+      "title": "Global Absence of Rate Limiting and Unthrottled Resource Consumption",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "verified",
+      "affected_asset": "server/src/index.js",
+      "description": "The Express application and Socket.IO server do not implement rate limiting, concurrency caps, or message throttling across any HTTP endpoints or WebSocket events. An attacker can send thousands of messages or connection requests in seconds, exhausting memory and server event loops.",
+      "impact": "Denial of service against real-time chat and matchmaking services; memory exhaustion from unthrottled concurrent connections and message arrays.",
+      "evidence": [
+        {
+          "file": "server/src/index.js",
+          "line_start": 26,
+          "line_end": 35,
+          "snippet": "app.use(cors({ origin: '*', credentials: true }));\napp.use(express.json());\napp.use(morgan('dev'));\n// No express-rate-limit or throttling middleware registered",
+          "supports": "Express application registers no rate limiting middleware before route handlers",
+          "source_type": "source_code"
+        },
+        {
+          "file": "server/src/services/socketService.js",
+          "line_start": 47,
+          "line_end": 64,
+          "snippet": "socket.on('message:send', (data) => {\n  const { matchId, receiverId, text } = data;\n  // Immediately emits message without rate or velocity checking\n  io.to(`match:${matchId}`).emit('message:received', message);\n});",
+          "supports": "Socket message event broadcasts immediately without message frequency throttling",
+          "source_type": "source_code"
+        }
+      ],
+      "verification_method": "static_code_inspection",
+      "recommendation": "Implement express-rate-limit on all API endpoints and integrate sliding-window message velocity limiting in Socket.IO handlers.",
+      "finding_type": "vulnerability",
+      "related_check_ids": [
+        "AVAIL-001",
+        "AVAIL-002",
+        "AVAIL-006"
+      ]
+    }
+  ]
+}
