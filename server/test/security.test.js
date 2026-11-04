@@ -119,3 +119,41 @@ test('Security Suite: Authentication & Password Verification', async (t) => {
     assert.ok(data.token);
   });
 });
+
+test('Security Suite: CORS Origin Whitelist and Anti-Bypass Protection (CWE-346)', async (t) => {
+  const { isAllowedOrigin } = await import('../src/config/index.js');
+
+  await t.test('Legitimate production origins are permitted', () => {
+    assert.equal(isAllowedOrigin('https://sparkduo.in'), true);
+    assert.equal(isAllowedOrigin('https://www.sparkduo.in'), true);
+    assert.equal(isAllowedOrigin('https://app.sparkduo.in'), true);
+  });
+
+  await t.test('Insecure HTTP on production domain is blocked in production mode', () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      assert.equal(isAllowedOrigin('http://sparkduo.in'), false, 'Plain HTTP on production domain must be blocked');
+      assert.equal(isAllowedOrigin('http://www.sparkduo.in'), false, 'Plain HTTP on production domain must be blocked');
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+    }
+  });
+
+  await t.test('Suffix bypass attacks are strictly blocked (e.g. evilsparkduo.in)', () => {
+    assert.equal(isAllowedOrigin('https://evilsparkduo.in'), false);
+    assert.equal(isAllowedOrigin('https://attacker-sparkduo.in'), false);
+    assert.equal(isAllowedOrigin('https://fakeparkduo.in'), false);
+    assert.equal(isAllowedOrigin('https://sparkduo.in.attacker.com'), false);
+  });
+
+  await t.test('Unrelated third-party origins are blocked', () => {
+    assert.equal(isAllowedOrigin('https://malicious-site.com'), false);
+    assert.equal(isAllowedOrigin('https://google.com'), false);
+  });
+
+  await t.test('Non-browser / same-origin requests without Origin header are permitted', () => {
+    assert.equal(isAllowedOrigin(undefined), true);
+    assert.equal(isAllowedOrigin(null), true);
+  });
+});

@@ -15,7 +15,7 @@ import swaggerJsdoc from 'swagger-jsdoc';
 import rateLimit from 'express-rate-limit';
 import { initExternalDatabase } from './config/db.js';
 import { initSocketService } from './services/socketService.js';
-import config from './config/index.js';
+import config, { isAllowedOrigin } from './config/index.js';
 
 import candidatesRouter from './routes/candidates.js';
 import duoRouter from './routes/duo.js';
@@ -34,14 +34,14 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
 }));
 
-// CORS Configuration with local dev, LAN testing & mobile origin support
-const allowedOrigins = config.allowedOrigins;
+// CORS Configuration: strictly allow production domains (*.sparkduo.in), official origins & local dev/mobile
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:') || origin.startsWith('capacitor://') || origin.startsWith('http://10.') || origin.startsWith('http://192.168.')) {
+    if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    callback(new Error('Blocked by CORS policy'));
+    // Deny unauthorized cross-origin requests cleanly without 500 error
+    callback(null, false);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

@@ -51,9 +51,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
       if (isRegister) {
         if (!name.trim()) throw new Error('Please enter your name');
         if (password.length < 6) throw new Error('Password must be at least 6 characters');
-        res = await dispatch(register({ email, password, name, age: Number(age), profession, location })).unwrap();
+        res = await register({ email, password, name, age: Number(age), profession, location }).unwrap();
       } else {
-        res = await dispatch(login({ email, password })).unwrap();
+        res = await login({ email, password }).unwrap();
       }
 
       if (res.token) {
@@ -74,7 +74,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
     setError(null);
     setLoading(true);
     try {
-      const res = await dispatch(demoLogin()).unwrap();
+      const res = await demoLogin().unwrap();
       if (res.token) {
         localStorage.setItem('sparkduo_token', res.token);
         if (onAuthSuccess) {

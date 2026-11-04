@@ -202,6 +202,17 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
   const [topCard, setTopCard] = useState('mid');
   const sliderId = useId();
 
+  const handleSelectCard = (id) => {
+    setTopCard(id);
+    if (id === 'maya') {
+      setPreviewSelectedId('maya');
+      setPreviewPlanUnlocked(true);
+    } else if (id === 'marcus') {
+      setPreviewSelectedId('marcus');
+      setPreviewPlanUnlocked(true);
+    }
+  };
+
   // Current dial state theme
   const currentTheme = getDialTheme(choicesCount);
 
@@ -623,11 +634,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
             >
               <button
                 type="button"
-                onClick={() => {
-                  setTopCard('maya');
-                  setPreviewSelectedId('maya');
-                  setPreviewPlanUnlocked(true);
-                }}
+                onClick={() => handleSelectCard('maya')}
                 style={{
                   border: 'none',
                   padding: '7px 8px',
@@ -649,7 +656,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               </button>
               <button
                 type="button"
-                onClick={() => setTopCard('mid')}
+                onClick={() => handleSelectCard('mid')}
                 style={{
                   border: 'none',
                   padding: '7px 8px',
@@ -671,11 +678,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setTopCard('marcus');
-                  setPreviewSelectedId('marcus');
-                  setPreviewPlanUnlocked(true);
-                }}
+                onClick={() => handleSelectCard('marcus')}
                 style={{
                   border: 'none',
                   padding: '7px 8px',
@@ -705,25 +708,11 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               tabIndex={0}
               role="button"
               aria-pressed={topCard === 'maya'}
-              onPointerDown={(e) => {
-                if (e.button === 0) {
-                  e.preventDefault();
-                  setTopCard('maya');
-                  setPreviewSelectedId('maya');
-                  setPreviewPlanUnlocked(true);
-                }
-              }}
-              onClick={() => {
-                setTopCard('maya');
-                setPreviewSelectedId('maya');
-                setPreviewPlanUnlocked(true);
-              }}
+              onClick={() => handleSelectCard('maya')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setTopCard('maya');
-                  setPreviewSelectedId('maya');
-                  setPreviewPlanUnlocked(true);
+                  handleSelectCard('maya');
                 }
               }}
               className={`duo-card-side duo-card-left ${topCard === 'maya' ? 'is-top' : ''}`}
@@ -863,25 +852,11 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               tabIndex={0}
               role="button"
               aria-pressed={topCard === 'marcus'}
-              onPointerDown={(e) => {
-                if (e.button === 0) {
-                  e.preventDefault();
-                  setTopCard('marcus');
-                  setPreviewSelectedId('marcus');
-                  setPreviewPlanUnlocked(true);
-                }
-              }}
-              onClick={() => {
-                setTopCard('marcus');
-                setPreviewSelectedId('marcus');
-                setPreviewPlanUnlocked(true);
-              }}
+              onClick={() => handleSelectCard('marcus')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setTopCard('marcus');
-                  setPreviewSelectedId('marcus');
-                  setPreviewPlanUnlocked(true);
+                  handleSelectCard('marcus');
                 }
               }}
               className={`duo-card-side duo-card-right ${topCard === 'marcus' ? 'is-top' : ''}`}
@@ -1021,16 +996,13 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               tabIndex={0}
               role="button"
               aria-pressed={topCard === 'mid'}
-              onPointerDown={(e) => {
-                if (e.button === 0) {
-                  const isInteractive = e.target.closest('button, [role="button"], [data-stamp="true"]');
-                  if (!isInteractive || isInteractive === e.currentTarget) {
-                    e.preventDefault();
-                    setTopCard('mid');
-                  }
+              onClick={() => handleSelectCard('mid')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSelectCard('mid');
                 }
               }}
-              onClick={() => setTopCard('mid')}
               className={`duo-card-mid ${topCard === 'mid' ? 'is-top' : ''}`}
               style={{
                 zIndex: topCard === 'mid' ? 20 : 6,
@@ -1105,18 +1077,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               >
                 <div
                   data-stamp="true"
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    setTopCard('maya');
-                    setPreviewSelectedId('maya');
-                    setPreviewPlanUnlocked(true);
-                  }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setTopCard('maya');
-                    setPreviewSelectedId('maya');
-                    setPreviewPlanUnlocked(true);
+                    handleSelectCard('maya');
                   }}
                   style={{
                     backgroundColor: previewSelectedId === 'maya' ? 'var(--partner)' : 'var(--surface)',
@@ -1145,18 +1108,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 </div>
                 <div
                   data-stamp="true"
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    setTopCard('marcus');
-                    setPreviewSelectedId('marcus');
-                    setPreviewPlanUnlocked(true);
-                  }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setTopCard('marcus');
-                    setPreviewSelectedId('marcus');
-                    setPreviewPlanUnlocked(true);
+                    handleSelectCard('marcus');
                   }}
                   style={{
                     backgroundColor: previewSelectedId === 'marcus' ? 'var(--partner)' : 'var(--surface)',
