@@ -3,7 +3,7 @@ import {
   Sparkles, ArrowRight, ShieldCheck, Clock, Users, Heart,
   Compass, Coffee, BookOpen, Music, CheckCircle2, XCircle,
   Moon, Sun, Flame, AlertCircle, Calendar, MessageCircle,
-  Wine, Check, Scale, MapPin
+  Wine, Check, Scale, MapPin, X
 } from 'lucide-react';
 
 // Choice Dial Constants & Dynamic Theming (50 ticks + dots '···' + infinity '∞')
@@ -705,6 +705,14 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               tabIndex={0}
               role="button"
               aria-pressed={topCard === 'maya'}
+              onPointerDown={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  setTopCard('maya');
+                  setPreviewSelectedId('maya');
+                  setPreviewPlanUnlocked(true);
+                }
+              }}
               onClick={() => {
                 setTopCard('maya');
                 setPreviewSelectedId('maya');
@@ -855,6 +863,14 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               tabIndex={0}
               role="button"
               aria-pressed={topCard === 'marcus'}
+              onPointerDown={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  setTopCard('marcus');
+                  setPreviewSelectedId('marcus');
+                  setPreviewPlanUnlocked(true);
+                }
+              }}
               onClick={() => {
                 setTopCard('marcus');
                 setPreviewSelectedId('marcus');
@@ -1005,6 +1021,15 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               tabIndex={0}
               role="button"
               aria-pressed={topCard === 'mid'}
+              onPointerDown={(e) => {
+                if (e.button === 0) {
+                  const isInteractive = e.target.closest('button, [role="button"], [data-stamp="true"]');
+                  if (!isInteractive || isInteractive === e.currentTarget) {
+                    e.preventDefault();
+                    setTopCard('mid');
+                  }
+                }
+              }}
               onClick={() => setTopCard('mid')}
               className={`duo-card-mid ${topCard === 'mid' ? 'is-top' : ''}`}
               style={{
@@ -1079,6 +1104,14 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 }}
               >
                 <div
+                  data-stamp="true"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setTopCard('maya');
+                    setPreviewSelectedId('maya');
+                    setPreviewPlanUnlocked(true);
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setTopCard('maya');
@@ -1111,6 +1144,14 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   <Scale size={13} />
                 </div>
                 <div
+                  data-stamp="true"
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setTopCard('marcus');
+                    setPreviewSelectedId('marcus');
+                    setPreviewPlanUnlocked(true);
+                  }}
                   onClick={(e) => {
                     e.stopPropagation();
                     setTopCard('marcus');
@@ -1875,82 +1916,168 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
       </section>
 
       {/* 7. COMPARISON MATRIX — TRADITIONAL APPS VS SPARKDUO */}
-      <section style={{ borderTop: '1px solid var(--border)', padding: '80px 24px', backgroundColor: 'var(--bg)' }}>
-        <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '44px' }}>
-            <h2 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: 'clamp(1.85rem, 3.5vw, 2.5rem)', color: 'var(--ink)', margin: '0 0 12px' }}>
-              Side by side.
+      <section style={{ borderTop: '1px solid var(--border)', padding: '96px 24px', backgroundColor: 'var(--bg)' }}>
+        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '52px' }}>
+            <h2
+              style={{
+                fontFamily: 'var(--font-headline)',
+                fontWeight: 500,
+                fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                color: 'var(--ink)',
+                letterSpacing: '-0.02em',
+                lineHeight: 1.2,
+                margin: '0 0 14px',
+              }}
+            >
+              Go from <strong style={{ fontWeight: 800 }}>invisible</strong> to <strong style={{ fontWeight: 800 }}>unmissable</strong>
             </h2>
-            <p style={{ color: 'var(--muted)', fontSize: '16px' }}>
-              One is built to keep you on it. One is built to get you off.
+            <p style={{ color: 'var(--muted)', fontSize: 'clamp(15px, 1.6vw, 17px)', margin: 0, lineHeight: 1.5 }}>
+              You are an exceptional person, your dating life should reflect that.
             </p>
           </div>
 
-          <div style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '24px', overflow: 'hidden' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr', padding: '16px 20px', backgroundColor: 'var(--tint)', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: '14px', color: 'var(--tag-text)' }}>
-              <div>What we're comparing</div>
-              <div>Every other app</div>
-              <div style={{ color: 'var(--partner)' }}>SparkDuo</div>
-            </div>
-
-            {[
-              {
-                feature: 'Matches per week',
-                old: 'Unlimited — swipe until you go numb',
-                spark: '2 handpicked profiles, every Sunday',
-              },
-              {
-                feature: 'Notifications',
-                old: 'Constant. By design — to pull you back in',
-                spark: 'One drop. Zero daily pings.',
-              },
-              {
-                feature: 'Business model',
-                old: 'Your loneliness = their revenue',
-                spark: 'Success means you leave the app',
-              },
-              {
-                feature: 'For women',
-                old: 'Flooded with messages you never asked for',
-                spark: 'Only matched people reach your inbox',
-              },
-              {
-                feature: 'For men',
-                old: 'Sub-1% match rate and pay-to-play boosts',
-                spark: 'Equal footing. No boosting required.',
-              },
-              {
-                feature: 'How matching works',
-                old: 'Opaque algorithm tuned for engagement',
-                spark: 'Transparent compatibility — you see the reasons',
-              },
-              {
-                feature: 'Getting to a date',
-                old: 'Chat forever, meet almost never',
-                spark: 'Built-in date planning — a time and place, agreed',
-              },
-            ].map((row, idx) => (
+          {/* Comparison Container (Matching elevated card style) */}
+          <div
+            style={{
+              backgroundColor: theme === 'dark' ? 'rgba(34, 30, 22, 0.45)' : '#F6F5F1',
+              border: '1px solid var(--border)',
+              borderRadius: '28px',
+              padding: '12px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: '12px',
+              alignItems: 'stretch',
+            }}
+          >
+            {/* Left Elevated Card: SparkDuo */}
+            <div
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderRadius: '22px',
+                padding: 'clamp(24px, 3.5vw, 36px)',
+                boxShadow: theme === 'dark'
+                  ? '0 18px 36px -10px rgba(0, 0, 0, 0.5)'
+                  : '0 20px 45px -12px rgba(31, 26, 18, 0.12), 0 2px 10px rgba(31, 26, 18, 0.04)',
+                border: theme === 'dark' ? '1px solid var(--border)' : '1px solid rgba(0, 0, 0, 0.05)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              {/* Header */}
               <div
-                key={idx}
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1.2fr 1fr 1fr',
-                  padding: '16px 20px',
-                  borderBottom: idx === 6 ? 'none' : '1px solid var(--border)',
-                  fontSize: '14px',
+                  textAlign: 'center',
+                  minHeight: '48px',
+                  display: 'flex',
                   alignItems: 'center',
-                  backgroundColor: idx % 2 === 0 ? 'var(--surface)' : 'var(--bg)',
+                  justifyContent: 'center',
+                  paddingBottom: '16px',
+                  borderBottom: '1px solid var(--border)',
                 }}
               >
-                <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{row.feature}</div>
-                <div style={{ color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <XCircle size={15} color="var(--burg)" style={{ flexShrink: 0 }} /> {row.old}
-                </div>
-                <div style={{ color: 'var(--ink)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <CheckCircle2 size={15} color="var(--partner)" style={{ flexShrink: 0 }} /> {row.spark}
-                </div>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-headline)',
+                    fontWeight: 800,
+                    fontSize: '1.35rem',
+                    color: 'var(--ink)',
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  SparkDuo
+                </span>
               </div>
-            ))}
+
+              {/* Rows */}
+              {[
+                { content: <>Delivered in <strong>2 drops every Sunday</strong></> },
+                { content: <><strong>100% mutual focus</strong> (1 week to decide)</> },
+                { content: <><strong>Zero daily distractions</strong> or pings</> },
+                { content: <><strong>Built-in date planning</strong> (time & venue)</> },
+                { content: <><strong>Success means leaving</strong> the app</> },
+              ].map((row, idx, arr) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    minHeight: '52px',
+                    padding: '12px 0',
+                    borderBottom: idx === arr.length - 1 ? 'none' : '1px solid var(--border)',
+                    fontSize: '15px',
+                    lineHeight: 1.4,
+                    color: 'var(--ink)',
+                  }}
+                >
+                  <Check size={18} strokeWidth={2.8} color="#16A34A" style={{ flexShrink: 0 }} />
+                  <span>{row.content}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Right Flat Panel: Traditional Apps */}
+            <div
+              style={{
+                borderRadius: '22px',
+                padding: 'clamp(24px, 3.5vw, 36px)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              {/* Header */}
+              <div
+                style={{
+                  textAlign: 'center',
+                  minHeight: '48px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingBottom: '16px',
+                  borderBottom: '1px solid var(--border)',
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: 'var(--font-headline)',
+                    fontWeight: 600,
+                    fontSize: '1.3rem',
+                    color: 'var(--muted)',
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  Traditional Apps
+                </span>
+              </div>
+
+              {/* Rows */}
+              {[
+                { content: 'Delivered in 100+ endless swipes daily' },
+                { content: 'Competing with 90+ distracted chats' },
+                { content: 'Constant daily addictive push pings' },
+                { content: 'Endless small talk, meet almost never' },
+                { content: 'Pay-to-play boosts & loneliness profit' },
+              ].map((row, idx, arr) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    minHeight: '52px',
+                    padding: '12px 0',
+                    borderBottom: idx === arr.length - 1 ? 'none' : '1px solid var(--border)',
+                    fontSize: '15px',
+                    lineHeight: 1.4,
+                    color: 'var(--muted)',
+                  }}
+                >
+                  <X size={18} strokeWidth={2.6} color="#DC2626" style={{ flexShrink: 0 }} />
+                  <span>{row.content}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

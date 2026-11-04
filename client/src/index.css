@@ -420,9 +420,23 @@ html, body, #root {
   align-items: center;
   justify-content: center;
   user-select: none;
+  -webkit-user-select: none;
   width: 100%;
   max-width: 100%;
   perspective: 1000px;
+}
+
+.duo-stage,
+.duo-stage *,
+.duo-card-side,
+.duo-card-side *,
+.duo-card-mid,
+.duo-card-mid * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  -webkit-touch-callout: none !important;
 }
 
 /* Side cards (Maya & Marcus) */
@@ -442,6 +456,15 @@ html, body, #root {
               border-color 200ms ease,
               opacity 240ms ease;
   cursor: pointer;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.duo-card-side:focus,
+.duo-card-side:focus-visible,
+.duo-card-mid:focus,
+.duo-card-mid:focus-visible {
+  outline: none !important;
 }
 
 /* Mid card (The Weekly Duo) - noticeably bigger than side cards */
@@ -461,6 +484,15 @@ html, body, #root {
               box-shadow 300ms ease,
               border-color 200ms ease;
   cursor: pointer;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.duo-card-side:focus,
+.duo-card-side:focus-visible,
+.duo-card-mid:focus,
+.duo-card-mid:focus-visible {
+  outline: none !important;
 }
 
 /* Desktop layout: standard elegant fanned spread */
