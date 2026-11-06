@@ -3,7 +3,7 @@ import Badge from '../common/Badge';
 import CalibrationMeter from './CalibrationMeter';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCandidates, recordSwipe } from '../../slices/candidatesSlice';
-import { X, Heart, Star, Sparkles, MapPin, CheckCircle, RotateCcw, ArrowRight } from 'lucide-react';
+import { X, Heart, Star, Sparkles, MapPin, CheckCircle, RotateCcw, ArrowRight } from '@/icons';
 import confetti from 'canvas-confetti';
 
 import { api } from '../../services/api';

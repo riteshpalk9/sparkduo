@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../src/middleware/auth.js';
 import matchesRouter from '../src/routes/matches.js';
 import authRouter from '../src/routes/auth.js';
+import devRouter from '../src/routes/dev.js';
 import { db } from '../src/config/db.js';
 
 test('Security Suite: JWT Secret Resolution', () => {
@@ -30,7 +31,8 @@ test('Security Suite: IDOR & BOLA Boundary Protection on Matches', async (t) => 
     server.close();
   });
 
-  // Ensure a test match exists for John Doe
+  // Ensure test users and match exist
+  db.data.users['usr_malicious_attacker_999'] = { id: 'usr_malicious_attacker_999', name: 'Eve Attacker' };
   const testMatch = {
     id: 'match_test_secure_123',
     userId: 'usr_john_doe',
@@ -39,6 +41,11 @@ test('Security Suite: IDOR & BOLA Boundary Protection on Matches', async (t) => 
     timestamp: new Date().toISOString()
   };
   db.addMatch(testMatch, 'usr_john_doe');
+
+  await t.test('Unauthenticated access to matches is rejected with 401 Unauthorized', async () => {
+    const res = await fetch(`${baseUrl}/api/matches`);
+    assert.equal(res.status, 401, 'Unauthenticated request must be blocked with 401');
+  });
 
   await t.test('Authorized participant (John Doe) can access match conversation', async () => {
     const validToken = jwt.sign({ userId: 'usr_john_doe', email: 'john@sparkduo.app' }, getJwtSecret());
@@ -157,3 +164,77 @@ test('Security Suite: CORS Origin Whitelist and Anti-Bypass Protection (CWE-346)
     assert.equal(isAllowedOrigin(null), true);
   });
 });
+
+test('Security Suite: Dev vs Prod Environment Differentiation & Dev Tools Isolation', async (t) => {
+  const app = express();
+  app.use(express.json());
+  app.use('/api/dev', devRouter);
+
+  const server = http.createServer(app);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  t.after(() => {
+    server.closeAllConnections?.();
+    server.close();
+  });
+
+  await t.test('Dev diagnostic route (/api/dev/status) returns system info in development', async () => {
+    const res = await fetch(`${baseUrl}/api/dev/status`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.status, 'online');
+    assert.equal(data.environment, 'development');
+    assert.ok(data.memory);
+    assert.ok(data.database);
+  });
+
+  await t.test('Dev token generator (/api/dev/token) mints valid signed test JWT', async () => {
+    const res = await fetch(`${baseUrl}/api/dev/token?userId=usr_tester_99`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(data.token);
+    assert.equal(data.userId, 'usr_tester_99');
+
+    // Verify token validity with current jwt secret
+    const decoded = jwt.verify(data.token, getJwtSecret());
+    assert.equal(decoded.userId, 'usr_tester_99');
+    assert.equal(decoded.role, 'DEV_TESTER');
+  });
+
+  await t.test('Dev token generator resolves and materializes candidate persona (cand_maya)', async () => {
+    const res = await fetch(`${baseUrl}/api/dev/token?userId=cand_maya&name=Maya+Lin`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(data.token);
+    assert.equal(data.userId, 'cand_maya');
+    assert.equal(data.name, 'Maya Lin');
+
+    // Verify user can be queried by requireAuth / db.getUser
+    const mayaUser = db.getUser('cand_maya');
+    assert.ok(mayaUser, 'Persona user must exist in database');
+    assert.equal(mayaUser.name, 'Maya Lin');
+  });
+
+  await t.test('Dev pre-configured test accounts are accessible for rapid testing', async () => {
+    const res = await fetch(`${baseUrl}/api/dev/test-accounts`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(Array.isArray(data.accounts));
+    assert.ok(data.accounts.some(a => a.email === 'john.doe@sparkduo.app'));
+  });
+
+  await t.test('Dev routes are strictly unmounted/blocked when dev routes disabled or in production', async () => {
+    const { default: config } = await import('../src/config/index.js');
+    const prevDevRoutes = config.enableDevRoutes;
+    config.enableDevRoutes = false;
+    try {
+      const res = await fetch(`${baseUrl}/api/dev/status`);
+      assert.equal(res.status, 404);
+    } finally {
+      config.enableDevRoutes = prevDevRoutes;
+    }
+  });
+});
+

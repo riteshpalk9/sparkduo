@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, Volume2, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { Play, Pause, Volume2, Sparkles, ChevronDown, ChevronUp } from '@/icons';
 
 export default function VoiceNoteBubble({
   isUser,

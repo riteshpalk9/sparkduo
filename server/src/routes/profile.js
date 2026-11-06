@@ -1,17 +1,20 @@
 import express from 'express';
 import { db } from '../config/db.js';
-import { optionalAuth } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 import { User } from '../models/index.js';
 import { getIO } from '../services/socketService.js';
 
 const router = express.Router();
 
+// Strict Authentication: All profile operations require a verified session
+router.use(requireAuth);
+
 /**
  * GET /api/profile
  * Returns the authenticated user profile, preferences, mode, and calibration metrics
  */
-router.get('/', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.get('/', async (req, res) => {
+  const userId = req.userId;
   const now = new Date().toISOString();
 
   let user = null;
@@ -25,7 +28,7 @@ router.get('/', optionalAuth, async (req, res) => {
 
   if (!user) {
     db.updateUser({ lastActiveAt: now }, userId);
-    user = db.getUser(userId) || db.getUser('usr_john_doe');
+    user = db.getUser(userId);
   }
 
   // Ensure default showLastActive is true
@@ -40,8 +43,8 @@ router.get('/', optionalAuth, async (req, res) => {
  * PUT /api/profile
  * Updates user profile details or preferences
  */
-router.put('/', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.put('/', async (req, res) => {
+  const userId = req.userId;
   const updates = {
     ...req.body,
     lastActiveAt: new Date().toISOString()
@@ -64,8 +67,8 @@ router.put('/', optionalAuth, async (req, res) => {
  * POST /api/profile/last-active
  * Toggles visibility of last active status (WhatsApp reciprocity style)
  */
-router.post('/last-active', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.post('/last-active', async (req, res) => {
+  const userId = req.userId;
   const { showLastActive } = req.body;
   const now = new Date().toISOString();
 
@@ -106,8 +109,8 @@ router.post('/last-active', optionalAuth, async (req, res) => {
  * POST /api/profile/mode
  * Toggles between 'hybrid' (Swipe deck + Duo) and 'duo_only' (Intentional 2-choice focus mode)
  */
-router.post('/mode', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.post('/mode', async (req, res) => {
+  const userId = req.userId;
   const { mode } = req.body;
 
   if (!mode || !['hybrid', 'duo_only'].includes(mode)) {
@@ -133,8 +136,8 @@ router.post('/mode', optionalAuth, async (req, res) => {
  * POST /api/profile/onboarding
  * Saves the initial 4-Tier onboarding questionnaire answers
  */
-router.post('/onboarding', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.post('/onboarding', async (req, res) => {
+  const userId = req.userId;
   const { name, age, profession, location, anchor, conflict, weekend, intentTier4 } = req.body;
 
   const updates = {

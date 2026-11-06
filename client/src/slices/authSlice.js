@@ -1,11 +1,11 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { api } from '../services/api.js';
+import { api, setAccessToken } from '../services/api.js';
 
 export const login = createAsyncThunk('auth/login', async ({ email, password }, { rejectWithValue }) => {
   try {
     const data = await api.login(email, password);
     if (data.token) {
-      localStorage.setItem('sparkduo_token', data.token);
+      setAccessToken(data.token);
       localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
     }
     return data;
@@ -18,7 +18,7 @@ export const demoLogin = createAsyncThunk('auth/demoLogin', async (_, { rejectWi
   try {
     const data = await api.demoLogin();
     if (data.token) {
-      localStorage.setItem('sparkduo_token', data.token);
+      setAccessToken(data.token);
       localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
     }
     return data;
@@ -30,13 +30,62 @@ export const demoLogin = createAsyncThunk('auth/demoLogin', async (_, { rejectWi
 export const register = createAsyncThunk('auth/register', async (userData, { rejectWithValue }) => {
   try {
     const data = await api.register(userData);
+    return data;
+  } catch (err) {
+    return rejectWithValue(err.message || 'Registration failed');
+  }
+});
+
+export const verifyOtp = createAsyncThunk('auth/verifyOtp', async ({ email, otp }, { rejectWithValue }) => {
+  try {
+    const data = await api.verifyOtp(email, otp);
     if (data.token) {
-      localStorage.setItem('sparkduo_token', data.token);
+      setAccessToken(data.token);
       localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
     }
     return data;
   } catch (err) {
-    return rejectWithValue(err.message || 'Registration failed');
+    return rejectWithValue(err.message || 'OTP verification failed');
+  }
+});
+
+export const resendOtp = createAsyncThunk('auth/resendOtp', async ({ email }, { rejectWithValue }) => {
+  try {
+    const data = await api.resendOtp(email);
+    return data;
+  } catch (err) {
+    return rejectWithValue(err.message || 'Failed to resend code');
+  }
+});
+
+export const forgotPassword = createAsyncThunk('auth/forgotPassword', async ({ email }, { rejectWithValue }) => {
+  try {
+    const data = await api.forgotPassword(email);
+    return data;
+  } catch (err) {
+    return rejectWithValue(err.message || 'Failed to request reset');
+  }
+});
+
+export const resetPassword = createAsyncThunk('auth/resetPassword', async ({ email, otp, newPassword }, { rejectWithValue }) => {
+  try {
+    const data = await api.resetPassword({ email, otp, newPassword });
+    return data;
+  } catch (err) {
+    return rejectWithValue(err.message || 'Password reset failed');
+  }
+});
+
+export const silentRefresh = createAsyncThunk('auth/silentRefresh', async (_, { rejectWithValue }) => {
+  try {
+    const data = await api.refresh();
+    if (data.token) {
+      setAccessToken(data.token);
+      localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
+    }
+    return data;
+  } catch (err) {
+    return rejectWithValue(err.message || 'Session expired');
   }
 });
 
@@ -51,24 +100,37 @@ export const getMe = createAsyncThunk('auth/getMe', async (_, { rejectWithValue 
 
 export const logout = createAsyncThunk('auth/logout', async () => {
   await api.logout();
+  setAccessToken(null);
   localStorage.removeItem('sparkduo_token');
   localStorage.removeItem('sparkduo_user');
   return null;
 });
 
-const getInitialUser = () => {
+const getInitialAuth = () => {
+  if (typeof window === 'undefined') {
+    return { token: null, user: null, isAuthenticated: false };
+  }
+  const token = localStorage.getItem('sparkduo_token');
+  if (!token) {
+    return { token: null, user: null, isAuthenticated: false };
+  }
   try {
     const saved = localStorage.getItem('sparkduo_user');
-    return saved ? JSON.parse(saved) : null;
+    const user = saved ? JSON.parse(saved) : null;
+    return { token, user, isAuthenticated: Boolean(user) };
   } catch {
-    return null;
+    return { token, user: null, isAuthenticated: false };
   }
 };
 
+const initialAuth = getInitialAuth();
+
 const initialState = {
-  user: getInitialUser(),
-  token: typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null,
-  isAuthenticated: Boolean(typeof window !== 'undefined' && localStorage.getItem('sparkduo_token')),
+  user: initialAuth.user,
+  token: initialAuth.token,
+  isAuthenticated: initialAuth.isAuthenticated,
+  pendingVerificationEmail: null,
+  requiresVerification: false,
   loading: false,
   error: null,
 };
@@ -79,10 +141,16 @@ const authSlice = createSlice({
   reducers: {
     setUser(state, action) {
       state.user = action.payload;
-      state.isAuthenticated = Boolean(action.payload);
+      const currentToken = state.token || (typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null);
+      state.token = currentToken;
+      state.isAuthenticated = Boolean(action.payload && currentToken);
     },
     clearError(state) {
       state.error = null;
+    },
+    setPendingVerification(state, action) {
+      state.pendingVerificationEmail = action.payload;
+      state.requiresVerification = Boolean(action.payload);
     },
   },
   extraReducers: (builder) => {
@@ -94,9 +162,16 @@ const authSlice = createSlice({
       })
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
-        state.token = action.payload.token;
-        state.user = action.payload.user;
-        state.isAuthenticated = true;
+        if (action.payload.requiresVerification) {
+          state.requiresVerification = true;
+          state.pendingVerificationEmail = action.payload.email;
+        } else {
+          state.token = action.payload.token;
+          state.user = action.payload.user;
+          state.isAuthenticated = true;
+          state.requiresVerification = false;
+          state.pendingVerificationEmail = null;
+        }
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
@@ -124,13 +199,44 @@ const authSlice = createSlice({
       })
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false;
-        state.token = action.payload.token;
-        state.user = action.payload.user;
-        state.isAuthenticated = true;
+        if (action.payload.requiresVerification) {
+          state.requiresVerification = true;
+          state.pendingVerificationEmail = action.payload.email;
+        }
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      // verifyOtp
+      .addCase(verifyOtp.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(verifyOtp.fulfilled, (state, action) => {
+        state.loading = false;
+        state.token = action.payload.token;
+        state.user = action.payload.user;
+        state.isAuthenticated = true;
+        state.requiresVerification = false;
+        state.pendingVerificationEmail = null;
+      })
+      .addCase(verifyOtp.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // silentRefresh
+      .addCase(silentRefresh.fulfilled, (state, action) => {
+        if (action.payload?.token) {
+          state.token = action.payload.token;
+          state.user = action.payload.user;
+          state.isAuthenticated = true;
+        }
+      })
+      .addCase(silentRefresh.rejected, (state) => {
+        state.token = null;
+        state.user = null;
+        state.isAuthenticated = false;
       })
       // getMe
       .addCase(getMe.fulfilled, (state, action) => {
@@ -143,12 +249,11 @@ const authSlice = createSlice({
         state.user = null;
         state.token = null;
         state.isAuthenticated = false;
-        state.loading = false;
-        state.error = null;
+        state.requiresVerification = false;
+        state.pendingVerificationEmail = null;
       });
   },
 });
 
-export const { setUser, clearError } = authSlice.actions;
+export const { setUser, clearError, setPendingVerification } = authSlice.actions;
 export default authSlice.reducer;
-

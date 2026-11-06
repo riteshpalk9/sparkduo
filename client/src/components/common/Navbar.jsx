@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Sun, Moon, Menu } from 'lucide-react';
+import { Sparkles, Layers, MessageSquare, User, ShieldCheck, LogIn, LogOut, Sun, Moon, Menu } from '@/icons';
 import NavDrawer from './NavDrawer';
 
 export default function Navbar({

@@ -5,12 +5,13 @@ import { Match } from './Match.js';
 import { Message } from './Message.js';
 import { DuoDrop } from './DuoDrop.js';
 import { Swipe } from './Swipe.js';
+import { Session } from './Session.js';
 import { SEED_CANDIDATES } from '../data/seedCandidates.js';
 
 // Disable command buffering so offline/local fallback activates instantly without 30s connection timeout
 mongoose.set('bufferCommands', false);
 
-export { User, Candidate, Match, Message, DuoDrop, Swipe };
+export { User, Candidate, Match, Message, DuoDrop, Swipe, Session };
 
 /**
  * Initializes and auto-seeds MongoDB on first connection
@@ -30,12 +31,57 @@ export async function seedMongoIfEmpty(dbFallbackData = null) {
 
     const userCount = await User.countDocuments();
     if (userCount === 0 && dbFallbackData?.user) {
-      await User.create({
-        ...dbFallbackData.user,
-        email: dbFallbackData.user.email || 'john.doe@sparkduo.app',
-        password: 'Demo@123'
-      });
-      console.log('✓ MongoDB: User profile initialized (John Doe • Demo@123).');
+      const initialUsers = [
+        {
+          ...dbFallbackData.user,
+          email: dbFallbackData.user.email || 'john.doe@sparkduo.app',
+          password: 'Demo@123',
+          role: 'USER',
+          isEmailVerified: true
+        },
+        {
+          id: 'cand_maya',
+          name: 'Maya Lin',
+          email: 'maya@sparkduo.app',
+          password: 'Demo@123',
+          role: 'USER',
+          isEmailVerified: true,
+          age: 26,
+          profession: 'Architectural Photographer',
+          location: 'Chicago, IL',
+          calibrationProgress: 90,
+          swipesCount: 10
+        },
+        {
+          id: 'cand_elena',
+          name: 'Elena Rostova',
+          email: 'elena@sparkduo.app',
+          password: 'Demo@123',
+          role: 'USER',
+          isEmailVerified: true,
+          age: 27,
+          profession: 'Visual Strategist',
+          location: 'Chicago, IL',
+          calibrationProgress: 85,
+          swipesCount: 8
+        },
+        {
+          id: 'cand_marcus',
+          name: 'Marcus Chen',
+          email: 'marcus@sparkduo.app',
+          password: 'Demo@123',
+          role: 'USER',
+          isEmailVerified: true,
+          password: 'Demo@123',
+          age: 29,
+          profession: 'Industrial Designer',
+          location: 'Chicago, IL',
+          calibrationProgress: 92,
+          swipesCount: 11
+        }
+      ];
+      await User.insertMany(initialUsers);
+      console.log('✓ MongoDB: User profiles initialized (John Doe, Maya Lin, Elena Rostova, Marcus Chen).');
     }
 
     const matchCount = await Match.countDocuments();

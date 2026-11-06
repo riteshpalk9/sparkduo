@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Modal from '../common/Modal';
 import Badge from '../common/Badge';
 import { api } from '../../services/api';
-import { Sparkles, CheckCircle2, Sliders, Shield } from 'lucide-react';
+import { Sparkles, CheckCircle2, Sliders, Shield } from '@/icons';
 
 export default function TraitMathModal({ isOpen, onClose, candidateId, candidateName }) {
   const [data, setData] = useState(null);

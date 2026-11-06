@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { db } from '../config/db.js';
+
+// Disable command buffering so offline/test fallback activates instantly without timeouts
+mongoose.set('bufferCommands', false);
 
 const userSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true, default: () => 'usr_' + Date.now() },
@@ -14,6 +18,53 @@ const userSchema = new mongoose.Schema({
   password: { 
     type: String, 
     select: false 
+  },
+  role: {
+    type: String,
+    enum: ['UNVERIFIED_USER', 'USER', 'PREMIUM_USER', 'MODERATOR', 'ADMIN'],
+    default: 'UNVERIFIED_USER',
+  },
+  isEmailVerified: {
+    type: Boolean,
+    default: false,
+  },
+  // Email verification OTP fields
+  otpHash: {
+    type: String,
+    select: false,
+  },
+  otpExpiresAt: {
+    type: Date,
+    select: false,
+  },
+  otpAttempts: {
+    type: Number,
+    default: 0,
+    select: false,
+  },
+  // Account Lockout protection against brute-force attacks
+  failedLoginAttempts: {
+    type: Number,
+    default: 0,
+    select: false,
+  },
+  lockUntil: {
+    type: Date,
+    select: false,
+  },
+  // Password Reset fields
+  passwordResetOtpHash: {
+    type: String,
+    select: false,
+  },
+  passwordResetOtpExpiresAt: {
+    type: Date,
+    select: false,
+  },
+  passwordResetAttempts: {
+    type: Number,
+    default: 0,
+    select: false,
   },
   name: { type: String, default: 'John Doe' },
   age: { type: Number, default: 28 },
@@ -85,11 +136,144 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Safe JSON serialization (excludes password)
+// Virtual to determine if account is currently locked
+userSchema.virtual('isLocked').get(function () {
+  return Boolean(this.lockUntil && this.lockUntil > Date.now());
+});
+
+// Safe JSON serialization (excludes password and sensitive security internals)
 userSchema.methods.toJSON = function () {
-  const obj = this.toObject();
+  const obj = this.toObject({ virtuals: true });
   delete obj.password;
+  delete obj.otpHash;
+  delete obj.otpExpiresAt;
+  delete obj.otpAttempts;
+  delete obj.passwordResetOtpHash;
+  delete obj.passwordResetOtpExpiresAt;
+  delete obj.passwordResetAttempts;
+  delete obj.failedLoginAttempts;
+  delete obj.lockUntil;
   return obj;
 };
 
 export const User = mongoose.model('User', userSchema);
+
+/**
+ * Universal User Repository that works across both connected MongoDB and local/test memory store
+ */
+export const userRepo = {
+  async findByEmail(email, { selectSensitive = false } = {}) {
+    if (!email) return null;
+    const cleanEmail = email.toLowerCase().trim();
+    if (mongoose.connection.readyState === 1) {
+      try {
+        let q = User.findOne({ email: cleanEmail });
+        if (selectSensitive) {
+          q = q.select('+password +otpHash +otpExpiresAt +otpAttempts +passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetAttempts +failedLoginAttempts +lockUntil');
+        }
+        const user = await q.exec();
+        if (user) return user;
+      } catch (e) {}
+    }
+    const memUser = db.findUserByEmail(cleanEmail);
+    if (memUser && typeof memUser.comparePassword !== 'function') {
+      memUser.comparePassword = function(cand) {
+        if (!cand) return false;
+        if (this.password) return bcrypt.compareSync(cand, this.password);
+        return bcrypt.compareSync(cand, '$2b$10$EFnaUMaiHxZigSWQI73vxuTDs9x1nkhxhlrjOnrF3rfoEWjJuk/LW');
+      };
+      memUser.toJSON = function() {
+        const copy = { ...this };
+        delete copy.password;
+        delete copy.otpHash;
+        delete copy.otpExpiresAt;
+        delete copy.otpAttempts;
+        delete copy.passwordResetOtpHash;
+        delete copy.passwordResetOtpExpiresAt;
+        delete copy.passwordResetAttempts;
+        return copy;
+      };
+      memUser.save = async function() {
+        db.updateUser(this, this.id);
+        return this;
+      };
+    }
+    return memUser;
+  },
+
+  async findById(userId, { selectSensitive = false } = {}) {
+    if (!userId) return null;
+    if (mongoose.connection.readyState === 1) {
+      try {
+        let q = User.findOne({ id: userId });
+        if (selectSensitive) {
+          q = q.select('+password +otpHash +otpExpiresAt +otpAttempts +passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetAttempts +failedLoginAttempts +lockUntil');
+        }
+        const user = await q.exec();
+        if (user) return user;
+      } catch (e) {}
+    }
+    const memUser = db.getUser(userId);
+    if (memUser && typeof memUser.comparePassword !== 'function') {
+      memUser.comparePassword = function(cand) {
+        if (!cand) return false;
+        if (this.password) return bcrypt.compareSync(cand, this.password);
+        return bcrypt.compareSync(cand, '$2b$10$EFnaUMaiHxZigSWQI73vxuTDs9x1nkhxhlrjOnrF3rfoEWjJuk/LW');
+      };
+      memUser.toJSON = function() {
+        const copy = { ...this };
+        delete copy.password;
+        delete copy.otpHash;
+        delete copy.otpExpiresAt;
+        delete copy.otpAttempts;
+        delete copy.passwordResetOtpHash;
+        delete copy.passwordResetOtpExpiresAt;
+        delete copy.passwordResetAttempts;
+        return copy;
+      };
+      memUser.save = async function() {
+        db.updateUser(this, this.id);
+        return this;
+      };
+    }
+    return memUser;
+  },
+
+  async create(userData) {
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const user = new User(userData);
+        await user.save();
+        db.updateUser(user.toJSON(), user.id);
+        return user;
+      } catch (e) {}
+    }
+    // Fallback: create in memory store
+    const salt = bcrypt.genSaltSync(10);
+    const hashedPassword = bcrypt.hashSync(userData.password, salt);
+    const memoryUser = {
+      ...userData,
+      password: hashedPassword,
+      toJSON: function() {
+        const copy = { ...this };
+        delete copy.password;
+        delete copy.otpHash;
+        delete copy.otpExpiresAt;
+        delete copy.otpAttempts;
+        delete copy.passwordResetOtpHash;
+        delete copy.passwordResetOtpExpiresAt;
+        delete copy.passwordResetAttempts;
+        return copy;
+      },
+      comparePassword: function(cand) {
+        return bcrypt.compareSync(cand, this.password);
+      },
+      save: async function() {
+        db.updateUser(this, this.id);
+        return this;
+      }
+    };
+    db.updateUser(memoryUser, memoryUser.id);
+    return memoryUser;
+  }
+};

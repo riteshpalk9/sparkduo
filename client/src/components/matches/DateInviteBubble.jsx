@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, MapPin, Clock, ExternalLink, Download, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Calendar, MapPin, Clock, ExternalLink, Download, CheckCircle2, RefreshCw } from '@/icons';
 import confetti from 'canvas-confetti';
 
 export default function DateInviteBubble({

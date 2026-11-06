@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { api } from '../../services/api';
-import { Sparkles, ArrowRight, ArrowLeft, Check, Coffee, Compass, Heart, Shield } from 'lucide-react';
+import { Sparkles, ArrowRight, ArrowLeft, Check, Coffee, Compass, Heart, Shield } from '@/icons';
 import confetti from 'canvas-confetti';
 
 export default function OnboardingWizard({ onComplete }) {

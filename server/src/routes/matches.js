@@ -1,12 +1,15 @@
 import express from 'express';
 import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
-import { optionalAuth } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 import { User, Match, Message } from '../models/index.js';
 import { getIO } from '../services/socketService.js';
 import { logSecurityEvent } from '../utils/auditLogger.js';
 
 const router = express.Router();
+
+// Strict Authentication: All matches & chat operations require a verified session
+router.use(requireAuth);
 
 // Helper: calculate realistic last active timestamp for candidates
 function getCandidateLastActive(candidateId, candidateObj) {
@@ -35,8 +38,8 @@ function getCandidateLastActive(candidateId, candidateObj) {
  * GET /api/matches
  * Returns all active matches with remaining hours and last message snippet for the authenticated user
  */
-router.get('/', optionalAuth, asyncWrapper(async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.get('/', asyncWrapper(async (req, res) => {
+  const userId = req.userId;
   let matches = [];
 
   // 1. Fetch current user to check their own showLastActive privacy setting
@@ -45,7 +48,7 @@ router.get('/', optionalAuth, asyncWrapper(async (req, res) => {
     currentUser = await User.findOne({ id: userId }).lean();
   } catch (e) {}
   if (!currentUser) {
-    currentUser = db.getUser(userId) || db.getUser('usr_john_doe');
+    currentUser = db.getUser(userId);
   }
   const userAllowsLastActive = currentUser?.showLastActive !== false;
 
@@ -53,8 +56,6 @@ router.get('/', optionalAuth, asyncWrapper(async (req, res) => {
     const mongoMatches = await Match.find({ userId }).lean();
     if (mongoMatches && mongoMatches.length > 0) {
       matches = mongoMatches;
-    } else if (userId === 'usr_john_doe') {
-      matches = db.getMatches('usr_john_doe');
     } else {
       matches = db.getMatches(userId); // returns [] for fresh accounts
     }
@@ -124,9 +125,9 @@ router.get('/', optionalAuth, asyncWrapper(async (req, res) => {
  * GET /api/matches/:matchId/messages
  * Retrieves conversation transcript and candidate metadata for a match
  */
-router.get('/:matchId/messages', optionalAuth, asyncWrapper(async (req, res) => {
+router.get('/:matchId/messages', asyncWrapper(async (req, res) => {
   const { matchId } = req.params;
-  const userId = req.userId || 'usr_john_doe';
+  const userId = req.userId;
 
   // 1. Fetch current user to check their own showLastActive privacy setting
   let currentUser = null;
@@ -134,7 +135,7 @@ router.get('/:matchId/messages', optionalAuth, asyncWrapper(async (req, res) => 
     currentUser = await User.findOne({ id: userId }).lean();
   } catch (e) {}
   if (!currentUser) {
-    currentUser = db.getUser(userId) || db.getUser('usr_john_doe');
+    currentUser = db.getUser(userId);
   }
   const userAllowsLastActive = currentUser?.showLastActive !== false;
 
@@ -155,8 +156,7 @@ router.get('/:matchId/messages', optionalAuth, asyncWrapper(async (req, res) => 
   const isParticipant =
     (match.userId && match.userId === userId) ||
     (match.candidateId && match.candidateId === userId) ||
-    (Array.isArray(match.userIds) && match.userIds.includes(userId)) ||
-    (userId === 'usr_john_doe' && (match.userId === 'usr_john_doe' || !match.userId));
+    (Array.isArray(match.userIds) && match.userIds.includes(userId));
 
   if (!isParticipant) {
     logSecurityEvent('AUTHZ_IDOR_MATCH_DENIED', { userId, targetMatchId: matchId, ip: req.ip });
@@ -211,7 +211,7 @@ router.get('/:matchId/messages', optionalAuth, asyncWrapper(async (req, res) => 
  * POST /api/matches/:matchId/messages
  * Sends a message and triggers simulated thoughtful reply from match
  */
-router.post('/:matchId/messages', optionalAuth, async (req, res) => {
+router.post('/:matchId/messages', async (req, res) => {
   const { matchId } = req.params;
   const { text, senderId } = req.body;
 
@@ -223,7 +223,7 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
     return res.status(400).json({ error: 'Message cannot exceed 2000 characters' });
   }
 
-  const queryUser = req.userId || senderId || 'usr_john_doe';
+  const queryUser = req.userId;
 
   let match = null;
   try {
@@ -241,8 +241,7 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
   const isParticipant =
     (match.userId && match.userId === queryUser) ||
     (match.candidateId && match.candidateId === queryUser) ||
-    (Array.isArray(match.userIds) && match.userIds.includes(queryUser)) ||
-    (queryUser === 'usr_john_doe' && (match.userId === 'usr_john_doe' || !match.userId));
+    (Array.isArray(match.userIds) && match.userIds.includes(queryUser));
 
   if (!isParticipant) {
     logSecurityEvent('AUTHZ_IDOR_POST_MESSAGE_DENIED', { userId: queryUser, targetMatchId: matchId, ip: req.ip });
@@ -251,7 +250,7 @@ router.post('/:matchId/messages', optionalAuth, async (req, res) => {
 
   // 1. Add user message
   const isRealUserMatch = Boolean(match.candidateId?.startsWith('usr_'));
-  const userId = req.userId || senderId || match.userId || 'usr_john_doe';
+  const userId = req.userId;
 
   // If candidate is a registered user and this message is from them, tag as candidate
   const isCandidateSender = Boolean(match.candidateId && userId === match.candidateId);
@@ -447,7 +446,7 @@ function generateSmartCandidateReply(userText, candidate, matchId, db) {
  * POST /api/matches/:matchId/messages/:messageId/react
  * Toggles an emoji reaction on a message
  */
-router.post('/:matchId/messages/:messageId/react', optionalAuth, (req, res) => {
+router.post('/:matchId/messages/:messageId/react', (req, res) => {
   const { matchId, messageId } = req.params;
   const { emoji } = req.body;
 
@@ -477,11 +476,11 @@ router.post('/:matchId/messages/:messageId/react', optionalAuth, (req, res) => {
  * POST /api/matches/:matchId/messages/voice
  * Simulates sending or exchanging an audio voice note
  */
-router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
+router.post('/:matchId/messages/voice', async (req, res) => {
   const { matchId } = req.params;
-  const { duration = 24, transcript = 'Audio note from user', senderId } = req.body;
+  const { duration = 24, transcript = 'Audio note from user' } = req.body;
 
-  const queryUser = req.userId || senderId || 'usr_john_doe';
+  const queryUser = req.userId;
   let match = null;
   try {
     match = await Match.findOne({ id: matchId, userId: queryUser }).lean();
@@ -497,7 +496,7 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
     return res.status(404).json({ error: 'Match not found' });
   }
 
-  const userId = req.userId || senderId || match.userId || 'usr_john_doe';
+  const userId = req.userId;
   const waveform = [30, 65, 45, 90, 75, 40, 85, 95, 60, 40, 70, 85, 55, 30, 50, 80, 60, 45];
 
   const voiceMsgData = {
@@ -545,9 +544,9 @@ router.post('/:matchId/messages/voice', optionalAuth, async (req, res) => {
  * POST /api/matches/:matchId/extend
  * Anti-ghosting 24-hour extension
  */
-router.post('/:matchId/extend', optionalAuth, async (req, res) => {
+router.post('/:matchId/extend', async (req, res) => {
   const { matchId } = req.params;
-  const userId = req.userId || 'usr_john_doe';
+  const userId = req.userId;
 
   let match = null;
   try {
@@ -557,7 +556,7 @@ router.post('/:matchId/extend', optionalAuth, async (req, res) => {
     }
   } catch (e) { }
   if (!match) {
-    match = db.getMatches(userId).find(m => m.id === matchId) || db.getMatches('usr_john_doe').find(m => m.id === matchId);
+    match = db.getMatches(userId).find(m => m.id === matchId);
   }
 
   if (!match) {

@@ -14,7 +14,7 @@ import {
   Heart,
   ChevronRight,
   HelpCircle,
-} from 'lucide-react';
+} from '@/icons';
 
 export default function ActiveCallModal() {
   const {

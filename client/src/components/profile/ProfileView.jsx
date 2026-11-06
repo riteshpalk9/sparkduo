@@ -29,7 +29,7 @@ import {
   HelpCircle,
   Lock,
   EyeOff
-} from 'lucide-react';
+} from '@/icons';
 
 const PRESET_DATES = [
   'Artisanal Pour-Over & Independent Bookstore Stroll',

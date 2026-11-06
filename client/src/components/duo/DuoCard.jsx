@@ -1,6 +1,6 @@
 import React from 'react';
 import Badge from '../common/Badge';
-import { Sparkles, MapPin, CheckCircle, BarChart3, Heart, Coffee, Compass } from 'lucide-react';
+import { Sparkles, MapPin, CheckCircle, BarChart3, Heart, Coffee, Compass } from '@/icons';
 
 export default function DuoCard({
   candidate,

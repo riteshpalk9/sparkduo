@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../common/Modal';
 import { api } from '../../services/api';
-import { Calendar, MapPin, Clock, Sparkles, Send, Check } from 'lucide-react';
+import { Calendar, MapPin, Clock, Sparkles, Send, Check } from '@/icons';
 import confetti from 'canvas-confetti';
 
 export default function DateScheduleModal({

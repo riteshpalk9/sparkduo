@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import DuoCard from './DuoCard';
 import TraitMathModal from './TraitMathModal';
 import { api } from '../../services/api';
-import { Clock, Sparkles, ArrowRight, Check, Calendar } from 'lucide-react';
+import { Clock, Sparkles, ArrowRight, Check, Calendar } from '@/icons';
 import confetti from 'canvas-confetti';
 
 export default function DuoComparisonView({ onNavigateToMatches }) {

@@ -4,26 +4,30 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite --host --mode development",
     "open:guest": "powershell -Command \"Start-Process 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' -ArgumentList '--guest', 'http://localhost:5173'\"",
-    "build": "vite build",
+    "build": "vite build --mode production",
+    "build:dev": "vite build --mode development",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "cap:sync": "vite build && cap sync",
-    "cap:android": "vite build && cap add android && cap sync",
-    "cap:ios": "vite build && cap add ios && cap sync"
+    "preview": "vite preview --mode production",
+    "cap:sync": "vite build --mode production && cap sync",
+    "cap:android": "vite build --mode production && cap add android && cap sync",
+    "cap:ios": "vite build --mode production && cap add ios && cap sync"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
     "@capacitor/ios": "^8.5.3",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
+    "@reduxjs/toolkit": "^2.2.6",
     "canvas-confetti": "^1.9.4",
-    "lucide-react": "^1.61.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "socket.io-client": "^4.8.4",
-    "@reduxjs/toolkit": "^2.2.6",
-    "react-redux": "^9.1.2"
+    "react-redux": "^9.1.2",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",

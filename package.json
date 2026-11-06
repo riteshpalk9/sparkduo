@@ -7,13 +7,17 @@
     "install:all": "npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
-    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "start": "node server/src/index.js",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,magenta\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "npm --prefix server run start",
+    "start:prod": "npm --prefix server run start:prod",
     "build": "npm --prefix client run build",
+    "build:dev": "npm --prefix client run build:dev",
+    "test": "npm --prefix server run test",
     "android:sync": "npm --prefix client run build && cd client && npx cap sync android"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "cross-env": "^10.1.0"
   },
   "dependencies": {
     "axios": "^1.21.0"

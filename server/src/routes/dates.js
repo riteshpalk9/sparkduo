@@ -1,10 +1,13 @@
 import express from 'express';
 import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
-import { optionalAuth } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 import { Match } from '../models/index.js';
 
 const router = express.Router();
+
+// Strict Authentication: All date scheduling and ranking require a verified session
+router.use(requireAuth);
 
 async function findMatch(matchId, userId) {
   let match = null;
@@ -13,12 +16,8 @@ async function findMatch(matchId, userId) {
   } catch (e) {}
 
   if (!match) {
-    const userMatches = db.getMatches(userId || 'usr_john_doe');
+    const userMatches = db.getMatches(userId);
     match = userMatches.find(m => m.id === matchId);
-  }
-
-  if (!match) {
-    match = db.getMatches('usr_john_doe').find(m => m.id === matchId);
   }
 
   return match;
@@ -49,7 +48,7 @@ async function findMatch(matchId, userId) {
  *       404:
  *         description: Match not found
  */
-router.get('/:matchId', optionalAuth, async (req, res) => {
+router.get('/:matchId', async (req, res) => {
   const { matchId } = req.params;
   const match = await findMatch(matchId, req.userId);
 
@@ -72,7 +71,7 @@ router.get('/:matchId', optionalAuth, async (req, res) => {
  * POST /api/dates/:matchId/rank
  * Submits user's top 3 ranked activities and resolves consensus
  */
-router.post('/:matchId/rank', optionalAuth, async (req, res) => {
+router.post('/:matchId/rank', async (req, res) => {
   const { matchId } = req.params;
   const { rankedActivityIds } = req.body;
 
@@ -125,7 +124,7 @@ router.post('/:matchId/rank', optionalAuth, async (req, res) => {
  * GET /api/dates/:matchId/venues
  * Returns curated venue suggestions based on the matched activity
  */
-router.get('/:matchId/venues', optionalAuth, async (req, res) => {
+router.get('/:matchId/venues', async (req, res) => {
   const { matchId } = req.params;
   const match = await findMatch(matchId, req.userId);
 
@@ -183,7 +182,7 @@ router.get('/:matchId/venues', optionalAuth, async (req, res) => {
  * POST /api/dates/:matchId/schedule
  * Proposes a formal date invitation with time, venue, and notes
  */
-router.post('/:matchId/schedule', optionalAuth, async (req, res) => {
+router.post('/:matchId/schedule', async (req, res) => {
   const { matchId } = req.params;
   const { activityTitle, dateTime, venueName, venueAddress, note } = req.body;
 
@@ -245,7 +244,7 @@ router.post('/:matchId/schedule', optionalAuth, async (req, res) => {
  * POST /api/dates/:matchId/invite/respond
  * User or candidate responds to a date invitation
  */
-router.post('/:matchId/invite/respond', optionalAuth, (req, res) => {
+router.post('/:matchId/invite/respond', (req, res) => {
   const { matchId } = req.params;
   const { action, newTime } = req.body; // 'accept' | 'reschedule'
 

@@ -1,25 +1,29 @@
 import express from 'express';
 import { db } from '../config/db.js';
+import config from '../config/index.js';
 import { MatchingEngine } from '../services/matchingEngine.js';
-import { optionalAuth } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 import { User, DuoDrop, Match, Message } from '../models/index.js';
 import { logSecurityEvent } from '../utils/auditLogger.js';
 
 const router = express.Router();
 
+// Strict Authentication: All Duo operations require a verified session
+router.use(requireAuth);
+
 /**
  * GET /api/duo/current
  * Returns the current active 48-hour Duo drop for the authenticated user
  */
-router.get('/current', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.get('/current', async (req, res) => {
+  const userId = req.userId;
 
   let user = null;
   try {
     user = await User.findOne({ id: userId });
   } catch (e) {}
   if (!user) {
-    user = db.getUser(userId) || db.getUser('usr_john_doe');
+    user = db.getUser(userId);
   }
 
   let drop = null;
@@ -80,14 +84,8 @@ router.get('/current', optionalAuth, async (req, res) => {
  * POST /api/duo/select
  * Locks in the user's choice between the two candidates
  */
-router.post('/select', optionalAuth, async (req, res) => {
-  // Guard against unauthenticated state mutation in production
-  if (!req.userId && process.env.NODE_ENV === 'production') {
-    logSecurityEvent('AUTHZ_UNAUTHENTICATED_DUO_SELECT', { ip: req.ip });
-    return res.status(401).json({ error: 'Authentication required to select a Duo candidate' });
-  }
-
-  const userId = req.userId || 'usr_john_doe';
+router.post('/select', async (req, res) => {
+  const userId = req.userId;
   const { candidateId } = req.body;
 
   if (!candidateId) {
@@ -124,7 +122,7 @@ router.post('/select', optionalAuth, async (req, res) => {
   try {
     user = await User.findOne({ id: userId });
   } catch (e) {}
-  if (!user) user = db.getUser(userId) || db.getUser('usr_john_doe');
+  if (!user) user = db.getUser(userId);
   const greetingName = user?.name ? user.name.split(' ')[0] : 'there';
 
   // Create match for the chosen candidate scoped to this user
@@ -170,15 +168,15 @@ router.post('/select', optionalAuth, async (req, res) => {
  * GET /api/duo/math/:candidateId
  * Returns the transparent 5-dimension trait math breakdown
  */
-router.get('/math/:candidateId', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.get('/math/:candidateId', async (req, res) => {
+  const userId = req.userId;
   const { candidateId } = req.params;
 
   let user = null;
   try {
     user = await User.findOne({ id: userId });
   } catch (e) {}
-  if (!user) user = db.getUser(userId) || db.getUser('usr_john_doe');
+  if (!user) user = db.getUser(userId);
 
   const candidate = db.getCandidates().find(c => c.id === candidateId);
 

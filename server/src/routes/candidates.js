@@ -2,10 +2,13 @@ import express from 'express';
 import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
 import { MatchingEngine } from '../services/matchingEngine.js';
-import { optionalAuth } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 import { User, Match, Message, Swipe } from '../models/index.js';
 
 const router = express.Router();
+
+// Strict Authentication: Candidate swiping and deck access require a verified session
+router.use(requireAuth);
 
 /**
  * GET /api/candidates
@@ -24,14 +27,14 @@ const router = express.Router();
  *       200:
  *         description: List of candidates with enrichment
  */
-router.get('/', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.get('/', async (req, res) => {
+  const userId = req.userId;
 
   let user = null;
   try {
     user = await User.findOne({ id: userId });
   } catch (e) {}
-  if (!user) user = db.getUser(userId) || db.getUser('usr_john_doe');
+  if (!user) user = db.getUser(userId);
 
   const candidates = db.getCandidates();
 
@@ -85,8 +88,8 @@ router.get('/', optionalAuth, async (req, res) => {
  *       200:
  *         description: Swipe recorded with updated calibration and optional match creation
  */
-router.post('/swipe', optionalAuth, async (req, res) => {
-  const userId = req.userId || 'usr_john_doe';
+router.post('/swipe', async (req, res) => {
+  const userId = req.userId;
   const { candidateId, action } = req.body;
 
   if (!candidateId || !action) {
@@ -113,7 +116,7 @@ router.post('/swipe', optionalAuth, async (req, res) => {
     );
   } catch (e) {}
 
-  if (!user) user = db.getUser(userId) || db.getUser('usr_john_doe');
+  if (!user) user = db.getUser(userId);
   const greetingName = user?.name ? user.name.split(' ')[0] : 'there';
 
   // If super spark or like and candidate is Maya or Julian, create an instant match trigger

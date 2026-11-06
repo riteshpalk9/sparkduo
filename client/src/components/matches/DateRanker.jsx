@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
-import { Sparkles, Trophy, Check, ArrowUpDown } from 'lucide-react';
+import { Sparkles, Trophy, Check, ArrowUpDown } from '@/icons';
 import confetti from 'canvas-confetti';
 
 export default function DateRanker({ matchId, candidate, onConsensusReached, onOpenScheduler }) {

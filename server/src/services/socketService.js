@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { db } from '../config/db.js';
+import { isAllowedOrigin } from '../config/index.js';
 import { Message, Match } from '../models/index.js';
 import { getJwtSecret } from '../middleware/auth.js';
 import { logSecurityEvent } from '../utils/auditLogger.js';
@@ -14,11 +15,10 @@ export function initSocketService(httpServer) {
   const io = new Server(httpServer, {
     cors: {
       origin: (origin, callback) => {
-        // Allow mobile app wrappers and standard local development origins
-        if (!origin || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:') || origin.startsWith('capacitor://') || origin.startsWith('http://10.') || origin.startsWith('http://192.168.')) {
+        if (isAllowedOrigin(origin)) {
           return callback(null, true);
         }
-        callback(null, true);
+        callback(new Error('CORS origin not allowed by SparkDuo security policy'));
       },
       methods: ['GET', 'POST'],
       credentials: true

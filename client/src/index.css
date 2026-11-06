@@ -415,7 +415,7 @@ html, body, #root {
    ============================================================ */
 .duo-stage {
   position: relative;
-  height: 480px;
+  height: 540px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -439,12 +439,12 @@ html, body, #root {
   -webkit-touch-callout: none !important;
 }
 
-/* Side cards (Maya & Marcus) */
+/* Side cards (Maya & Marcus) - scaled ~15% for balanced landing visual hierarchy */
 .duo-card-side {
   position: absolute;
-  width: 240px;
-  height: 395px;
-  border-radius: 26px;
+  width: 276px;
+  height: 454px;
+  border-radius: 28px;
   background-color: var(--surface);
   box-sizing: border-box;
   overflow: hidden;
@@ -469,12 +469,12 @@ html, body, #root {
   outline: none !important;
 }
 
-/* Mid card (The Weekly Duo) - noticeably bigger than side cards */
+/* Mid card (The Weekly Duo) - scaled ~15% to maintain prominent elevation */
 .duo-card-mid {
   position: absolute;
-  width: 270px;
-  height: 435px;
-  border-radius: 28px;
+  width: 310px;
+  height: 500px;
+  border-radius: 30px;
   background-color: var(--surface);
   box-sizing: border-box;
   overflow: hidden;
@@ -490,20 +490,20 @@ html, body, #root {
   -webkit-tap-highlight-color: transparent !important;
 }
 
-/* Desktop layout: standard elegant fanned spread */
+/* Desktop layout: standard elegant fanned spread scaled proportionately */
 @media (min-width: 641px) {
   .duo-card-left {
-    transform: translateX(-160px) translateY(12px) rotate(-8deg);
+    transform: translateX(-184px) translateY(14px) rotate(-8deg);
   }
   .duo-card-left.is-top {
-    transform: translateX(-140px) translateY(-10px) rotate(-3deg) scale(1.05);
+    transform: translateX(-160px) translateY(-12px) rotate(-3deg) scale(1.05);
   }
   
   .duo-card-right {
-    transform: translateX(160px) translateY(12px) rotate(8deg);
+    transform: translateX(184px) translateY(14px) rotate(8deg);
   }
   .duo-card-right.is-top {
-    transform: translateX(140px) translateY(-10px) rotate(3deg) scale(1.05);
+    transform: translateX(160px) translateY(-12px) rotate(3deg) scale(1.05);
   }
 
   .duo-card-mid {
@@ -514,34 +514,34 @@ html, body, #root {
   }
 }
 
-/* Mobile layout: much gentler tilt (-4.5deg / +4.5deg), compact spread, zero overflow */
+/* Mobile layout: gentle tilt, compact spread, zero overflow */
 @media (max-width: 640px) {
   .duo-stage {
-    height: 440px;
+    height: 480px;
   }
   .duo-card-side {
-    width: 216px;
-    height: 370px;
-    border-radius: 22px;
+    width: 236px;
+    height: 405px;
+    border-radius: 24px;
   }
   .duo-card-mid {
-    width: 246px;
-    height: 412px;
-    border-radius: 24px;
+    width: 268px;
+    height: 450px;
+    border-radius: 26px;
   }
 
   .duo-card-left {
-    transform: translateX(-68px) translateY(12px) rotate(-4.5deg);
+    transform: translateX(-74px) translateY(12px) rotate(-4.5deg);
   }
   .duo-card-left.is-top {
-    transform: translateX(-50px) translateY(-8px) rotate(-1.5deg) scale(1.04);
+    transform: translateX(-56px) translateY(-8px) rotate(-1.5deg) scale(1.03);
   }
 
   .duo-card-right {
-    transform: translateX(68px) translateY(12px) rotate(4.5deg);
+    transform: translateX(74px) translateY(12px) rotate(4.5deg);
   }
   .duo-card-right.is-top {
-    transform: translateX(50px) translateY(-8px) rotate(1.5deg) scale(1.04);
+    transform: translateX(56px) translateY(-8px) rotate(1.5deg) scale(1.03);
   }
 
   .duo-card-mid {

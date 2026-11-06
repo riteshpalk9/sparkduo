@@ -3,7 +3,7 @@ import ChatWindow from './ChatWindow';
 import { api } from '../../services/api';
 import { getSocket } from '../../services/socket';
 import { formatLastActive } from '../../utils/presence';
-import { MessageSquare, Clock, Sparkles, Heart, Compass, ArrowRight, ArrowLeft } from 'lucide-react';
+import { MessageSquare, Clock, Sparkles, Heart, Compass, ArrowRight, ArrowLeft } from '@/icons';
 
 export default function MatchesView({
   onNavigateToDuo,

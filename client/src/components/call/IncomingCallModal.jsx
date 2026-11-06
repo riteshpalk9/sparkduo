@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useCall } from '../../context/CallContext';
-import { Phone, PhoneOff, Video, Mic, Eye, Sparkles } from 'lucide-react';
+import { Phone, PhoneOff, Video, Mic, Eye, Sparkles } from '@/icons';
 
 export default function IncomingCallModal() {
   const {

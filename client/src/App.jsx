@@ -7,35 +7,145 @@ import ProfileView from './components/profile/ProfileView';
 import OnboardingWizard from './components/onboarding/OnboardingWizard';
 import AuthModal from './components/auth/AuthModal';
 import Homepage from './components/home/Homepage';
+import NotFoundPage from './components/error/NotFoundPage';
+import OfflinePage from './components/error/OfflinePage';
+import EditorialPage from './components/pages/EditorialPage';
+import TermsPage from './components/pages/TermsPage';
+import PrivacyPage from './components/pages/PrivacyPage';
+import SafetyPage from './components/pages/SafetyPage';
+import CookiePolicyPage from './components/pages/CookiePolicyPage';
+import SupportPage from './components/pages/SupportPage';
 
 import { useSelector, useDispatch } from 'react-redux';
 import { login, getMe, logout, setUser } from './slices/authSlice'; // Deprecated, using Redux
 import IncomingCallModal from './components/call/IncomingCallModal';
 import ActiveCallModal from './components/call/ActiveCallModal';
+import DevDashboard from './components/dev/DevDashboard';
 import { api } from './services/api';
-import { Sparkles, Layers, MessageSquare, User, Info, ShieldCheck, Heart, Compass } from 'lucide-react';
+import { disconnectSocket } from './services/socket';
+import { Sparkles, Layers, MessageSquare, User, Info, ShieldCheck, Heart, Compass } from '@/icons';
+
+const VALID_TABS = [
+  'home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding',
+  'editorial', 'terms', 'privacy', 'safety', 'cookies', 'support'
+];
+const PUBLIC_TABS = [
+  'home', 'editorial', 'terms', 'privacy', 'safety', 'cookies', 'support'
+];
+const VALID_HOMEPAGE_ANCHORS = [
+  'drop-preview', 'features', 'how-it-works', 'faq', 'pricing', 'manifesto',
+  'stats', 'reviews', 'security', 'terms', 'privacy', 'guidelines', 'contact'
+];
+
+function checkRouteValidity() {
+  if (typeof window === 'undefined') {
+    return { isWrongUrl: false, tab: 'home', badPath: '' };
+  }
+
+  const pathname = window.location.pathname;
+  const hash = window.location.hash.replace(/^#/, '');
+
+  // 1. Explicit 404 / wrong URL requests
+  if (pathname === '/404' || pathname === '/wrong-url' || hash === '404' || hash === 'wrong-url') {
+    return {
+      isWrongUrl: true,
+      tab: 'home',
+      badPath: pathname + (window.location.hash || ''),
+    };
+  }
+
+  // Normalize route names (e.g. terms.html -> terms)
+  const normalizeTab = (raw) => {
+    if (!raw) return null;
+    const clean = raw.toLowerCase().replace(/\.html$/, '');
+    if (clean === 'help') return 'support';
+    if (clean === 'cookie-policy' || clean === 'cookie') return 'cookies';
+    if (clean === 'journal' || clean === 'magazine') return 'editorial';
+    if (clean === 'chat') return 'matches';
+    return clean;
+  };
+
+  // 2. Check pathname: if not root '/' and not 'index.html'
+  const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
+  if (cleanPath && cleanPath !== 'index.html') {
+    const normalized = normalizeTab(cleanPath);
+    if (normalized && VALID_TABS.includes(normalized)) {
+      return {
+        isWrongUrl: false,
+        tab: normalized,
+        badPath: '',
+      };
+    }
+    // Pathname is unknown -> 404!
+    return {
+      isWrongUrl: true,
+      tab: 'home',
+      badPath: pathname + (window.location.hash || ''),
+    };
+  }
+
+  // 3. Pathname is root '/', check hash if provided
+  if (hash) {
+    const normalized = normalizeTab(hash);
+    if (normalized && VALID_TABS.includes(normalized)) {
+      return {
+        isWrongUrl: false,
+        tab: normalized,
+        badPath: '',
+      };
+    }
+    if (VALID_HOMEPAGE_ANCHORS.includes(hash)) {
+      return {
+        isWrongUrl: false,
+        tab: 'home',
+        badPath: '',
+      };
+    }
+    // Hash is unknown -> 404!
+    return {
+      isWrongUrl: true,
+      tab: 'home',
+      badPath: pathname + window.location.hash,
+    };
+  }
+
+  return { isWrongUrl: false, tab: null, badPath: '' };
+}
 
 export default function App() {
+  const [routeInfo, setRouteInfo] = useState(() => checkRouteValidity());
+  const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
+  const [isSimulatedOffline, setIsSimulatedOffline] = useState(false);
+
   const [activeTab, setActiveTabState] = useState(() => {
     if (typeof window !== 'undefined') {
+      const initialRoute = checkRouteValidity();
+      if (initialRoute.tab) return initialRoute.tab;
+
+      const hasToken = Boolean(localStorage.getItem('sparkduo_token'));
+      // Unauthenticated visitors strictly default to 'home'
+      if (!hasToken) {
+        return 'home';
+      }
+
       const hash = window.location.hash.replace('#', '');
-      if (['home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(hash)) {
+      if (VALID_TABS.includes(hash)) {
         return hash === 'chat' ? 'matches' : hash;
       }
       const saved = localStorage.getItem('sparkduo_active_tab');
-      if (saved && ['home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(saved)) {
+      if (saved && VALID_TABS.includes(saved)) {
         return saved === 'chat' ? 'matches' : saved;
       }
+      return 'duo';
     }
-    // Default to 'matches' if active intro exists, so chat is directly accessible
-    return 'matches';
+    return 'home';
   });
   const [mode, setMode] = useState('hybrid'); // 'hybrid' | 'duo_only'
   const dispatch = useDispatch();
   const { user, token, isAuthenticated, loading: authLoading } = useSelector(state => state.auth);
 
   const [authChecking, setAuthChecking] = useState(() => {
-    return typeof window !== 'undefined' && !!localStorage.getItem('sparkduo_token');
+    return typeof window !== 'undefined' && Boolean(localStorage.getItem('sparkduo_token'));
   });
   const [unreadMatchesCount, setUnreadMatchesCount] = useState(0);
   const [toastMessage, setToastMessage] = useState(null);
@@ -63,7 +173,19 @@ export default function App() {
   };
 
   const setActiveTab = (tab) => {
+    // Navigating explicitly clears wrong URL error state
+    setRouteInfo({ isWrongUrl: false, tab, badPath: '' });
+
+    const hasToken = Boolean(typeof window !== 'undefined' && localStorage.getItem('sparkduo_token'));
     const cleanTab = tab === 'chat' ? 'matches' : tab;
+
+    // Strict Route Guard: Guests cannot navigate to authenticated app views, but can visit all public pages
+    if (!hasToken && !PUBLIC_TABS.includes(cleanTab)) {
+      setIsRegisterInitial(false);
+      setIsAuthModalOpen(true);
+      return;
+    }
+
     setActiveTabState(cleanTab);
     if (cleanTab === 'matches') {
       setIsChatOpenOnMobile(false);
@@ -73,7 +195,8 @@ export default function App() {
     }
     try {
       localStorage.setItem('sparkduo_active_tab', cleanTab);
-      window.location.hash = cleanTab;
+      const targetPath = cleanTab === 'home' ? '/' : `/${cleanTab}`;
+      window.history.pushState(null, '', targetPath);
     } catch (e) {
       // ignore
     }
@@ -81,10 +204,24 @@ export default function App() {
 
   useEffect(() => {
     loadUserData();
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '');
-      if (['chat', 'matches', 'duo', 'deck', 'profile', 'onboarding'].includes(hash)) {
-        const clean = hash === 'chat' ? 'matches' : hash;
+
+    const handleUrlChange = () => {
+      const evaluation = checkRouteValidity();
+      setRouteInfo(evaluation);
+
+      const hasToken = Boolean(localStorage.getItem('sparkduo_token'));
+
+      if (!evaluation.isWrongUrl && evaluation.tab) {
+        // If visitor is unauthenticated and tries to access a protected route
+        if (!hasToken && !PUBLIC_TABS.includes(evaluation.tab)) {
+          setActiveTabState('home');
+          window.location.hash = 'home';
+          setIsRegisterInitial(false);
+          setIsAuthModalOpen(true);
+          return;
+        }
+
+        const clean = evaluation.tab === 'chat' ? 'matches' : evaluation.tab;
         setActiveTabState(clean);
         if (clean === 'matches') {
           setIsChatOpenOnMobile(false);
@@ -94,20 +231,70 @@ export default function App() {
         }
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+
+    window.addEventListener('hashchange', handleUrlChange);
+    window.addEventListener('popstate', handleUrlChange);
+
+    const handleOnline = () => {
+      setIsOffline(false);
+      showToast('Connection restored! You are back online.');
+    };
+    const handleOffline = () => {
+      setIsOffline(true);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    const handleSimulateOffline = (e) => {
+      setIsSimulatedOffline(Boolean(e.detail?.offline));
+    };
+    window.addEventListener('sparkduo:simulate-offline', handleSimulateOffline);
+
+    const handleTriggerWrongUrl = (e) => {
+      const targetUrl = e.detail?.url || '/wrong-url';
+      window.history.pushState(null, '', targetUrl);
+      setRouteInfo({
+        isWrongUrl: true,
+        tab: 'home',
+        badPath: targetUrl,
+      });
+    };
+    window.addEventListener('sparkduo:trigger-wrong-url', handleTriggerWrongUrl);
+
+    return () => {
+      window.removeEventListener('hashchange', handleUrlChange);
+      window.removeEventListener('popstate', handleUrlChange);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('sparkduo:simulate-offline', handleSimulateOffline);
+      window.removeEventListener('sparkduo:trigger-wrong-url', handleTriggerWrongUrl);
+    };
   }, []);
 
   const loadUserData = async () => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
-    if (!token) {
-      dispatch(setUser(null));
-      setAuthChecking(false);
-      return;
-    }
+    let token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
 
     try {
       setAuthChecking(true);
+      // Attempt silent refresh via httpOnly cookie if token is absent
+      if (!token) {
+        try {
+          const refreshRes = await api.refresh();
+          if (refreshRes?.token) {
+            token = refreshRes.token;
+            if (refreshRes.user) {
+              dispatch(setUser(refreshRes.user));
+              if (refreshRes.user.mode) setMode(refreshRes.user.mode);
+              loadMatchesCount();
+              return;
+            }
+          }
+        } catch (e) {
+          dispatch(setUser(null));
+          return;
+        }
+      }
+
       const res = await api.getMe();
       if (res?.user) {
         dispatch(setUser(res.user));
@@ -119,12 +306,16 @@ export default function App() {
       } else {
         localStorage.removeItem('sparkduo_token');
         localStorage.removeItem('sparkduo_user');
+        localStorage.removeItem('sparkduo_active_tab');
         dispatch(setUser(null));
+        setActiveTabState('home');
       }
     } catch (err) {
       localStorage.removeItem('sparkduo_token');
       localStorage.removeItem('sparkduo_user');
+      localStorage.removeItem('sparkduo_active_tab');
       dispatch(setUser(null));
+      setActiveTabState('home');
     } finally {
       setAuthChecking(false);
     }
@@ -134,9 +325,12 @@ export default function App() {
     dispatch(setUser(authUser));
     try {
       localStorage.setItem('sparkduo_user', JSON.stringify(authUser));
+      if (token) localStorage.setItem('sparkduo_token', token);
     } catch (e) { }
     setIsAuthModalOpen(false);
     showToast(`Welcome back, ${authUser.name}!`);
+    setActiveTabState('duo');
+    window.location.hash = 'duo';
     loadMatchesCount();
   };
 
@@ -146,7 +340,11 @@ export default function App() {
     } catch (e) { }
     localStorage.removeItem('sparkduo_token');
     localStorage.removeItem('sparkduo_user');
+    localStorage.removeItem('sparkduo_active_tab');
+    window.location.hash = '';
     dispatch(setUser(null));
+    setActiveTabState('home');
+    disconnectSocket();
     showToast('Signed out of SparkDuo.');
   };
 
@@ -164,9 +362,11 @@ export default function App() {
   };
 
   const loadMatchesCount = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
+    if (!token) return;
     try {
       const res = await api.getMatches();
-      if (res.matches) {
+      if (res?.matches) {
         setUnreadMatchesCount(res.matches.length);
       }
     } catch (err) {
@@ -286,8 +486,44 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, paddingBottom: (user && activeTab !== 'home' && !isChatOpenOnMobile) ? '60px' : '0' }}>
-        {!user ? (
+      <main style={{ flex: 1, paddingBottom: (user && activeTab !== 'home' && !isChatOpenOnMobile && !routeInfo.isWrongUrl && !isOffline && !isSimulatedOffline) ? '60px' : '0' }}>
+        {/* Priority 1: Offline / No Internet Connection View with Heart Crack */}
+        {(isOffline || isSimulatedOffline) ? (
+          <OfflinePage
+            isSimulated={isSimulatedOffline}
+            onReconnect={() => {
+              setIsOffline(false);
+              setIsSimulatedOffline(false);
+              showToast('Connection verified! Welcome back online.');
+            }}
+            onDismissSimulation={() => setIsSimulatedOffline(false)}
+          />
+        ) : routeInfo.isWrongUrl ? (
+          /* Priority 2: Wrong URL / 404 View with Heart Beeping */
+          <NotFoundPage
+            currentPath={routeInfo.badPath}
+            onReturnHome={() => setActiveTab('home')}
+            onNavigate={(tab) => setActiveTab(tab)}
+          />
+        ) : activeTab === 'editorial' ? (
+          <EditorialPage
+            onNavigate={setActiveTab}
+            onOpenAuth={(isReg) => {
+              setIsRegisterInitial(Boolean(isReg));
+              setIsAuthModalOpen(true);
+            }}
+          />
+        ) : activeTab === 'terms' ? (
+          <TermsPage onNavigate={setActiveTab} />
+        ) : activeTab === 'privacy' ? (
+          <PrivacyPage onNavigate={setActiveTab} />
+        ) : activeTab === 'safety' ? (
+          <SafetyPage onNavigate={setActiveTab} />
+        ) : activeTab === 'cookies' ? (
+          <CookiePolicyPage onNavigate={setActiveTab} />
+        ) : activeTab === 'support' ? (
+          <SupportPage onNavigate={setActiveTab} />
+        ) : !user ? (
           <Homepage
             onOpenAuth={(isReg) => {
               setIsRegisterInitial(Boolean(isReg));
@@ -422,7 +658,7 @@ export default function App() {
       </main>
 
       {/* Footer: Redesigned based on Formulo-style layout with Brand Logo, Tagline, Socials, Multi-Column Links, Copyright & Location */}
-      {(!user || activeTab === 'home') && (
+      {(!user || ['home', 'editorial', 'terms', 'privacy', 'safety', 'cookies', 'support'].includes(activeTab) || routeInfo.isWrongUrl) && !(isOffline || isSimulatedOffline) && (
         <footer
           style={{
             borderTop: '1px solid var(--border)',
@@ -658,8 +894,11 @@ export default function App() {
                     href="#manifesto"
                     onClick={(e) => {
                       e.preventDefault();
-                      const el = document.getElementById('manifesto');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      if (activeTab !== 'home') setActiveTab('home');
+                      setTimeout(() => {
+                        const el = document.getElementById('manifesto');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }, 50);
                     }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
@@ -671,8 +910,11 @@ export default function App() {
                     href="#paradox"
                     onClick={(e) => {
                       e.preventDefault();
-                      const el = document.getElementById('paradox');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      if (activeTab !== 'home') setActiveTab('home');
+                      setTimeout(() => {
+                        const el = document.getElementById('paradox');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }, 50);
                     }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
@@ -684,14 +926,27 @@ export default function App() {
                     href="#problem"
                     onClick={(e) => {
                       e.preventDefault();
-                      const el = document.getElementById('problem');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      if (activeTab !== 'home') setActiveTab('home');
+                      setTimeout(() => {
+                        const el = document.getElementById('problem');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      }, 50);
                     }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
                   >
                     Why It's Broken
+                  </a>
+                  <a
+                    href="/editorial"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveTab('editorial');
+                    }}
+                    style={{ color: 'var(--partner)', fontWeight: 600, textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                  >
+                    The Spark Journal (Editorial)
                   </a>
                   <a
                     href="mailto:contact@sparkduo.com"
@@ -716,12 +971,16 @@ export default function App() {
                       marginBottom: '8px',
                     }}
                   >
-                    About
+                    About & Legal
                   </span>
                   <a
                     href="/terms.html"
-                    target="_blank"
-                    rel="noreferrer"
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                        e.preventDefault();
+                        setActiveTab('terms');
+                      }
+                    }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
@@ -730,8 +989,12 @@ export default function App() {
                   </a>
                   <a
                     href="/privacy.html"
-                    target="_blank"
-                    rel="noreferrer"
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                        e.preventDefault();
+                        setActiveTab('privacy');
+                      }
+                    }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
@@ -740,8 +1003,12 @@ export default function App() {
                   </a>
                   <a
                     href="/safety.html"
-                    target="_blank"
-                    rel="noreferrer"
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                        e.preventDefault();
+                        setActiveTab('safety');
+                      }
+                    }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
@@ -749,7 +1016,27 @@ export default function App() {
                     Safety Guidelines
                   </a>
                   <a
+                    href="/cookies.html"
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                        e.preventDefault();
+                        setActiveTab('cookies');
+                      }
+                    }}
+                    style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
+                  >
+                    Cookie Policy
+                  </a>
+                  <a
                     href="mailto:support@sparkduo.com"
+                    onClick={(e) => {
+                      if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                        e.preventDefault();
+                        setActiveTab('support');
+                      }
+                    }}
                     style={{ color: 'var(--muted)', textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                     onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--partner)')}
                     onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--muted)')}
@@ -882,6 +1169,9 @@ export default function App() {
       {/* Global In-App Video & Voice Calling Modals */}
       <IncomingCallModal />
       <ActiveCallModal />
+
+      {/* Developer Testing Toolbar (Only active in Development Mode) */}
+      <DevDashboard />
     </div>
 
   );

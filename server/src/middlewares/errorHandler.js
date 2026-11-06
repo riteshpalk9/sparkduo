@@ -3,6 +3,7 @@
  * Captures thrown errors, logs them via auditLogger, and returns a consistent JSON response.
  */
 import { logSecurityEvent } from '../utils/auditLogger.js';
+import config from '../config/index.js';
 
 export default function errorHandler(err, req, res, next) {
   // Log the error details
@@ -21,8 +22,8 @@ export default function errorHandler(err, req, res, next) {
       code: status,
     },
   };
-  // In production hide stack traces
-  if (process.env.NODE_ENV !== 'production') {
+  // In production hide stack traces; in development expose them for fast debugging
+  if (config.isDev) {
     response.error.stack = err.stack;
   }
   res.status(status).json(response);

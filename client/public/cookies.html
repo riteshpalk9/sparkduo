@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Policy & Session Transparency — SparkDuo</title>
+  <link rel="icon" type="image/png" href="/logo/sparkduo_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --border: #E8E5DD;
+      --ink: #1F1A12;
+      --muted: #544D40;
+      --spark: #D45D43;
+      --sage: #1F5F4A;
+      --lemon: #F7E24B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.65;
+      padding: 32px 20px 80px;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 40px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .btn-app {
+      background-color: var(--lemon);
+      color: var(--ink);
+      padding: 10px 22px;
+      border-radius: 9999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: 0 4px 14px rgba(247, 226, 75, 0.4);
+    }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+    .subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(247, 226, 75, 0.35);
+      color: #5C4A00;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+    .section-card {
+      background-color: var(--surface);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 28px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px -2px rgba(31, 26, 18, 0.04);
+    }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    p { margin-bottom: 10px; font-size: 15px; color: var(--muted); }
+    code {
+      background: rgba(31, 26, 18, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: var(--spark);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+      margin-top: 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .links { display: flex; justify-content: center; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+    .links a { color: var(--spark); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="brand">
+        <img src="/logo/sparkduo_logo.png" alt="SparkDuo">
+        <div>
+          <div class="brand-title">SparkDuo</div>
+          <div class="brand-sub">Intentional Dating</div>
+        </div>
+      </a>
+      <a href="/" class="btn-app">Open SparkDuo App →</a>
+    </header>
+
+    <div class="badge">Session Transparency</div>
+    <h1>Cookie & Session Storage Policy</h1>
+    <p class="subtitle">
+      SparkDuo rejects cross-site trackers, ad retargeting pixels, and behavioral data sales. We only use essential security tokens and functional theme state.
+    </p>
+
+    <div class="section-card">
+      <div class="section-title">1. Essential Authentication Cookies</div>
+      <p>We issue a secure, <code>httpOnly</code>, <code>SameSite=Strict</code> refresh token cookie (<code>sparkduo_rt</code>) alongside an in-memory JWT access token. These tokens verify your identity, prevent CSRF attacks, and ensure your private dates remain secure.</p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">2. Functional Local Storage</div>
+      <p>We store your chosen editorial theme (<code>sparkduo_theme</code> = light or dark) and active navigation state (<code>sparkduo_active_tab</code>) locally in your browser so your interface feels consistent whenever you return.</p>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">3. Zero Advertising or Tracking Cookies</div>
+      <p>SparkDuo contains zero Meta/Facebook Pixels, Google Tag Manager remarketing, or third-party ad brokers. Your dating journey stays between you and your matches.</p>
+    </div>
+
+    <footer>
+      <div class="links">
+        <a href="/terms.html">Terms & Conditions</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/safety.html">Safety Guidelines</a>
+        <a href="/editorial">The Spark Journal</a>
+        <a href="mailto:support@sparkduo.com">Support Desk</a>
+      </div>
+      <div>COPYRIGHT © 2026 SPARKDUO INC. ALL RIGHTS RESERVED • Connaught Place, New Delhi, India</div>
+    </footer>
+  </div>
+</body>
+</html>
+

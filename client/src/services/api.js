@@ -2,15 +2,11 @@
  * SparkDuo Frontend API Service
  * Interacts with the Node.js/Express backend API on http://localhost:5000/api
  */
+import logger from '../utils/logger.js';
 
-// Dynamically determine the backend API base URL
+// Dynamically determine the backend API base URL based on platform & environment
 const getApiBaseUrl = () => {
-  // 1. Explicit production/staging URL via environment variable
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
-  }
-
-  // 2. Running inside native Android / iOS Capacitor APK wrapper
+  // 1. Running inside native Android / iOS Capacitor APK wrapper
   const isCapacitor = typeof window !== 'undefined' && (
     window.Capacitor?.isNativePlatform?.() ||
     window.location.protocol === 'capacitor:' ||
@@ -18,21 +14,81 @@ const getApiBaseUrl = () => {
   );
 
   if (isCapacitor) {
-    // When inside phone app, connect directly to PC backend over local network
+    // In production, target the live API domain
+    if (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL.startsWith('http')) {
+      return import.meta.env.VITE_API_URL;
+    }
+    // In local development, connect to dev machine over Wi-Fi
+    if (import.meta.env.VITE_MOBILE_DEV_URL) {
+      return `${import.meta.env.VITE_MOBILE_DEV_URL}/api`;
+    }
     return 'http://10.61.164.235:5000/api';
   }
 
-  // 3. Web browser (proxied by Vite or relative domain)
+  // 2. Web browser: explicit URL via environment or relative proxy
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+
   return '/api';
 };
 
 const API_BASE_URL = getApiBaseUrl();
 
-async function request(endpoint, options = {}) {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
+let inMemoryAccessToken = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
+
+export function getAccessToken() {
+  return inMemoryAccessToken;
+}
+
+export function setAccessToken(token) {
+  inMemoryAccessToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) {
+      localStorage.setItem('sparkduo_token', token);
+    } else {
+      localStorage.removeItem('sparkduo_token');
+    }
+  }
+}
+
+// Whitelist of unauthenticated endpoints that do not require an active session token
+const PUBLIC_PREFIXES = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/verify-otp',
+  '/auth/resend-otp',
+  '/auth/refresh',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/demo-login',
+  '/auth/dev/',
+  '/health',
+  '/dev/',
+];
+
+const isPublicEndpoint = (endpoint) => {
+  return PUBLIC_PREFIXES.some((prefix) => endpoint.startsWith(prefix));
+};
+
+async function request(endpoint, options = {}, isRetry = false) {
+  const token = getAccessToken();
+
+  // Zero-Trust Client Guard: If user is not authenticated, prevent unnecessary server round-trips
+  if (!token && !isPublicEndpoint(endpoint)) {
+    if (endpoint === '/auth/me') {
+      return { user: null };
+    }
+    const err = new Error(`Authentication required for ${endpoint}`);
+    err.name = 'AuthRequiredError';
+    err.status = 401;
+    return Promise.reject(err);
+  }
+
   const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
 
   const config = {
+    credentials: 'include', // Ensure httpOnly cookies (sparkduo_rt) are always transmitted
     headers: {
       'Content-Type': 'application/json',
       ...authHeaders,
@@ -47,17 +103,39 @@ async function request(endpoint, options = {}) {
 
     if (!contentType.includes('application/json')) {
       const errorHtml = await res.text().catch(() => '');
-      console.error(`Non-JSON response from ${API_BASE_URL}${endpoint}:`, errorHtml.slice(0, 150));
+      logger.error(`Non-JSON response from ${API_BASE_URL}${endpoint}:`, errorHtml.slice(0, 150));
       throw new Error(`Cannot reach backend at ${API_BASE_URL}. Ensure your phone and PC are on the same Wi-Fi.`);
     }
 
     const data = await res.json();
+
+    // Automatic Silent Refresh Interceptor on 401 Token Expiration
+    if (res.status === 401 && !isRetry && !isPublicEndpoint(endpoint) && endpoint !== '/auth/refresh') {
+      try {
+        const refreshData = await request('/auth/refresh', { method: 'POST' }, true);
+        if (refreshData?.token) {
+          setAccessToken(refreshData.token);
+          return request(endpoint, options, true);
+        }
+      } catch (refreshErr) {
+        setAccessToken(null);
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('sparkduo_token');
+          localStorage.removeItem('sparkduo_user');
+        }
+      }
+    }
+
     if (!res.ok) {
-      throw new Error(data.error || `HTTP error ${res.status}`);
+      const error = new Error(data.error || `HTTP error ${res.status}`);
+      error.status = res.status;
+      error.code = data.code;
+      error.data = data;
+      throw error;
     }
     return data;
   } catch (err) {
-    console.error(`API Error on ${endpoint}:`, err);
+    logger.error(`API Error on ${endpoint}:`, err);
     throw err;
   }
 }
@@ -150,7 +228,7 @@ export const api = {
     body: JSON.stringify(data),
   }),
 
-  // Authentication (JWT)
+  // Authentication (Dual-Token JWT & OTP)
   login: (email, password) => request('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
@@ -159,13 +237,39 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data),
   }),
+  verifyOtp: (email, otp) => request('/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  }),
+  resendOtp: (email) => request('/auth/resend-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  }),
+  forgotPassword: (email) => request('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  }),
+  resetPassword: (payload) => request('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  }),
+  refresh: () => request('/auth/refresh', {
+    method: 'POST',
+  }),
+  getSessions: () => request('/auth/sessions'),
+  logoutAll: () => request('/auth/logout-all', {
+    method: 'POST',
+  }),
+  getDevOtp: (email) => request(`/auth/dev/otp/${encodeURIComponent(email)}`),
   demoLogin: () => request('/auth/demo-login', {
     method: 'POST',
   }),
   getMe: () => request('/auth/me'),
   logout: () => {
     try {
+      setAccessToken(null);
       localStorage.removeItem('sparkduo_token');
+      localStorage.removeItem('sparkduo_user');
     } catch (e) {}
     return request('/auth/logout', { method: 'POST' }).catch(() => ({}));
   },

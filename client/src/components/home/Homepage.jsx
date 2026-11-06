@@ -4,7 +4,7 @@ import {
   Compass, Coffee, BookOpen, Music, CheckCircle2, XCircle,
   Moon, Sun, Flame, AlertCircle, Calendar, MessageCircle,
   Wine, Check, Scale, MapPin, X
-} from 'lucide-react';
+} from '@/icons';
 
 // Choice Dial Constants & Dynamic Theming (50 ticks + dots '···' + infinity '∞')
 const TOTAL_DIAL_ITEMS = 52;
@@ -498,7 +498,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
       {/* HERO SECTION */}
       <section style={{ maxWidth: '1160px', margin: '0 auto', padding: '64px 24px 72px', textAlign: 'center' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: 'var(--r-pill)', backgroundColor: 'var(--lemon-tint)', color: 'var(--chip-text)', fontSize: '13px', fontWeight: 600, marginBottom: '24px' }}>
-          <Sparkles size={14} /> Sunday drops • 2 matches • 7 days to decide
+          Weekly drops • 2 matches • 7 days to decide
         </div>
 
         <h1
@@ -513,9 +513,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
             margin: '0 auto 24px',
           }}
         >
-          Two people worth your time. <br />
+          No Games.  <br />
           <span style={{ position: 'relative', display: 'inline-block' }}>
-            Delivered every Sunday. Gone by next week.
+            Only Real Connections.
             <span
               style={{
                 position: 'absolute',
@@ -541,7 +541,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
             margin: '0 auto 36px',
           }}
         >
-          Every Sunday, SparkDuo puts two handpicked people in front of you. You have seven days to pick one and make a plan. Then it resets. No guilt-swiping. No app addiction. Just two real shots at something.
+          Every Weekend, SparkDuo finds two handpicked Matches for you. You have seven days to pick one and plan a date. Then it resets. No endless swiping. No app addiction. Just two real shots at finding a connection.
         </p>
 
         <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '44px' }}>
@@ -564,10 +564,10 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               transition: 'transform 120ms ease',
             }}
           >
-            Start fresh — create an account <ArrowRight size={18} />
+            Try it out <ArrowRight size={18} />
           </button>
 
-          <button
+          {/* <button
             onClick={onDemoLogin}
             style={{
               backgroundColor: 'var(--surface)',
@@ -586,7 +586,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
             }}
           >
             See it in action
-          </button>
+          </button> */}
         </div>
 
         {/* 3 Trust Signals */}
@@ -616,13 +616,13 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
         <div style={{ maxWidth: '840px', margin: '36px auto 0', position: 'relative', width: '100%', boxSizing: 'border-box' }}>
 
           {/* Switcher Pill Bar (Synced with topCard) */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', padding: '0 16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '18px', padding: '0 16px' }}>
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
                 width: '100%',
-                maxWidth: '360px',
+                maxWidth: '390px',
                 padding: '4px',
                 borderRadius: 'var(--r-pill)',
                 backgroundColor: 'var(--surface)',
@@ -637,12 +637,12 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 onClick={() => handleSelectCard('maya')}
                 style={{
                   border: 'none',
-                  padding: '7px 8px',
+                  padding: '8px 10px',
                   borderRadius: 'var(--r-pill)',
                   backgroundColor: topCard === 'maya' ? 'var(--partner)' : 'transparent',
                   color: topCard === 'maya' ? '#FFFFFF' : 'var(--muted)',
                   fontWeight: 700,
-                  fontSize: '12px',
+                  fontSize: '12.5px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -652,19 +652,19 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   whiteSpace: 'nowrap',
                 }}
               >
-                <Coffee size={13} /> Maya
+                <Coffee size={14} /> Maya
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectCard('mid')}
                 style={{
                   border: 'none',
-                  padding: '7px 8px',
+                  padding: '8px 10px',
                   borderRadius: 'var(--r-pill)',
                   backgroundColor: topCard === 'mid' ? 'var(--lemon)' : 'transparent',
                   color: topCard === 'mid' ? '#10261E' : 'var(--muted)',
                   fontWeight: 700,
-                  fontSize: '12px',
+                  fontSize: '12.5px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -674,19 +674,19 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   whiteSpace: 'nowrap',
                 }}
               >
-                <Sparkles size={13} /> The Drop
+                <Sparkles size={14} /> The Drop
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectCard('marcus')}
                 style={{
                   border: 'none',
-                  padding: '7px 8px',
+                  padding: '8px 10px',
                   borderRadius: 'var(--r-pill)',
                   backgroundColor: topCard === 'marcus' ? 'var(--partner)' : 'transparent',
                   color: topCard === 'marcus' ? '#FFFFFF' : 'var(--muted)',
                   fontWeight: 700,
-                  fontSize: '12px',
+                  fontSize: '12.5px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -696,7 +696,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   whiteSpace: 'nowrap',
                 }}
               >
-                <Wine size={13} /> Marcus
+                <Wine size={14} /> Marcus
               </button>
             </div>
           </div>
@@ -727,9 +727,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               {/* Top Banner Cover */}
               <div
                 style={{
-                  height: '105px',
+                  height: '118px',
                   background: 'linear-gradient(135deg, #DE7C5A 0%, #C8613C 50%, #8A3E26 100%)',
-                  padding: '10px 12px',
+                  padding: '12px 14px',
                   position: 'relative',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -738,9 +738,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               >
                 <span
                   style={{
-                    fontSize: '10px',
+                    fontSize: '11px',
                     fontWeight: 700,
-                    padding: '3px 8px',
+                    padding: '3.5px 9px',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: 'rgba(255,255,255,0.22)',
                     color: '#FFFFFF',
@@ -752,9 +752,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 </span>
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '11.5px',
                     fontWeight: 800,
-                    padding: '3px 8px',
+                    padding: '3.5px 9px',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: '#FFFFFF',
                     color: '#8A3E26',
@@ -765,12 +765,12 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               </div>
 
               {/* Avatar overlapping banner */}
-              <div style={{ padding: '0 14px', marginTop: '-24px', position: 'relative', zIndex: 1 }}>
+              <div style={{ padding: '0 16px', marginTop: '-26px', position: 'relative', zIndex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                   <div
                     style={{
-                      width: '46px',
-                      height: '46px',
+                      width: '50px',
+                      height: '50px',
                       borderRadius: '50%',
                       backgroundColor: 'var(--partner)',
                       color: '#FFFFFF',
@@ -779,47 +779,47 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                       justifyContent: 'center',
                       fontFamily: 'var(--font-headline)',
                       fontWeight: 800,
-                      fontSize: '18px',
+                      fontSize: '19px',
                       border: '3px solid var(--surface)',
                       boxShadow: '0 4px 10px rgba(0,0,0,0.12)',
                     }}
                   >
                     M
                   </div>
-                  <span style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px', paddingBottom: '3px' }}>
-                    <MapPin size={12} color="var(--partner)" /> Wicker Park
+                  <span style={{ fontSize: '11.5px', color: 'var(--muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px', paddingBottom: '3px' }}>
+                    <MapPin size={13} color="var(--partner)" /> Wicker Park
                   </span>
                 </div>
               </div>
 
               {/* Name & Occupation */}
-              <div style={{ padding: '5px 14px 2px' }}>
-                <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '16px', margin: 0, color: 'var(--ink)' }}>
+              <div style={{ padding: '6px 16px 2px' }}>
+                <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '17px', margin: 0, color: 'var(--ink)' }}>
                   Maya Lin, 26
                 </h3>
-                <p style={{ margin: '1px 0 0', color: 'var(--muted)', fontSize: '11px', fontWeight: 500 }}>
+                <p style={{ margin: '1px 0 0', color: 'var(--muted)', fontSize: '12px', fontWeight: 500 }}>
                   Architectural Designer
                 </p>
               </div>
 
               {/* Short Info For Date Selection */}
-              <div style={{ padding: '6px 14px', display: 'flex', flexDirection: 'column', gap: '7px', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11.5px', color: 'var(--ink)' }}>
-                  <Coffee size={13} color="var(--partner)" style={{ flexShrink: 0 }} />
+              <div style={{ padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--ink)' }}>
+                  <Coffee size={14} color="var(--partner)" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={{ fontWeight: 700 }}>First Date: </span>
                     <span style={{ color: 'var(--muted)' }}>Matcha & Pottery</span>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11.5px', color: 'var(--ink)' }}>
-                  <Calendar size={13} color="var(--partner)" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--ink)' }}>
+                  <Calendar size={14} color="var(--partner)" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={{ fontWeight: 700 }}>Available: </span>
                     <span style={{ color: 'var(--muted)' }}>Saturday 3 PM</span>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11.5px', color: 'var(--ink)' }}>
-                  <Sparkles size={13} color="var(--partner)" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--ink)' }}>
+                  <Sparkles size={14} color="var(--partner)" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={{ fontWeight: 700 }}>Vibe: </span>
                     <span style={{ color: 'var(--muted)' }}>Unhurried food</span>
@@ -828,15 +828,15 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               </div>
 
               {/* Action Button at bottom */}
-              <div style={{ padding: '8px 14px 12px' }}>
+              <div style={{ padding: '8px 16px 14px' }}>
                 <div
                   style={{
                     width: '100%',
-                    padding: '7px 0',
+                    padding: '8px 0',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: previewSelectedId === 'maya' ? 'var(--partner)' : 'var(--tint)',
                     color: previewSelectedId === 'maya' ? '#FFFFFF' : 'var(--ink)',
-                    fontSize: '11px',
+                    fontSize: '11.5px',
                     fontWeight: 700,
                     textAlign: 'center',
                     transition: 'all 140ms ease',
@@ -871,9 +871,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               {/* Top Banner Cover */}
               <div
                 style={{
-                  height: '105px',
+                  height: '118px',
                   background: 'linear-gradient(135deg, #2D5F4D 0%, #1D4336 50%, #112B22 100%)',
-                  padding: '10px 12px',
+                  padding: '12px 14px',
                   position: 'relative',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -882,9 +882,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               >
                 <span
                   style={{
-                    fontSize: '10px',
+                    fontSize: '11px',
                     fontWeight: 700,
-                    padding: '3px 8px',
+                    padding: '3.5px 9px',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: 'rgba(255,255,255,0.22)',
                     color: '#FFFFFF',
@@ -896,9 +896,9 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 </span>
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: '11.5px',
                     fontWeight: 800,
-                    padding: '3px 8px',
+                    padding: '3.5px 9px',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: '#FFFFFF',
                     color: '#1D4336',
@@ -909,12 +909,12 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               </div>
 
               {/* Avatar overlapping banner */}
-              <div style={{ padding: '0 14px', marginTop: '-24px', position: 'relative', zIndex: 1 }}>
+              <div style={{ padding: '0 16px', marginTop: '-26px', position: 'relative', zIndex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                   <div
                     style={{
-                      width: '46px',
-                      height: '46px',
+                      width: '50px',
+                      height: '50px',
                       borderRadius: '50%',
                       backgroundColor: '#5C4A00',
                       color: '#FFFFFF',
@@ -923,47 +923,47 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                       justifyContent: 'center',
                       fontFamily: 'var(--font-headline)',
                       fontWeight: 800,
-                      fontSize: '18px',
+                      fontSize: '19px',
                       border: '3px solid var(--surface)',
                       boxShadow: '0 4px 10px rgba(0,0,0,0.12)',
                     }}
                   >
                     M
                   </div>
-                  <span style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px', paddingBottom: '3px' }}>
-                    <MapPin size={12} color="var(--partner)" /> Logan Square
+                  <span style={{ fontSize: '11.5px', color: 'var(--muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px', paddingBottom: '3px' }}>
+                    <MapPin size={13} color="var(--partner)" /> Logan Square
                   </span>
                 </div>
               </div>
 
               {/* Name & Occupation */}
-              <div style={{ padding: '5px 14px 2px' }}>
-                <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '16px', margin: 0, color: 'var(--ink)' }}>
+              <div style={{ padding: '6px 16px 2px' }}>
+                <h3 style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: '17px', margin: 0, color: 'var(--ink)' }}>
                   Marcus Thorne, 29
                 </h3>
-                <p style={{ margin: '1px 0 0', color: 'var(--muted)', fontSize: '11px', fontWeight: 500 }}>
+                <p style={{ margin: '1px 0 0', color: 'var(--muted)', fontSize: '12px', fontWeight: 500 }}>
                   Landscape Ecologist
                 </p>
               </div>
 
               {/* Short Info For Date Selection */}
-              <div style={{ padding: '6px 14px', display: 'flex', flexDirection: 'column', gap: '7px', flex: 1 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11.5px', color: 'var(--ink)' }}>
-                  <Wine size={13} color="var(--partner)" style={{ flexShrink: 0 }} />
+              <div style={{ padding: '8px 16px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--ink)' }}>
+                  <Wine size={14} color="var(--partner)" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={{ fontWeight: 700 }}>First Date: </span>
                     <span style={{ color: 'var(--muted)' }}>Natural Wine & Jazz</span>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11.5px', color: 'var(--ink)' }}>
-                  <Calendar size={13} color="var(--partner)" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--ink)' }}>
+                  <Calendar size={14} color="var(--partner)" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={{ fontWeight: 700 }}>Available: </span>
                     <span style={{ color: 'var(--muted)' }}>Friday 7:30 PM</span>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11.5px', color: 'var(--ink)' }}>
-                  <Sparkles size={13} color="var(--partner)" style={{ flexShrink: 0 }} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--ink)' }}>
+                  <Sparkles size={14} color="var(--partner)" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={{ fontWeight: 700 }}>Vibe: </span>
                     <span style={{ color: 'var(--muted)' }}>Outdoor & honest</span>
@@ -972,15 +972,15 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               </div>
 
               {/* Action Button at bottom */}
-              <div style={{ padding: '8px 14px 12px' }}>
+              <div style={{ padding: '8px 16px 14px' }}>
                 <div
                   style={{
                     width: '100%',
-                    padding: '7px 0',
+                    padding: '8px 0',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: previewSelectedId === 'marcus' ? 'var(--partner)' : 'var(--tint)',
                     color: previewSelectedId === 'marcus' ? '#FFFFFF' : 'var(--ink)',
-                    fontSize: '11px',
+                    fontSize: '11.5px',
                     fontWeight: 700,
                     textAlign: 'center',
                     transition: 'all 140ms ease',
@@ -1010,7 +1010,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 boxShadow: topCard === 'mid'
                   ? '0 28px 64px -10px rgba(31,26,18,0.26), 0 0 1px 1px rgba(31,26,18,0.08)'
                   : '0 14px 34px -8px rgba(31,26,18,0.14)',
-                padding: '20px 18px',
+                padding: '24px 20px',
               }}
             >
               {/* Top tag + progress indicator matching reference design */}
@@ -1019,37 +1019,37 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '4px',
-                    padding: '3px 10px',
+                    gap: '5px',
+                    padding: '4px 11px',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: 'var(--lemon)',
                     color: '#10261E',
-                    fontSize: '11px',
+                    fontSize: '11.5px',
                     fontWeight: 800,
                     letterSpacing: '0.04em',
                     textTransform: 'uppercase',
                   }}
                 >
-                  <Sparkles size={11} /> 7-DAY DROP
+                  <Sparkles size={12} /> 7-DAY DROP
                 </div>
                 {/* Visual dashes matching reference image */}
-                <div style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-                  <div style={{ width: '14px', height: '3px', borderRadius: '2px', backgroundColor: 'var(--partner)' }} />
-                  <div style={{ width: '4px', height: '3px', borderRadius: '2px', backgroundColor: 'var(--border)' }} />
-                  <div style={{ width: '4px', height: '3px', borderRadius: '2px', backgroundColor: 'var(--border)' }} />
+                <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                  <div style={{ width: '16px', height: '3.5px', borderRadius: '2px', backgroundColor: 'var(--partner)' }} />
+                  <div style={{ width: '5px', height: '3.5px', borderRadius: '2px', backgroundColor: 'var(--border)' }} />
+                  <div style={{ width: '5px', height: '3.5px', borderRadius: '2px', backgroundColor: 'var(--border)' }} />
                 </div>
               </div>
 
               {/* Main Headline */}
               <div>
-                <p style={{ margin: '0 0 3px', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)' }}>
+                <p style={{ margin: '0 0 4px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)' }}>
                   The N=2 Standard
                 </p>
                 <h3
                   style={{
                     fontFamily: 'var(--font-headline)',
                     fontWeight: 800,
-                    fontSize: 'clamp(20px, 4.8vw, 23px)',
+                    fontSize: 'clamp(22px, 5vw, 25px)',
                     lineHeight: 1.18,
                     margin: 0,
                     color: 'var(--ink)',
@@ -1059,7 +1059,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   <br />
                   <span style={{ color: 'var(--partner)' }}>Pick one.</span>
                 </h3>
-                <p style={{ margin: '6px 0 0', color: 'var(--muted)', fontSize: '11.5px', lineHeight: 1.5 }}>
+                <p style={{ margin: '7px 0 0', color: 'var(--muted)', fontSize: '12.5px', lineHeight: 1.5 }}>
                   One week. One date. That's the whole idea.
                 </p>
               </div>
@@ -1069,10 +1069,10 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, 1fr)',
-                  gap: '5px',
-                  padding: '6px',
+                  gap: '6px',
+                  padding: '8px',
                   backgroundColor: 'var(--tint)',
-                  borderRadius: '14px',
+                  borderRadius: '16px',
                 }}
               >
                 <div
@@ -1084,14 +1084,14 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   style={{
                     backgroundColor: previewSelectedId === 'maya' ? 'var(--partner)' : 'var(--surface)',
                     color: previewSelectedId === 'maya' ? '#FFFFFF' : 'var(--ink)',
-                    borderRadius: '10px',
-                    padding: '8px 4px',
+                    borderRadius: '11px',
+                    padding: '10px 6px',
                     cursor: 'pointer',
                     transition: 'all 140ms ease',
                   }}
                 >
-                  <div style={{ fontSize: '9px', opacity: 0.7 }}>DROP 1</div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 800 }}>Maya</div>
+                  <div style={{ fontSize: '10px', opacity: 0.7 }}>DROP 1</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800 }}>Maya</div>
                 </div>
                 <div
                   style={{
@@ -1103,8 +1103,8 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                     color: 'var(--muted)',
                   }}
                 >
-                  <div style={{ fontSize: '9px', fontWeight: 700 }}>OR</div>
-                  <Scale size={13} />
+                  <div style={{ fontSize: '10px', fontWeight: 700 }}>OR</div>
+                  <Scale size={14} />
                 </div>
                 <div
                   data-stamp="true"
@@ -1115,25 +1115,25 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   style={{
                     backgroundColor: previewSelectedId === 'marcus' ? 'var(--partner)' : 'var(--surface)',
                     color: previewSelectedId === 'marcus' ? '#FFFFFF' : 'var(--ink)',
-                    borderRadius: '10px',
-                    padding: '8px 4px',
+                    borderRadius: '11px',
+                    padding: '10px 6px',
                     cursor: 'pointer',
                     transition: 'all 140ms ease',
                   }}
                 >
-                  <div style={{ fontSize: '9px', opacity: 0.7 }}>DROP 2</div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 800 }}>Marcus</div>
+                  <div style={{ fontSize: '10px', opacity: 0.7 }}>DROP 2</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 800 }}>Marcus</div>
                 </div>
               </div>
 
               {/* Dynamic Status / Interactive guidance */}
               <div
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   color: previewPlanUnlocked ? 'var(--partner)' : 'var(--muted)',
                   backgroundColor: previewPlanUnlocked ? 'var(--lemon-tint)' : 'transparent',
-                  padding: previewPlanUnlocked ? '6px 8px' : '0',
+                  padding: previewPlanUnlocked ? '7px 10px' : '0',
                   borderRadius: '8px',
                   transition: 'all 180ms ease',
                 }}
@@ -1147,8 +1147,8 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
 
               {/* Bottom Countdown & Primary CTA */}
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--muted)', marginBottom: '8px', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                  <Clock size={12} /> Resets in 6d 22h
+                <div style={{ fontSize: '12px', color: 'var(--muted)', marginBottom: '10px', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
+                  <Clock size={13} /> Resets in 6d 22h
                 </div>
                 <button
                   type="button"
@@ -1158,13 +1158,13 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
                   }}
                   style={{
                     width: '100%',
-                    padding: '12px 0',
+                    padding: '13.5px 0',
                     borderRadius: 'var(--r-pill)',
                     backgroundColor: 'var(--lemon)',
                     color: '#10261E',
                     border: 'none',
                     fontWeight: 700,
-                    fontSize: '13px',
+                    fontSize: '13.5px',
                     cursor: 'pointer',
                     boxShadow: '0 4px 14px rgba(247, 226, 75, 0.4)',
                     transition: 'transform 120ms ease',
@@ -1244,7 +1244,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
         <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 56px' }}>
             <span style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted)' }}>
-              Why It's Broken
+              Why Online Dating is Broken
             </span>
             <h2
               style={{
@@ -1259,7 +1259,7 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
               The swipe economy was never built to find you love.
             </h2>
             <p style={{ fontSize: '17px', color: 'var(--muted)', lineHeight: 1.6 }}>
-              It was built to sell subscriptions. Your unresolved loneliness is the product — and they know it.
+              It was built to sell subscriptions. Your unresolved loneliness is the product and they know it.
             </p>
           </div>
 
@@ -2054,7 +2054,11 @@ export default function Homepage({ onOpenAuth, onDemoLogin, user, onGoToApp, the
           >
             You deserve a date — not a habit.
           </h2>
-
+          <div style={{ color: 'var(--muted)', fontSize: 'clamp(15px, 1.6vw, 17px)', margin: 0, lineHeight: 1.5 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: 'var(--r-pill)', backgroundColor: 'var(--lemon-tint)', color: 'var(--chip-text)', fontSize: '13px', fontWeight: 600, marginBottom: '24px' }}>
+              Our Success is when you get a date and get off from our platform.
+            </div>
+          </div>
           <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '18px', color: 'var(--muted)', fontSize: '17px', lineHeight: 1.7 }}>
             <p>
               We didn't build another app for loneliness to thrive in. We built something with a hard stop — two people, one week, a real chance.

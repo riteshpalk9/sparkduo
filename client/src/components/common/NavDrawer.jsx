@@ -16,7 +16,7 @@ import {
   HelpCircle,
   Smartphone,
   Download,
-} from 'lucide-react';
+} from '@/icons';
 
 export default function NavDrawer({
   isOpen,
@@ -569,20 +569,62 @@ export default function NavDrawer({
                 </button>
               )}
 
-              {/* Safety & Intentional Guidelines */}
-              <a
-                href="/safety.html"
-                target="_blank"
-                rel="noreferrer"
+              {/* The Spark Journal (Editorial) */}
+              <button
+                onClick={() => handleNav('editorial')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '11px 14px',
                   borderRadius: '12px',
+                  border: 'none',
+                  backgroundColor: 'transparent',
                   color: 'var(--ink)',
-                  textDecoration: 'none',
+                  cursor: 'pointer',
                   transition: 'all 0.15s ease',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      backgroundColor: 'rgba(212, 93, 67, 0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#D45D43',
+                      fontSize: '15px',
+                    }}
+                  >
+                    📖
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>The Spark Journal</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Slow romance essays & culture</div>
+                  </div>
+                </div>
+                <ChevronRight size={16} color="var(--muted)" />
+              </button>
+
+              {/* Safety & Intentional Guidelines */}
+              <button
+                onClick={() => handleNav('safety')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: 'var(--ink)',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                  textAlign: 'left',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -606,7 +648,48 @@ export default function NavDrawer({
                   </div>
                 </div>
                 <ChevronRight size={16} color="var(--muted)" />
-              </a>
+              </button>
+
+              {/* Help & Support Concierge */}
+              <button
+                onClick={() => handleNav('support')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '11px 14px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: 'var(--ink)',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '8px',
+                      backgroundColor: 'rgba(31, 95, 74, 0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#1F5F4A',
+                      fontSize: '15px',
+                    }}
+                  >
+                    💬
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>Help & Concierge</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>FAQ, date support & contact</div>
+                  </div>
+                </div>
+                <ChevronRight size={16} color="var(--muted)" />
+              </button>
 
               {/* Logout Option (if logged in) */}
               {user && (

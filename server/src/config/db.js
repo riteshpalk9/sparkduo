@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import config from './index.js';
 import { SEED_CANDIDATES } from '../data/seedCandidates.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -81,7 +82,60 @@ class DataStore {
     if (!userId || userId === 'usr_john_doe') {
       return this.data.users?.['usr_john_doe'] || this.data.user;
     }
-    return this.data.users?.[userId] || null;
+    const existing = this.data.users?.[userId];
+    if (existing && existing.name) {
+      return existing;
+    }
+
+    // Resolve test personas from SEED_CANDIDATES (supports both 'maya' and 'cand_maya')
+    const rawId = userId.replace('cand_', '');
+    const cand = this.data.candidates?.find(c => c.id === userId || c.id === rawId || c.id === `cand_${rawId}`)
+      || SEED_CANDIDATES.find(c => c.id === userId || c.id === rawId || c.id === `cand_${rawId}`);
+    if (cand) {
+      const personaUser = {
+        ...existing,
+        id: userId,
+        name: cand.name,
+        email: `${rawId}@sparkduo.app`,
+        age: cand.age || 26,
+        profession: cand.profession || 'Creative Professional',
+        location: cand.location || 'Chicago, IL',
+        photo: cand.photo || cand.image || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+        preferences: cand.traits || {
+          anchor: 'creative_autonomy',
+          conflict: 'direct_discussion',
+          weekend: 'slow_morning',
+          tier4Intent: 'serious_connection',
+        },
+        mode: 'hybrid',
+        calibrationProgress: 90,
+        swipesCount: 8
+      };
+      if (!this.data.users) this.data.users = {};
+      this.data.users[userId] = personaUser;
+      this.data.users[rawId] = personaUser;
+      this.data.users[`cand_${rawId}`] = personaUser;
+      this.save();
+      return personaUser;
+    }
+
+    return existing || null;
+  }
+
+  findUserByEmail(email) {
+    if (!email) return null;
+    const cleanEmail = email.toLowerCase().trim();
+    if (this.data.user?.email?.toLowerCase() === cleanEmail) {
+      return this.data.user;
+    }
+    if (this.data.users) {
+      for (const uid in this.data.users) {
+        if (this.data.users[uid]?.email?.toLowerCase() === cleanEmail) {
+          return this.data.users[uid];
+        }
+      }
+    }
+    return null;
   }
 
   updateUser(updates, userId = 'usr_john_doe') {
@@ -261,28 +315,36 @@ export const db = new DataStore();
  * Optional database initializer for external MongoDB or PostgreSQL
  */
 export async function initExternalDatabase() {
-  const dbType = process.env.DB_TYPE || (process.env.MONGODB_URI ? 'mongo' : process.env.DATABASE_URL ? 'postgres' : 'memory');
+  const dbType = config.dbType || (config.mongodbUri ? 'mongo' : config.databaseUrl ? 'postgres' : 'memory');
 
-  if (dbType === 'mongo' && process.env.MONGODB_URI) {
+  if (dbType === 'mongo' && config.mongodbUri) {
     try {
       const mongoose = await import('mongoose');
       const { seedMongoIfEmpty } = await import('../models/index.js');
-      await mongoose.default.connect(process.env.MONGODB_URI);
-      console.log('🍃 Connected to MongoDB via Mongoose:', process.env.MONGODB_URI.replace(/\/\/.*@/, '//***@'));
+      await mongoose.default.connect(config.mongodbUri);
+      console.log(`🍃 [${config.env.toUpperCase()}] Connected to MongoDB via Mongoose:`, config.mongodbUri.replace(/\/\/.*@/, '//***@'));
       await seedMongoIfEmpty(db.data);
     } catch (err) {
-      console.warn('MongoDB connection failed, continuing with persistent local store:', err.message);
+      if (config.isProd) {
+        console.error('🚨 [PRODUCTION ALERT] Failed to connect to Production MongoDB:', err.message);
+      } else {
+        console.warn('⚠️ [DEV] MongoDB connection failed, continuing with persistent local store:', err.message);
+      }
     }
-  } else if (dbType === 'postgres' && process.env.DATABASE_URL) {
+  } else if (dbType === 'postgres' && config.databaseUrl) {
     try {
       const pg = await import('pg');
-      const pool = new pg.default.Pool({ connectionString: process.env.DATABASE_URL });
+      const pool = new pg.default.Pool({ connectionString: config.databaseUrl });
       await pool.query('SELECT NOW()');
-      console.log('Connected to PostgreSQL database');
+      console.log(`🐘 [${config.env.toUpperCase()}] Connected to PostgreSQL database`);
     } catch (err) {
-      console.warn('PostgreSQL connection failed, continuing with persistent local store:', err.message);
+      if (config.isProd) {
+        console.error('🚨 [PRODUCTION ALERT] Failed to connect to Production PostgreSQL:', err.message);
+      } else {
+        console.warn('⚠️ [DEV] PostgreSQL connection failed, continuing with persistent local store:', err.message);
+      }
     }
   } else {
-    console.log('SparkDuo Store: Initialized persistent local database (Zero-config mode)');
+    console.log(`📦 [${config.env.toUpperCase()}] SparkDuo Store: Initialized persistent local database (Zero-config mode)`);
   }
 }

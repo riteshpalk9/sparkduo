@@ -1,16 +1,10 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import config from '../config/index.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.join(__dirname, '../../.env') });
-
-const MONGODB_URI = process.env.MONGODB_URI;
+const MONGODB_URI = config.mongodbUri || process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
-  console.error('Error: MONGODB_URI not found in server/.env');
+  console.error(`Error: MONGODB_URI not found for environment: ${config.env}`);
   process.exit(1);
 }
 

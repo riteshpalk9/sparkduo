@@ -22,7 +22,7 @@ import {
   Phone,
   Video,
   ArrowLeft
-} from 'lucide-react';
+} from '@/icons';
 import confetti from 'canvas-confetti';
 import { useCall } from '../../context/CallContext.jsx';
 import { getSocket } from '../../services/socket';

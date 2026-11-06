@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sliders, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Sliders, Sparkles, CheckCircle2 } from '@/icons';
 
 export default function CalibrationMeter({ progress = 88, swipesCount = 7 }) {
   const isUnlocked = progress >= 80;
