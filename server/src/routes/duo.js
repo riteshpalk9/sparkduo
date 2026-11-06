@@ -5,6 +5,8 @@ import { MatchingEngine } from '../services/matchingEngine.js';
 import { requireAuth } from '../middleware/auth.js';
 import { User, DuoDrop, Match, Message } from '../models/index.js';
 import { logSecurityEvent } from '../utils/auditLogger.js';
+import { validateRequest } from '../middlewares/validate.js';
+import { selectDuoSchema, duoMathSchema } from '../schemas/duo.schema.js';
 
 const router = express.Router();
 
@@ -84,7 +86,7 @@ router.get('/current', async (req, res) => {
  * POST /api/duo/select
  * Locks in the user's choice between the two candidates
  */
-router.post('/select', async (req, res) => {
+router.post('/select', validateRequest(selectDuoSchema), async (req, res) => {
   const userId = req.userId;
   const { candidateId } = req.body;
 
@@ -168,7 +170,7 @@ router.post('/select', async (req, res) => {
  * GET /api/duo/math/:candidateId
  * Returns the transparent 5-dimension trait math breakdown
  */
-router.get('/math/:candidateId', async (req, res) => {
+router.get('/math/:candidateId', validateRequest(duoMathSchema), async (req, res) => {
   const userId = req.userId;
   const { candidateId } = req.params;
 

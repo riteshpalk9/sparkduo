@@ -24,11 +24,11 @@
     "nodemailer": "^10.3.1",
     "socket.io": "^4.8.4",
     "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^4.6.3"
+    "swagger-ui-express": "^4.6.3",
+    "zod": "^4.6.7"
   },
   "optionalDependencies": {
     "mongoose": "^8.9.5",
     "pg": "^8.13.1"
-  },
-  "devDependencies": {}
+  }
 }

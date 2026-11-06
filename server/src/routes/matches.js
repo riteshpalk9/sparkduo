@@ -5,6 +5,8 @@ import { requireAuth } from '../middleware/auth.js';
 import { User, Match, Message } from '../models/index.js';
 import { getIO } from '../services/socketService.js';
 import { logSecurityEvent } from '../utils/auditLogger.js';
+import { validateRequest } from '../middlewares/validate.js';
+import { postMessageSchema } from '../schemas/matches.schema.js';
 
 const router = express.Router();
 
@@ -211,7 +213,7 @@ router.get('/:matchId/messages', asyncWrapper(async (req, res) => {
  * POST /api/matches/:matchId/messages
  * Sends a message and triggers simulated thoughtful reply from match
  */
-router.post('/:matchId/messages', async (req, res) => {
+router.post('/:matchId/messages', validateRequest(postMessageSchema), async (req, res) => {
   const { matchId } = req.params;
   const { text, senderId } = req.body;
 

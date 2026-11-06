@@ -66,13 +66,18 @@ export default function DevDashboard() {
     setDockPosition(next);
     try {
       localStorage.setItem('sparkduo_dev_dock_position', next);
-    } catch (err) {}
+    } catch (err) { }
     showFeedback(`Docked to ${next.toUpperCase()}`);
   };
 
   useEffect(() => {
     if (isOpen) {
       checkServerStatus();
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
     }
   }, [isOpen]);
 
@@ -209,6 +214,29 @@ export default function DevDashboard() {
 
   return (
     <>
+      <style>{`
+        .dev-row-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: #49cc90 #f1f1f1;
+          overscroll-behavior: contain;
+        }
+        .dev-row-scroll::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        .dev-row-scroll::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 4px;
+        }
+        .dev-row-scroll::-webkit-scrollbar-thumb {
+          background: #49cc90;
+          border-radius: 4px;
+        }
+        .dev-row-scroll::-webkit-scrollbar-thumb:hover {
+          background: #2e7d32;
+        }
+      `}</style>
+
       {/* Mobile Backdrop when expanded */}
       {isMobile && isOpen && (
         <div
@@ -303,7 +331,7 @@ export default function DevDashboard() {
             >
               <span
                 style={{
-                  backgroundColor: '#49cc90',
+                  backgroundColor: '#11281eff',
                   color: '#ffffff',
                   padding: '2px 5px',
                   borderRadius: '3px',
@@ -312,54 +340,47 @@ export default function DevDashboard() {
                   fontWeight: 900,
                 }}
               >
-                {'{...}'}
+                {'</>'}
               </span>
-              <span style={{ color: '#49cc90', fontWeight: 800 }}>DEV</span>
-              {!isMobile && <span style={{ color: '#ebebeb' }}>CONSOLE</span>}
-              <span
-                style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  backgroundColor: statusData?.status === 'online' ? '#49cc90' : '#49cc90',
-                  boxShadow: '0 0 6px #49cc90',
-                }}
-              />
+              <span style={{ color: '#cbc818ff', fontWeight: 800 }}>DEV</span>
             </button>
           </div>
         ) : (
           /* Expanded Dashboard Modal (Responsive Bottom-Sheet on Mobile / Floating Card on Desktop) */
           <div
+            onWheel={(e) => e.stopPropagation()}
             style={
               isMobile
                 ? {
-                    width: '100%',
-                    maxWidth: '100vw',
-                    height: '84vh',
-                    maxHeight: '84vh',
-                    backgroundColor: '#ffffff',
-                    color: '#3b4151',
-                    borderRadius: '16px 16px 0 0',
-                    borderTop: '3px solid #49cc90',
-                    boxShadow: '0 -10px 40px rgba(0, 0, 0, 0.45)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    overflow: 'hidden',
-                  }
+                  width: '100%',
+                  maxWidth: '100vw',
+                  height: '84vh',
+                  maxHeight: '84vh',
+                  backgroundColor: '#ffffff',
+                  color: '#3b4151',
+                  borderRadius: '16px 16px 0 0',
+                  borderTop: '3px solid #49cc90',
+                  boxShadow: '0 -10px 40px rgba(0, 0, 0, 0.45)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                  overscrollBehavior: 'contain',
+                }
                 : {
-                    width: '460px',
-                    maxWidth: 'calc(100vw - 32px)',
-                    height: '620px',
-                    maxHeight: '85vh',
-                    backgroundColor: '#ffffff',
-                    color: '#3b4151',
-                    borderRadius: '6px',
-                    border: '1px solid #d9d9d9',
-                    boxShadow: '0 20px 45px rgba(0, 0, 0, 0.4)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    overflow: 'hidden',
-                  }
+                  width: '460px',
+                  maxWidth: 'calc(100vw - 32px)',
+                  height: '620px',
+                  maxHeight: '85vh',
+                  backgroundColor: '#ffffff',
+                  color: '#3b4151',
+                  borderRadius: '6px',
+                  border: '1px solid #d9d9d9',
+                  boxShadow: '0 20px 45px rgba(0, 0, 0, 0.4)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  overflow: 'hidden',
+                  overscrollBehavior: 'contain',
+                }
             }
           >
             {/* Header Bar */}
@@ -387,7 +408,7 @@ export default function DevDashboard() {
                     fontWeight: 900,
                   }}
                 >
-                  {'{...}'}
+                  {'</>'}
                 </span>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -456,387 +477,766 @@ export default function DevDashboard() {
               </div>
             </div>
 
-          {/* Subheader: Active Persona Status Bar */}
-          <div
-            style={{
-              backgroundColor: '#fafafa',
-              borderBottom: '1px solid #e6e6e6',
-              padding: '9px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: '12px',
-              flexShrink: 0,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontWeight: 700, color: '#3b4151' }}>Active Persona:</span>
-              {isAuthenticated && user ? (
-                <span style={{ color: '#49cc90', fontWeight: 700, fontFamily: 'monospace' }}>
-                  {user.name} ({user.id})
-                </span>
-              ) : (
-                <span style={{ color: '#999999', fontStyle: 'italic' }}>Guest (Unauthenticated)</span>
-              )}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span
-                style={{
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  backgroundColor: statusData?.status === 'online' ? '#e8f5e9' : '#ffebee',
-                  color: statusData?.status === 'online' ? '#2e7d32' : '#c62828',
-                  padding: '2px 6px',
-                  borderRadius: '3px',
-                }}
-              >
-                ● {statusData?.status === 'online' ? `Online (${pingMs || 8}ms)` : 'Offline'}
-              </span>
-            </div>
-          </div>
-
-          {/* Navigation Tabs */}
-          <div
-            style={{
-              display: 'flex',
-              borderBottom: '1px solid #e0e0e0',
-              backgroundColor: '#f7f7f7',
-              fontSize: '11.5px',
-              fontWeight: 700,
-              flexShrink: 0,
-            }}
-          >
-            {[
-              { id: 'endpoints', label: 'OPERATIONS' },
-              { id: 'state', label: 'REDUX STATE' },
-              { id: 'accounts', label: 'TEST ACCOUNTS' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  flex: 1,
-                  padding: '9px 12px',
-                  border: 'none',
-                  background: activeTab === tab.id ? '#ffffff' : 'transparent',
-                  color: activeTab === tab.id ? '#49cc90' : '#6b7280',
-                  borderBottom: activeTab === tab.id ? '2px solid #49cc90' : 'none',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Main Body with Dedicated Independent Scroll per Tab */}
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0, // Critical for flexbox overflow scrolling
-              overflowY: 'auto',
-              padding: '14px 16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              backgroundColor: '#fafafa',
-            }}
-          >
-            {/* TAB 1: Operations (Single-Accordion Open) */}
-            {activeTab === 'endpoints' && (
-              <>
-                {/* 0. Error Pages & Network Diagnostics (Wrong URL + Offline) */}
-                <div
+            {/* Subheader: Active Persona Status Bar */}
+            <div
+              style={{
+                backgroundColor: '#fafafa',
+                borderBottom: '1px solid #e6e6e6',
+                padding: '9px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                fontSize: '12px',
+                flexShrink: 0,
+                overflowX: 'auto',
+                scrollbarWidth: 'thin',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 'max-content' }}>
+                <span style={{ fontWeight: 700, color: '#3b4151' }}>Active Persona:</span>
+                {isAuthenticated && user ? (
+                  <span style={{ color: '#49cc90', fontWeight: 700, fontFamily: 'monospace' }}>
+                    {user.name} ({user.id})
+                  </span>
+                ) : (
+                  <span style={{ color: '#999999', fontStyle: 'italic' }}>Guest (Unauthenticated)</span>
+                )}
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 'max-content' }}>
+                <span
                   style={{
-                    border: '1px solid #ea6c53',
-                    backgroundColor: 'rgba(234, 108, 83, 0.08)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    backgroundColor: statusData?.status === 'online' ? '#e8f5e9' : '#ffebee',
+                    color: statusData?.status === 'online' ? '#2e7d32' : '#c62828',
+                    padding: '2px 6px',
+                    borderRadius: '3px',
                   }}
                 >
+                  ● {statusData?.status === 'online' ? `Online (${pingMs || 8}ms)` : 'Offline'}
+                </span>
+              </div>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div
+              style={{
+                display: 'flex',
+                borderBottom: '1px solid #e0e0e0',
+                backgroundColor: '#f7f7f7',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                flexShrink: 0,
+                overflowX: 'auto',
+                scrollbarWidth: 'thin',
+              }}
+            >
+              {[
+                { id: 'endpoints', label: 'OPERATIONS' },
+                { id: 'state', label: 'REDUX STATE' },
+                { id: 'accounts', label: 'TEST ACCOUNTS' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  style={{
+                    flex: 1,
+                    padding: '9px 12px',
+                    border: 'none',
+                    background: activeTab === tab.id ? '#ffffff' : 'transparent',
+                    color: activeTab === tab.id ? '#49cc90' : '#6b7280',
+                    borderBottom: activeTab === tab.id ? '2px solid #49cc90' : 'none',
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Main Body with Dedicated Independent Scroll per Tab */}
+            <div
+              className="dev-row-scroll"
+              onWheel={(e) => e.stopPropagation()}
+              style={{
+                flex: 1,
+                minHeight: 0, // Critical for flexbox overflow scrolling
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                padding: '14px 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                backgroundColor: '#fafafa',
+              }}
+            >
+              {/* TAB 1: Operations (Single-Accordion Open) */}
+              {activeTab === 'endpoints' && (
+                <>
+                  {/* 0. Error Pages & Network Diagnostics (Wrong URL + Offline) */}
                   <div
-                    onClick={() => toggleEndpoint('errorPages')}
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      cursor: 'pointer',
+                      border: '1px solid #ea6c53',
+                      backgroundColor: 'rgba(234, 108, 83, 0.08)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          backgroundColor: '#d45d43',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '11px',
-                          padding: '3px 8px',
-                          borderRadius: '3px',
-                          fontFamily: 'monospace',
-                        }}
-                      >
-                        UI TEST
-                      </span>
-                      <span style={{ fontWeight: 700, fontSize: '13px', fontFamily: 'monospace', color: '#3b4151' }}>
-                        Error Pages (404 & Offline)
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#6b7280' }}>
-                        Heart Beep & Heart Crack
-                      </span>
-                    </div>
-                    <span style={{ color: '#d45d43', fontSize: '14px' }}>
-                      {activeEndpoint === 'errorPages' ? '▲' : '▼'}
-                    </span>
-                  </div>
-
-                  {activeEndpoint === 'errorPages' && (
                     <div
+                      onClick={() => toggleEndpoint('errorPages')}
                       style={{
-                        padding: '12px',
-                        borderTop: '1px solid #ea6c53',
-                        backgroundColor: '#ffffff',
                         display: 'flex',
-                        flexDirection: 'column',
-                        gap: '10px',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        cursor: 'pointer',
+                        gap: '8px',
+                        userSelect: 'none',
                       }}
                     >
-                      <div style={{ fontSize: '11.5px', color: '#555', lineHeight: 1.5 }}>
-                        Instantly test and view the custom <strong>Heart Beeping (Wrong URL 404)</strong> and <strong>Heart Crack (No Internet)</strong> pages on your domain.
-                      </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        <button
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent('sparkduo:trigger-wrong-url', { detail: { url: '/wrong-url' } }));
-                            showFeedback('Triggered Wrong URL 404 Page (Heart Beep)');
-                          }}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                        <span
                           style={{
                             backgroundColor: '#d45d43',
                             color: '#ffffff',
-                            border: 'none',
-                            padding: '7px 14px',
-                            borderRadius: '4px',
                             fontWeight: 700,
-                            fontSize: '11.5px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          💓 VIEW WRONG URL (HEART BEEP)
-                        </button>
-                        <button
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent('sparkduo:simulate-offline', { detail: { offline: true } }));
-                            showFeedback('Simulated Offline Mode (Heart Crack)');
-                          }}
-                          style={{
-                            backgroundColor: '#e2a03f',
-                            color: '#1a1b20',
-                            border: 'none',
-                            padding: '7px 14px',
-                            borderRadius: '4px',
-                            fontWeight: 700,
-                            fontSize: '11.5px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          💔 SIMULATE NO INTERNET (HEART CRACK)
-                        </button>
-                        <button
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent('sparkduo:simulate-offline', { detail: { offline: false } }));
-                            window.history.pushState(null, '', '/');
-                            window.location.hash = 'home';
-                            showFeedback('Restored to Normal (Home)');
-                          }}
-                          style={{
-                            backgroundColor: '#507255',
-                            color: '#ffffff',
-                            border: 'none',
-                            padding: '7px 14px',
-                            borderRadius: '4px',
-                            fontWeight: 700,
-                            fontSize: '11.5px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          ✓ RESTORE NORMAL (HOME)
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 1. POST /auth/demo-login */}
-                <div
-                  style={{
-                    border: '1px solid #61affe',
-                    backgroundColor: 'rgba(97, 175, 254, 0.08)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    onClick={() => toggleEndpoint('demoLogin')}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          backgroundColor: '#61affe',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '11px',
-                          padding: '3px 8px',
-                          borderRadius: '3px',
-                          fontFamily: 'monospace',
-                        }}
-                      >
-                        POST
-                      </span>
-                      <span style={{ fontWeight: 700, fontSize: '13px', fontFamily: 'monospace', color: '#3b4151' }}>
-                        /api/auth/demo-login
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#6b7280' }}>
-                        Quick Login (John Doe)
-                      </span>
-                    </div>
-                    <span style={{ color: '#61affe', fontSize: '14px' }}>
-                      {activeEndpoint === 'demoLogin' ? '▲' : '▼'}
-                    </span>
-                  </div>
-
-                  {activeEndpoint === 'demoLogin' && (
-                    <div
-                      style={{
-                        padding: '12px',
-                        borderTop: '1px solid #61affe',
-                        backgroundColor: '#ffffff',
-                      }}
-                    >
-                      <div style={{ fontSize: '11.5px', color: '#555', marginBottom: '10px' }}>
-                        Authenticates single-click as preset dater: <code>john.doe@sparkduo.app</code> / <code>Demo@123</code>.
-                      </div>
-                      <button
-                        onClick={handleDemoLogin}
-                        disabled={loadingAction === 'login'}
-                        style={{
-                          backgroundColor: '#4990e2',
-                          color: '#ffffff',
-                          border: 'none',
-                          padding: '7px 18px',
-                          borderRadius: '4px',
-                          fontWeight: 700,
-                          fontSize: '11.5px',
-                          cursor: 'pointer',
-                          letterSpacing: '0.04em',
-                        }}
-                      >
-                        {loadingAction === 'login' ? 'EXECUTING...' : 'EXECUTE DEMO LOGIN'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. POST /dev/switch-persona */}
-                <div
-                  style={{
-                    border: '1px solid #61affe',
-                    backgroundColor: 'rgba(97, 175, 254, 0.08)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    onClick={() => toggleEndpoint('switchPersona')}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          backgroundColor: '#61affe',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '11px',
-                          padding: '3px 8px',
-                          borderRadius: '3px',
-                          fontFamily: 'monospace',
-                        }}
-                      >
-                        POST
-                      </span>
-                      <span style={{ fontWeight: 700, fontSize: '13px', fontFamily: 'monospace', color: '#3b4151' }}>
-                        /api/dev/switch-persona
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#6b7280' }}>
-                        Change Persona
-                      </span>
-                    </div>
-                    <span style={{ color: '#61affe', fontSize: '14px' }}>
-                      {activeEndpoint === 'switchPersona' ? '▲' : '▼'}
-                    </span>
-                  </div>
-
-                  {activeEndpoint === 'switchPersona' && (
-                    <div
-                      style={{
-                        padding: '12px',
-                        borderTop: '1px solid #61affe',
-                        backgroundColor: '#ffffff',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '10px',
-                      }}
-                    >
-                      <div style={{ fontSize: '11.5px', color: '#555' }}>
-                        Select a persona or enter a custom ID. Materializes the full user profile and updates your active session:
-                      </div>
-
-                      {/* Persona Select Dropdown */}
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <select
-                          value={selectedPersona}
-                          onChange={(e) => setSelectedPersona(e.target.value)}
-                          style={{
-                            flex: 1,
-                            padding: '7px 10px',
-                            border: '1px solid #d9d9d9',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontWeight: 600,
+                            fontSize: '11px',
+                            padding: '3px 7px',
+                            borderRadius: '3px',
                             fontFamily: 'monospace',
-                            backgroundColor: '#fafafa',
-                            color: '#3b4151',
+                            flexShrink: 0,
                           }}
                         >
-                          {personaOptions.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({p.id}) — {p.role}
-                            </option>
-                          ))}
-                        </select>
+                          UI TEST
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: '12.5px', fontFamily: 'monospace', color: '#3b4151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Error Pages (404 & Offline)
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Heart Beep & Heart Crack
+                        </span>
+                      </div>
+                      <span style={{ color: '#d45d43', fontSize: '13px', flexShrink: 0, marginLeft: '6px' }}>
+                        {activeEndpoint === 'errorPages' ? '▲' : '▼'}
+                      </span>
+                    </div>
 
-                        <button
-                          onClick={() => {
-                            const p = personaOptions.find((opt) => opt.id === selectedPersona);
-                            handleSwitchUser(selectedPersona, p?.name, p?.email);
+                    {activeEndpoint === 'errorPages' && (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderTop: '1px solid #ea6c53',
+                          backgroundColor: '#ffffff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px',
+                        }}
+                      >
+                        <div style={{ fontSize: '11.5px', color: '#555', lineHeight: 1.4 }}>
+                          Instantly test and view the custom <strong>Heart Beeping (Wrong URL 404)</strong> and <strong>Heart Crack (No Internet)</strong> pages on your domain.
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                          <button
+                            onClick={() => {
+                              window.dispatchEvent(new CustomEvent('sparkduo:trigger-wrong-url', { detail: { url: '/wrong-url' } }));
+                              showFeedback('Triggered Wrong URL 404 Page (Heart Beep)');
+                            }}
+                            style={{
+                              backgroundColor: '#d45d43',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '7px 14px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            💓 VIEW WRONG URL (HEART BEEP)
+                          </button>
+                          <button
+                            onClick={() => {
+                              window.dispatchEvent(new CustomEvent('sparkduo:simulate-offline', { detail: { offline: true } }));
+                              showFeedback('Simulated Offline Mode (Heart Crack)');
+                            }}
+                            style={{
+                              backgroundColor: '#e2a03f',
+                              color: '#1a1b20',
+                              border: 'none',
+                              padding: '7px 14px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            💔 SIMULATE NO INTERNET (HEART CRACK)
+                          </button>
+                          <button
+                            onClick={() => {
+                              window.dispatchEvent(new CustomEvent('sparkduo:simulate-offline', { detail: { offline: false } }));
+                              window.history.pushState(null, '', '/');
+                              window.location.hash = 'home';
+                              showFeedback('Restored to Normal (Home)');
+                            }}
+                            style={{
+                              backgroundColor: '#507255',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '7px 14px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            ✓ RESTORE NORMAL (HOME)
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 1. POST /auth/demo-login */}
+                  <div
+                    style={{
+                      border: '1px solid #61affe',
+                      backgroundColor: 'rgba(97, 175, 254, 0.08)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      onClick={() => toggleEndpoint('demoLogin')}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        cursor: 'pointer',
+                        gap: '8px',
+                        userSelect: 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                        <span
+                          style={{
+                            backgroundColor: '#61affe',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '11px',
+                            padding: '3px 7px',
+                            borderRadius: '3px',
+                            fontFamily: 'monospace',
+                            flexShrink: 0,
                           }}
-                          disabled={Boolean(loadingAction)}
+                        >
+                          POST
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: '12.5px', fontFamily: 'monospace', color: '#3b4151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          /api/auth/demo-login
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Quick Login (John Doe)
+                        </span>
+                      </div>
+                      <span style={{ color: '#61affe', fontSize: '13px', flexShrink: 0, marginLeft: '6px' }}>
+                        {activeEndpoint === 'demoLogin' ? '▲' : '▼'}
+                      </span>
+                    </div>
+
+                    {activeEndpoint === 'demoLogin' && (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderTop: '1px solid #61affe',
+                          backgroundColor: '#ffffff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px',
+                        }}
+                      >
+                        <div style={{ fontSize: '11.5px', color: '#555' }}>
+                          Authenticates single-click as preset dater: <code>john.doe@sparkduo.app</code> / <code>Demo@123</code>.
+                        </div>
+                        <div>
+                          <button
+                            onClick={handleDemoLogin}
+                            disabled={loadingAction === 'login'}
+                            style={{
+                              backgroundColor: '#4990e2',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '7px 18px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                              letterSpacing: '0.04em',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {loadingAction === 'login' ? 'EXECUTING...' : 'EXECUTE DEMO LOGIN'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2. POST /dev/switch-persona */}
+                  <div
+                    style={{
+                      border: '1px solid #61affe',
+                      backgroundColor: 'rgba(97, 175, 254, 0.08)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      onClick={() => toggleEndpoint('switchPersona')}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        cursor: 'pointer',
+                        gap: '8px',
+                        userSelect: 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                        <span
+                          style={{
+                            backgroundColor: '#61affe',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '11px',
+                            padding: '3px 7px',
+                            borderRadius: '3px',
+                            fontFamily: 'monospace',
+                            flexShrink: 0,
+                          }}
+                        >
+                          POST
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: '12.5px', fontFamily: 'monospace', color: '#3b4151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          /api/dev/switch-persona
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Change Persona
+                        </span>
+                      </div>
+                      <span style={{ color: '#61affe', fontSize: '13px', flexShrink: 0, marginLeft: '6px' }}>
+                        {activeEndpoint === 'switchPersona' ? '▲' : '▼'}
+                      </span>
+                    </div>
+
+                    {activeEndpoint === 'switchPersona' && (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderTop: '1px solid #61affe',
+                          backgroundColor: '#ffffff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px',
+                        }}
+                      >
+                        <div style={{ fontSize: '11.5px', color: '#555', lineHeight: 1.4 }}>
+                          Select a persona or enter a custom ID. Materializes the full user profile and updates your active session:
+                        </div>
+
+                        {/* Persona Select Dropdown */}
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', width: '100%' }}>
+                          <select
+                            value={selectedPersona}
+                            onChange={(e) => setSelectedPersona(e.target.value)}
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              width: '100%',
+                              padding: '7px 10px',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '4px',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              fontFamily: 'monospace',
+                              backgroundColor: '#fafafa',
+                              color: '#3b4151',
+                            }}
+                          >
+                            {personaOptions.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.id}) — {p.role}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            onClick={() => {
+                              const p = personaOptions.find((opt) => opt.id === selectedPersona);
+                              handleSwitchUser(selectedPersona, p?.name, p?.email);
+                            }}
+                            disabled={Boolean(loadingAction)}
+                            style={{
+                              backgroundColor: '#49cc90',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '7px 16px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              fontSize: '11.5px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            SWITCH
+                          </button>
+                        </div>
+
+                        {/* Custom User ID Quick Input */}
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', width: '100%' }}>
+                          <input
+                            type="text"
+                            placeholder="Or custom user ID (e.g. usr_custom_1)"
+                            value={customUserId}
+                            onChange={(e) => setCustomUserId(e.target.value)}
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              width: '100%',
+                              padding: '6px 10px',
+                              border: '1px solid #d9d9d9',
+                              borderRadius: '4px',
+                              fontSize: '11.5px',
+                              fontFamily: 'monospace',
+                            }}
+                          />
+                          <button
+                            onClick={() => {
+                              if (customUserId.trim()) {
+                                handleSwitchUser(customUserId.trim(), customUserId.trim(), `${customUserId.trim()}@sparkduo.app`);
+                              }
+                            }}
+                            disabled={!customUserId.trim() || Boolean(loadingAction)}
+                            style={{
+                              backgroundColor: '#61affe',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '6px 12px',
+                              borderRadius: '4px',
+                              fontWeight: 700,
+                              fontSize: '11px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            MINT
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 3. GET /auth/me */}
+                  <div
+                    style={{
+                      border: '1px solid #49cc90',
+                      backgroundColor: 'rgba(73, 204, 144, 0.08)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      onClick={() => toggleEndpoint('currentUser')}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        cursor: 'pointer',
+                        gap: '8px',
+                        userSelect: 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                        <span
                           style={{
                             backgroundColor: '#49cc90',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '11px',
+                            padding: '3px 7px',
+                            borderRadius: '3px',
+                            fontFamily: 'monospace',
+                            flexShrink: 0,
+                          }}
+                        >
+                          GET
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: '12.5px', fontFamily: 'monospace', color: '#3b4151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          /api/auth/me
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Session Token & Profile
+                        </span>
+                      </div>
+                      <span style={{ color: '#49cc90', fontSize: '13px', flexShrink: 0, marginLeft: '6px' }}>
+                        {activeEndpoint === 'currentUser' ? '▲' : '▼'}
+                      </span>
+                    </div>
+
+                    {activeEndpoint === 'currentUser' && (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderTop: '1px solid #49cc90',
+                          backgroundColor: '#ffffff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ fontSize: '11.5px', color: '#555', fontWeight: 600 }}>
+                            Active JWT Bearer Token:
+                          </span>
+                          <button
+                            onClick={handleCopyToken}
+                            style={{
+                              backgroundColor: copiedToken ? '#49cc90' : '#1b1b1b',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '4px 10px',
+                              borderRadius: '3px',
+                              fontSize: '10.5px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {copiedToken ? '✓ COPIED' : 'COPY TOKEN'}
+                          </button>
+                        </div>
+
+                        <pre
+                          style={{
+                            backgroundColor: '#263238',
+                            color: '#80cbc4',
+                            padding: '8px 10px',
+                            borderRadius: '4px',
+                            fontSize: '10.5px',
+                            fontFamily: 'monospace',
+                            overflowX: 'auto',
+                            margin: 0,
+                            wordBreak: 'break-all',
+                            whiteSpace: 'pre-wrap',
+                          }}
+                        >
+                          {token || localStorage.getItem('sparkduo_token') || '// No token found'}
+                        </pre>
+
+                        <div style={{ fontSize: '11.5px', color: '#555', marginTop: '4px', fontWeight: 600 }}>
+                          Authenticated Profile:
+                        </div>
+                        <pre
+                          style={{
+                            backgroundColor: '#263238',
+                            color: '#c3e88d',
+                            padding: '8px 10px',
+                            borderRadius: '4px',
+                            fontSize: '10.5px',
+                            fontFamily: 'monospace',
+                            overflowX: 'auto',
+                            margin: 0,
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {JSON.stringify(user || { message: 'Guest session' }, null, 2)}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 4. GET /dev/status */}
+                  <div
+                    style={{
+                      border: '1px solid #49cc90',
+                      backgroundColor: 'rgba(73, 204, 144, 0.08)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      onClick={() => toggleEndpoint('systemStatus')}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        cursor: 'pointer',
+                        gap: '8px',
+                        userSelect: 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                        <span
+                          style={{
+                            backgroundColor: '#49cc90',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '11px',
+                            padding: '3px 7px',
+                            borderRadius: '3px',
+                            fontFamily: 'monospace',
+                            flexShrink: 0,
+                          }}
+                        >
+                          GET
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: '12.5px', fontFamily: 'monospace', color: '#3b4151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          /api/dev/status
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Runtime Diagnostics
+                        </span>
+                      </div>
+                      <span style={{ color: '#49cc90', fontSize: '13px', flexShrink: 0, marginLeft: '6px' }}>
+                        {activeEndpoint === 'systemStatus' ? '▲' : '▼'}
+                      </span>
+                    </div>
+
+                    {activeEndpoint === 'systemStatus' && (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderTop: '1px solid #49cc90',
+                          backgroundColor: '#ffffff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ fontSize: '11.5px', color: '#555', fontWeight: 600 }}>Response Body:</span>
+                          <button
+                            onClick={checkServerStatus}
+                            style={{
+                              backgroundColor: '#49cc90',
+                              color: '#ffffff',
+                              border: 'none',
+                              padding: '4px 10px',
+                              borderRadius: '3px',
+                              fontSize: '10.5px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0,
+                            }}
+                          >
+                            PING SERVER
+                          </button>
+                        </div>
+
+                        <pre
+                          style={{
+                            backgroundColor: '#263238',
+                            color: '#ffcb6b',
+                            padding: '8px 10px',
+                            borderRadius: '4px',
+                            fontSize: '10.5px',
+                            fontFamily: 'monospace',
+                            overflowX: 'auto',
+                            margin: 0,
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {JSON.stringify(statusData || { message: 'Click ping' }, null, 2)}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 5. DELETE /auth/session */}
+                  <div
+                    style={{
+                      border: '1px solid #f93e3e',
+                      backgroundColor: 'rgba(249, 62, 62, 0.08)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <div
+                      onClick={() => toggleEndpoint('clearSession')}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 12px',
+                        cursor: 'pointer',
+                        gap: '8px',
+                        userSelect: 'none',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                        <span
+                          style={{
+                            backgroundColor: '#f93e3e',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '11px',
+                            padding: '3px 7px',
+                            borderRadius: '3px',
+                            fontFamily: 'monospace',
+                            flexShrink: 0,
+                          }}
+                        >
+                          DELETE
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: '12.5px', fontFamily: 'monospace', color: '#3b4151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          /api/auth/session
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          Wipe Token & Logout
+                        </span>
+                      </div>
+                      <span style={{ color: '#f93e3e', fontSize: '13px', flexShrink: 0, marginLeft: '6px' }}>
+                        {activeEndpoint === 'clearSession' ? '▲' : '▼'}
+                      </span>
+                    </div>
+
+                    {activeEndpoint === 'clearSession' && (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderTop: '1px solid #f93e3e',
+                          backgroundColor: '#ffffff',
+                        }}
+                      >
+                        <button
+                          onClick={handleClearSession}
+                          style={{
+                            backgroundColor: '#f93e3e',
                             color: '#ffffff',
                             border: 'none',
                             padding: '7px 16px',
@@ -844,478 +1244,163 @@ export default function DevDashboard() {
                             fontWeight: 700,
                             fontSize: '11.5px',
                             cursor: 'pointer',
+                            whiteSpace: 'nowrap',
                           }}
                         >
-                          SWITCH
+                          EXECUTE LOGOUT
                         </button>
                       </div>
-
-                      {/* Custom User ID Quick Input */}
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <input
-                          type="text"
-                          placeholder="Or custom user ID (e.g. usr_custom_1)"
-                          value={customUserId}
-                          onChange={(e) => setCustomUserId(e.target.value)}
-                          style={{
-                            flex: 1,
-                            padding: '6px 10px',
-                            border: '1px solid #d9d9d9',
-                            borderRadius: '4px',
-                            fontSize: '11.5px',
-                            fontFamily: 'monospace',
-                          }}
-                        />
-                        <button
-                          onClick={() => {
-                            if (customUserId.trim()) {
-                              handleSwitchUser(customUserId.trim(), customUserId.trim(), `${customUserId.trim()}@sparkduo.app`);
-                            }
-                          }}
-                          disabled={!customUserId.trim() || Boolean(loadingAction)}
-                          style={{
-                            backgroundColor: '#61affe',
-                            color: '#ffffff',
-                            border: 'none',
-                            padding: '6px 12px',
-                            borderRadius: '4px',
-                            fontWeight: 700,
-                            fontSize: '11px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          MINT
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. GET /auth/me */}
-                <div
-                  style={{
-                    border: '1px solid #49cc90',
-                    backgroundColor: 'rgba(73, 204, 144, 0.08)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    onClick={() => toggleEndpoint('currentUser')}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          backgroundColor: '#49cc90',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '11px',
-                          padding: '3px 8px',
-                          borderRadius: '3px',
-                          fontFamily: 'monospace',
-                        }}
-                      >
-                        GET
-                      </span>
-                      <span style={{ fontWeight: 700, fontSize: '13px', fontFamily: 'monospace', color: '#3b4151' }}>
-                        /api/auth/me
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#6b7280' }}>
-                        Session Token & Profile
-                      </span>
-                    </div>
-                    <span style={{ color: '#49cc90', fontSize: '14px' }}>
-                      {activeEndpoint === 'currentUser' ? '▲' : '▼'}
-                    </span>
+                    )}
                   </div>
 
-                  {activeEndpoint === 'currentUser' && (
-                    <div
+                  {/* 6. Quick Tool Links: OpenAPI Docs & Reset Data */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '2px', paddingBottom: '4px', flexShrink: 0 }}>
+                    <a
+                      href="http://localhost:5000/api/docs"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       style={{
-                        padding: '12px',
-                        borderTop: '1px solid #49cc90',
-                        backgroundColor: '#ffffff',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
+                        border: '1px solid #49cc90',
+                        backgroundColor: 'rgba(73, 204, 144, 0.1)',
+                        color: '#2e7d32',
+                        padding: '8px 10px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        textAlign: 'center',
+                        fontFamily: 'monospace',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '11.5px', color: '#555' }}>
-                          Active JWT Bearer Token:
-                        </span>
-                        <button
-                          onClick={handleCopyToken}
-                          style={{
-                            backgroundColor: copiedToken ? '#49cc90' : '#1b1b1b',
-                            color: '#ffffff',
-                            border: 'none',
-                            padding: '4px 10px',
-                            borderRadius: '3px',
-                            fontSize: '10.5px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {copiedToken ? '✓ COPIED' : 'COPY TOKEN'}
-                        </button>
-                      </div>
+                      📖 OPEN API DOCS ↗
+                    </a>
 
-                      <pre
-                        style={{
-                          backgroundColor: '#263238',
-                          color: '#80cbc4',
-                          padding: '8px 10px',
-                          borderRadius: '4px',
-                          fontSize: '10.5px',
-                          fontFamily: 'monospace',
-                          overflowX: 'auto',
-                          margin: 0,
-                          maxHeight: '65px',
-                          wordBreak: 'break-all',
-                          whiteSpace: 'pre-wrap',
-                        }}
-                      >
-                        {token || localStorage.getItem('sparkduo_token') || '// No token found'}
-                      </pre>
+                    <button
+                      onClick={handleResetData}
+                      disabled={loadingAction === 'reset'}
+                      style={{
+                        border: '1px solid #fca130',
+                        backgroundColor: 'rgba(252, 161, 48, 0.1)',
+                        color: '#b26a00',
+                        padding: '8px 10px',
+                        borderRadius: '4px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        fontFamily: 'monospace',
+                      }}
+                    >
+                      🔄 RESET DATA
+                    </button>
+                  </div>
+                </>
+              )}
 
-                      <div style={{ fontSize: '11.5px', color: '#555', marginTop: '4px' }}>
-                        Authenticated Profile:
-                      </div>
-                      <pre
-                        style={{
-                          backgroundColor: '#263238',
-                          color: '#c3e88d',
-                          padding: '8px 10px',
-                          borderRadius: '4px',
-                          fontSize: '10.5px',
-                          fontFamily: 'monospace',
-                          overflowX: 'auto',
-                          margin: 0,
-                          maxHeight: '120px',
-                        }}
-                      >
-                        {JSON.stringify(user || { message: 'Guest session' }, null, 2)}
-                      </pre>
-                    </div>
-                  )}
-                </div>
-
-                {/* 4. GET /dev/status */}
-                <div
-                  style={{
-                    border: '1px solid #49cc90',
-                    backgroundColor: 'rgba(73, 204, 144, 0.08)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    onClick={() => toggleEndpoint('systemStatus')}
+              {/* TAB 2: Redux State Viewer (with Independent Scroll & Copy Button) */}
+              {activeTab === 'state' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minHeight: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#3b4151' }}>
+                      Live Redux Store Snapshot:
+                    </span>
+                    <button
+                      onClick={handleCopyReduxState}
+                      style={{
+                        backgroundColor: copiedState ? '#49cc90' : '#1b1b1b',
+                        color: '#ffffff',
+                        border: 'none',
+                        padding: '4px 10px',
+                        borderRadius: '3px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {copiedState ? '✓ COPIED' : 'COPY JSON'}
+                    </button>
+                  </div>
+                  <pre
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      cursor: 'pointer',
+                      backgroundColor: '#263238',
+                      color: '#82aaff',
+                      padding: '12px',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontFamily: 'monospace',
+                      overflowX: 'auto',
+                      margin: 0,
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          backgroundColor: '#49cc90',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '11px',
-                          padding: '3px 8px',
-                          borderRadius: '3px',
-                          fontFamily: 'monospace',
-                        }}
-                      >
-                        GET
-                      </span>
-                      <span style={{ fontWeight: 700, fontSize: '13px', fontFamily: 'monospace', color: '#3b4151' }}>
-                        /api/dev/status
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#6b7280' }}>
-                        Runtime Diagnostics
-                      </span>
-                    </div>
-                    <span style={{ color: '#49cc90', fontSize: '14px' }}>
-                      {activeEndpoint === 'systemStatus' ? '▲' : '▼'}
-                    </span>
+                    {JSON.stringify(reduxState, null, 2)}
+                  </pre>
+                </div>
+              )}
+
+              {/* TAB 3: Pre-configured Test Accounts (with Independent Scroll) */}
+              {activeTab === 'accounts' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minHeight: 0 }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#3b4151' }}>
+                    Seeded Dater Profiles (Password: <code style={{ color: '#49cc90' }}>Demo@123</code>):
                   </div>
 
-                  {activeEndpoint === 'systemStatus' && (
-                    <div
-                      style={{
-                        padding: '12px',
-                        borderTop: '1px solid #49cc90',
-                        backgroundColor: '#ffffff',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ fontSize: '11.5px', color: '#555' }}>Response Body:</span>
+                  <div
+                    style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}
+                  >
+                    {personaOptions.map((acc) => (
+                      <div
+                        key={acc.id}
+                        style={{
+                          backgroundColor: '#ffffff',
+                          border: '1px solid #e0e0e0',
+                          borderRadius: '4px',
+                          padding: '10px 12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          overflowX: 'auto',
+                          overflowY: 'hidden',
+                          scrollbarWidth: 'thin',
+                          gap: '12px',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <div style={{ minWidth: 'max-content' }}>
+                          <div style={{ fontWeight: 700, fontSize: '13px', color: '#3b4151' }}>
+                            {acc.name}
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#6b7280', fontFamily: 'monospace' }}>
+                            {acc.email} • ID: {acc.id}
+                          </div>
+                          <div style={{ fontSize: '10px', color: '#49cc90', fontWeight: 700 }}>
+                            {acc.role}
+                          </div>
+                        </div>
+
                         <button
-                          onClick={checkServerStatus}
+                          onClick={() => handleSwitchUser(acc.id, acc.name, acc.email)}
                           style={{
                             backgroundColor: '#49cc90',
                             color: '#ffffff',
                             border: 'none',
-                            padding: '4px 10px',
+                            padding: '6px 12px',
                             borderRadius: '3px',
-                            fontSize: '10.5px',
+                            fontSize: '11px',
                             fontWeight: 700,
                             cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            flexShrink: 0,
                           }}
                         >
-                          PING SERVER
+                          ACTIVATE
                         </button>
                       </div>
-
-                      <pre
-                        style={{
-                          backgroundColor: '#263238',
-                          color: '#ffcb6b',
-                          padding: '8px 10px',
-                          borderRadius: '4px',
-                          fontSize: '10.5px',
-                          fontFamily: 'monospace',
-                          overflowX: 'auto',
-                          margin: 0,
-                          maxHeight: '120px',
-                        }}
-                      >
-                        {JSON.stringify(statusData || { message: 'Click ping' }, null, 2)}
-                      </pre>
-                    </div>
-                  )}
-                </div>
-
-                {/* 5. DELETE /auth/session */}
-                <div
-                  style={{
-                    border: '1px solid #f93e3e',
-                    backgroundColor: 'rgba(249, 62, 62, 0.08)',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                  }}
-                >
-                  <div
-                    onClick={() => toggleEndpoint('clearSession')}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          backgroundColor: '#f93e3e',
-                          color: '#ffffff',
-                          fontWeight: 700,
-                          fontSize: '11px',
-                          padding: '3px 8px',
-                          borderRadius: '3px',
-                          fontFamily: 'monospace',
-                        }}
-                      >
-                        DELETE
-                      </span>
-                      <span style={{ fontWeight: 700, fontSize: '13px', fontFamily: 'monospace', color: '#3b4151' }}>
-                        /api/auth/session
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#6b7280' }}>
-                        Wipe Token & Logout
-                      </span>
-                    </div>
-                    <span style={{ color: '#f93e3e', fontSize: '14px' }}>
-                      {activeEndpoint === 'clearSession' ? '▲' : '▼'}
-                    </span>
+                    ))}
                   </div>
-
-                  {activeEndpoint === 'clearSession' && (
-                    <div
-                      style={{
-                        padding: '12px',
-                        borderTop: '1px solid #f93e3e',
-                        backgroundColor: '#ffffff',
-                      }}
-                    >
-                      <button
-                        onClick={handleClearSession}
-                        style={{
-                          backgroundColor: '#f93e3e',
-                          color: '#ffffff',
-                          border: 'none',
-                          padding: '7px 16px',
-                          borderRadius: '4px',
-                          fontWeight: 700,
-                          fontSize: '11.5px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        EXECUTE LOGOUT
-                      </button>
-                    </div>
-                  )}
                 </div>
-
-                {/* 6. Quick Tool Links: OpenAPI Docs & Reset Data */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '2px', paddingBottom: '4px' }}>
-                  <a
-                    href="http://localhost:5000/api/docs"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      border: '1px solid #49cc90',
-                      backgroundColor: 'rgba(73, 204, 144, 0.1)',
-                      color: '#2e7d32',
-                      padding: '8px 10px',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      textDecoration: 'none',
-                      textAlign: 'center',
-                      fontFamily: 'monospace',
-                    }}
-                  >
-                    📖 OPEN API DOCS ↗
-                  </a>
-
-                  <button
-                    onClick={handleResetData}
-                    disabled={loadingAction === 'reset'}
-                    style={{
-                      border: '1px solid #fca130',
-                      backgroundColor: 'rgba(252, 161, 48, 0.1)',
-                      color: '#b26a00',
-                      padding: '8px 10px',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      fontFamily: 'monospace',
-                    }}
-                  >
-                    🔄 RESET DATA
-                  </button>
-                </div>
-              </>
-            )}
-
-            {/* TAB 2: Redux State Viewer (with Independent Scroll & Copy Button) */}
-            {activeTab === 'state' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minHeight: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#3b4151' }}>
-                    Live Redux Store Snapshot:
-                  </span>
-                  <button
-                    onClick={handleCopyReduxState}
-                    style={{
-                      backgroundColor: copiedState ? '#49cc90' : '#1b1b1b',
-                      color: '#ffffff',
-                      border: 'none',
-                      padding: '4px 10px',
-                      borderRadius: '3px',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {copiedState ? '✓ COPIED' : 'COPY JSON'}
-                  </button>
-                </div>
-                <pre
-                  style={{
-                    backgroundColor: '#263238',
-                    color: '#82aaff',
-                    padding: '12px',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    fontFamily: 'monospace',
-                    overflowY: 'auto',
-                    overflowX: 'auto',
-                    margin: 0,
-                    flex: 1,
-                    maxHeight: '430px',
-                  }}
-                >
-                  {JSON.stringify(reduxState, null, 2)}
-                </pre>
-              </div>
-            )}
-
-            {/* TAB 3: Pre-configured Test Accounts (with Independent Scroll) */}
-            {activeTab === 'accounts' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, minHeight: 0 }}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#3b4151' }}>
-                  Seeded Dater Profiles (Password: <code style={{ color: '#49cc90' }}>Demo@123</code>):
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', overflowY: 'auto', flex: 1, maxHeight: '430px' }}>
-                  {personaOptions.map((acc) => (
-                    <div
-                      key={acc.id}
-                      style={{
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #e0e0e0',
-                        borderRadius: '4px',
-                        padding: '10px 12px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '13px', color: '#3b4151' }}>
-                          {acc.name}
-                        </div>
-                        <div style={{ fontSize: '11px', color: '#6b7280', fontFamily: 'monospace' }}>
-                          {acc.email} • ID: {acc.id}
-                        </div>
-                        <div style={{ fontSize: '10px', color: '#49cc90', fontWeight: 700 }}>
-                          {acc.role}
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => handleSwitchUser(acc.id, acc.name, acc.email)}
-                        style={{
-                          backgroundColor: '#49cc90',
-                          color: '#ffffff',
-                          border: 'none',
-                          padding: '6px 12px',
-                          borderRadius: '3px',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        ACTIVATE
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
       </div>
     </>
   );

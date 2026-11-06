@@ -4,6 +4,8 @@ import { db } from '../config/db.js';
 import { MatchingEngine } from '../services/matchingEngine.js';
 import { requireAuth } from '../middleware/auth.js';
 import { User, Match, Message, Swipe } from '../models/index.js';
+import { validateRequest } from '../middlewares/validate.js';
+import { swipeSchema } from '../schemas/candidates.schema.js';
 
 const router = express.Router();
 
@@ -88,7 +90,7 @@ router.get('/', async (req, res) => {
  *       200:
  *         description: Swipe recorded with updated calibration and optional match creation
  */
-router.post('/swipe', async (req, res) => {
+router.post('/swipe', validateRequest(swipeSchema), async (req, res) => {
   const userId = req.userId;
   const { candidateId, action } = req.body;
 

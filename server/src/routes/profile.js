@@ -3,6 +3,8 @@ import { db } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { User } from '../models/index.js';
 import { getIO } from '../services/socketService.js';
+import { validateRequest } from '../middlewares/validate.js';
+import { updateProfileSchema, toggleLastActiveSchema } from '../schemas/profile.schema.js';
 
 const router = express.Router();
 
@@ -43,7 +45,7 @@ router.get('/', async (req, res) => {
  * PUT /api/profile
  * Updates user profile details or preferences
  */
-router.put('/', async (req, res) => {
+router.put('/', validateRequest(updateProfileSchema), async (req, res) => {
   const userId = req.userId;
   const updates = {
     ...req.body,
@@ -67,7 +69,7 @@ router.put('/', async (req, res) => {
  * POST /api/profile/last-active
  * Toggles visibility of last active status (WhatsApp reciprocity style)
  */
-router.post('/last-active', async (req, res) => {
+router.post('/last-active', validateRequest(toggleLastActiveSchema), async (req, res) => {
   const userId = req.userId;
   const { showLastActive } = req.body;
   const now = new Date().toISOString();

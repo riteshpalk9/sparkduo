@@ -3,6 +3,12 @@ import asyncWrapper from '../middlewares/asyncWrapper.js';
 import { db } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { Match } from '../models/index.js';
+import { validateRequest } from '../middlewares/validate.js';
+import {
+  rankDatesSchema,
+  scheduleDateSchema,
+  respondInviteSchema
+} from '../schemas/dates.schema.js';
 
 const router = express.Router();
 
@@ -71,7 +77,7 @@ router.get('/:matchId', async (req, res) => {
  * POST /api/dates/:matchId/rank
  * Submits user's top 3 ranked activities and resolves consensus
  */
-router.post('/:matchId/rank', async (req, res) => {
+router.post('/:matchId/rank', validateRequest(rankDatesSchema), async (req, res) => {
   const { matchId } = req.params;
   const { rankedActivityIds } = req.body;
 
@@ -182,7 +188,7 @@ router.get('/:matchId/venues', async (req, res) => {
  * POST /api/dates/:matchId/schedule
  * Proposes a formal date invitation with time, venue, and notes
  */
-router.post('/:matchId/schedule', async (req, res) => {
+router.post('/:matchId/schedule', validateRequest(scheduleDateSchema), async (req, res) => {
   const { matchId } = req.params;
   const { activityTitle, dateTime, venueName, venueAddress, note } = req.body;
 
@@ -244,7 +250,7 @@ router.post('/:matchId/schedule', async (req, res) => {
  * POST /api/dates/:matchId/invite/respond
  * User or candidate responds to a date invitation
  */
-router.post('/:matchId/invite/respond', (req, res) => {
+router.post('/:matchId/invite/respond', validateRequest(respondInviteSchema), (req, res) => {
   const { matchId } = req.params;
   const { action, newTime } = req.body; // 'accept' | 'reschedule'
 

@@ -20,6 +20,15 @@ import {
   getLastConsoleOtp 
 } from '../services/emailService.js';
 import { logSecurityEvent } from '../utils/auditLogger.js';
+import { validateRequest } from '../middlewares/validate.js';
+import {
+  registerSchema,
+  loginSchema,
+  verifyOtpSchema,
+  resendOtpSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema
+} from '../schemas/auth.schema.js';
 
 const router = express.Router();
 
@@ -60,7 +69,7 @@ function validatePasswordStrength(password) {
  * POST /api/auth/register
  * Step 1: Creates account with UNVERIFIED_USER role and dispatches 6-digit email OTP
  */
-router.post('/register', authLimiter, async (req, res) => {
+router.post('/register', authLimiter, validateRequest(registerSchema), async (req, res) => {
   try {
     const { email, password, name, age, profession, location } = req.body;
 
@@ -147,7 +156,7 @@ router.post('/register', authLimiter, async (req, res) => {
  * POST /api/auth/verify-otp
  * Step 2: Verifies the 6-digit OTP, activates user, creates session, and issues dual tokens
  */
-router.post('/verify-otp', authLimiter, async (req, res) => {
+router.post('/verify-otp', authLimiter, validateRequest(verifyOtpSchema), async (req, res) => {
   try {
     const { email, otp } = req.body;
 
@@ -237,7 +246,7 @@ router.post('/verify-otp', authLimiter, async (req, res) => {
  * POST /api/auth/resend-otp
  * Dispatches a new 6-digit OTP code to the user's email
  */
-router.post('/resend-otp', otpLimiter, async (req, res) => {
+router.post('/resend-otp', otpLimiter, validateRequest(resendOtpSchema), async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) {
@@ -280,7 +289,7 @@ router.post('/resend-otp', otpLimiter, async (req, res) => {
  * POST /api/auth/login
  * Validates credentials, checks account lockout, creates session, and issues dual tokens
  */
-router.post('/login', authLimiter, async (req, res) => {
+router.post('/login', authLimiter, validateRequest(loginSchema), async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -508,7 +517,7 @@ router.post('/logout-all', requireAuth, async (req, res) => {
  * POST /api/auth/forgot-password
  * Generates and dispatches a 6-digit password reset OTP
  */
-router.post('/forgot-password', otpLimiter, async (req, res) => {
+router.post('/forgot-password', otpLimiter, validateRequest(forgotPasswordSchema), async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) {
@@ -550,7 +559,7 @@ router.post('/forgot-password', otpLimiter, async (req, res) => {
  * POST /api/auth/reset-password
  * Verifies reset OTP and updates user password (revoking all prior sessions)
  */
-router.post('/reset-password', authLimiter, async (req, res) => {
+router.post('/reset-password', authLimiter, validateRequest(resetPasswordSchema), async (req, res) => {
   try {
     const { email, otp, newPassword } = req.body;
 
