@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * PrivacyPage — Privacy for Intimate Data
  * Details SparkDuo's privacy architecture, zero-ad-broker pledge, and call encryption.
  */
 export default function PrivacyPage({ onNavigate }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [activeTab, setActiveTab] = useState('principles');
 
   const principles = [

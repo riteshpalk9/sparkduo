@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * EditorialPage — "The Spark Journal: Volume 1"
@@ -6,6 +6,12 @@ import React, { useState } from 'react';
  * and the art of human chemistry.
  */
 export default function EditorialPage({ onNavigate, onOpenAuth }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [subscriberEmail, setSubscriberEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);

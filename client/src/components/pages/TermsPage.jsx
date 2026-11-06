@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * TermsPage — Terms of Intention & Respect
  * Designed with SparkDuo's warm, editorial aesthetic and human-first dating values.
  */
 export default function TermsPage({ onNavigate }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [activeSection, setActiveSection] = useState('covenant');
 
   const sections = [

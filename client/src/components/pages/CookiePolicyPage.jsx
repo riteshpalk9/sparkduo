@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * CookiePolicyPage — Cookie & Session Transparency
  * Complete breakdown of session storage, httpOnly tokens, and interactive preferences.
  */
 export default function CookiePolicyPage({ onNavigate }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [preferences, setPreferences] = useState({
     essential: true, // Always locked
     functional: true,

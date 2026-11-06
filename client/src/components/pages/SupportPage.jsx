@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * SupportPage — SparkDuo Concierge & Member Support Hub
  * Interactive FAQ accordion, direct concierge inquiry form, and contact desk.
  */
 export default function SupportPage({ onNavigate }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [formCategory, setFormCategory] = useState('dates');
   const [formEmail, setFormEmail] = useState('');

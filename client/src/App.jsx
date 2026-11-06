@@ -193,6 +193,14 @@ export default function App() {
     } else {
       setIsChatOpenOnMobile(false);
     }
+
+    // Always reset scroll to the very top when navigating views
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
+
     try {
       localStorage.setItem('sparkduo_active_tab', cleanTab);
       const targetPath = cleanTab === 'home' ? '/' : `/${cleanTab}`;
@@ -201,6 +209,37 @@ export default function App() {
       // ignore
     }
   };
+
+  // Prevent browser from automatically keeping / restoring bottom scroll across view switches
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+      try {
+        window.history.scrollRestoration = 'manual';
+      } catch (e) { }
+    }
+  }, []);
+
+  // Scroll to top on every tab / route change unless explicitly targeting an anchor section
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash && document.getElementById(hash)) {
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+      // Run once more on next animation frame to override any asynchronous layout shifts
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        if (document.documentElement) document.documentElement.scrollTop = 0;
+        if (document.body) document.body.scrollTop = 0;
+      });
+    }
+  }, [activeTab, routeInfo.isWrongUrl]);
 
   useEffect(() => {
     loadUserData();
@@ -228,6 +267,11 @@ export default function App() {
           setChatResetTrigger(prev => prev + 1);
         } else {
           setIsChatOpenOnMobile(false);
+        }
+
+        // Reset scroll to top on URL popstate / navigation
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         }
       }
     };

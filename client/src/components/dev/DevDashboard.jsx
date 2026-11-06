@@ -18,6 +18,18 @@ export default function DevDashboard() {
   const [selectedPersona, setSelectedPersona] = useState('maya');
   const [customUserId, setCustomUserId] = useState('');
 
+  // Mobile viewport and floating visibility controls
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 768 : false));
+  const [showFloatingButton, setShowFloatingButton] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('sparkduo_dev_button_visible');
+    return saved !== null ? saved === 'true' : true;
+  });
+  const [dockPosition, setDockPosition] = useState(() => {
+    if (typeof window === 'undefined') return 'bottom';
+    return localStorage.getItem('sparkduo_dev_dock_position') || 'bottom';
+  });
+
   // Accordion exclusivity: Only ONE operation open at a time to prevent modal distortion
   const [activeEndpoint, setActiveEndpoint] = useState('switchPersona');
 
@@ -25,6 +37,38 @@ export default function DevDashboard() {
   const store = useStore();
   const reduxState = activeTab === 'state' ? store.getState() : {};
   const { user, token, isAuthenticated } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    const handleToggleBtn = (e) => {
+      if (typeof e.detail?.visible === 'boolean') {
+        setShowFloatingButton(e.detail.visible);
+      }
+    };
+    const handleOpenConsole = () => {
+      setIsOpen(true);
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('sparkduo:toggle_dev_button', handleToggleBtn);
+    window.addEventListener('sparkduo:open_dev_console', handleOpenConsole);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('sparkduo:toggle_dev_button', handleToggleBtn);
+      window.removeEventListener('sparkduo:open_dev_console', handleOpenConsole);
+    };
+  }, []);
+
+  const toggleDockPosition = (e) => {
+    if (e) e.stopPropagation();
+    const next = dockPosition === 'bottom' ? 'top' : 'bottom';
+    setDockPosition(next);
+    try {
+      localStorage.setItem('sparkduo_dev_dock_position', next);
+    } catch (err) {}
+    showFeedback(`Docked to ${next.toUpperCase()}`);
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -152,175 +196,265 @@ export default function DevDashboard() {
     { id: 'chloe', name: 'Chloe Bennett', email: 'chloe@sparkduo.app', role: 'Duo Candidate' },
   ];
 
+  // Completely hidden if toggled off from the burger menu
+  if (!showFloatingButton && !isOpen) return null;
+
+  const positionStyles = isMobile
+    ? dockPosition === 'bottom'
+      ? { bottom: '80px', right: '12px' }
+      : { top: '72px', right: '12px' }
+    : dockPosition === 'bottom'
+      ? { bottom: '24px', right: '24px' }
+      : { top: '76px', right: '24px' };
+
   return (
-    <div
-      style={{
-        position: 'fixed',
-        bottom: '24px',
-        right: '24px',
-        zIndex: 999999,
-        fontFamily: "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-      }}
-    >
-      {/* Toast Notification */}
-      {message && (
+    <>
+      {/* Mobile Backdrop when expanded */}
+      {isMobile && isOpen && (
         <div
+          onClick={() => setIsOpen(false)}
           style={{
-            position: 'absolute',
-            bottom: isOpen ? '630px' : '56px',
-            right: '0',
-            backgroundColor: '#1b1b1b',
-            color: '#49cc90',
-            padding: '9px 16px',
-            borderRadius: '4px',
-            fontSize: '12px',
-            fontFamily: 'monospace',
-            fontWeight: 700,
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
-            border: '1px solid #49cc90',
-            whiteSpace: 'nowrap',
-            animation: 'fadeIn 0.2s ease-out',
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.55)',
+            backdropFilter: 'blur(3px)',
+            WebkitBackdropFilter: 'blur(3px)',
+            zIndex: 999998,
           }}
-        >
-          {message}
-        </div>
+        />
       )}
 
-      {/* Collapsed Trigger Pill Button (Swagger UI Styling) */}
-      {!isOpen ? (
-        <button
-          onClick={() => setIsOpen(true)}
-          title="Open Developer API Dashboard"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            backgroundColor: '#1b1b1b',
-            color: '#ffffff',
-            padding: '9px 16px',
-            borderRadius: '4px',
-            border: '2px solid #49cc90',
-            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.4)',
-            cursor: 'pointer',
-            fontSize: '12px',
-            fontWeight: 700,
-            letterSpacing: '0.04em',
-            transition: 'transform 0.15s ease',
-          }}
-        >
-          <span
-            style={{
-              backgroundColor: '#49cc90',
-              color: '#ffffff',
-              padding: '2px 5px',
-              borderRadius: '3px',
-              fontSize: '11px',
-              fontFamily: 'monospace',
-              fontWeight: 900,
-            }}
-          >
-            {'{...}'}
-          </span>
-          <span style={{ color: '#49cc90', fontWeight: 800 }}>DEV</span>
-          <span style={{ color: '#ebebeb' }}>CONSOLE</span>
-          <span
-            style={{
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              backgroundColor: statusData?.status === 'online' ? '#49cc90' : '#49cc90',
-              boxShadow: '0 0 6px #49cc90',
-            }}
-          />
-        </button>
-      ) : (
-        /* Expanded Floating Dashboard Modal */
-        <div
-          style={{
-            width: '460px',
-            height: '620px',
-            maxHeight: '85vh',
-            backgroundColor: '#ffffff',
-            color: '#3b4151',
-            borderRadius: '6px',
-            border: '1px solid #d9d9d9',
-            boxShadow: '0 20px 45px rgba(0, 0, 0, 0.4)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Header Bar */}
+      <div
+        style={{
+          position: isMobile && isOpen ? 'fixed' : 'fixed',
+          ...(isMobile && isOpen ? { bottom: 0, left: 0, right: 0 } : positionStyles),
+          zIndex: 999999,
+          fontFamily: "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        }}
+      >
+        {/* Toast Notification */}
+        {message && (
           <div
             style={{
+              position: 'absolute',
+              bottom: isOpen ? (isMobile ? '86vh' : '630px') : '56px',
+              right: isMobile && isOpen ? '16px' : '0',
               backgroundColor: '#1b1b1b',
-              color: '#ffffff',
-              padding: '12px 18px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderBottom: '3px solid #49cc90',
-              flexShrink: 0,
+              color: '#49cc90',
+              padding: '9px 16px',
+              borderRadius: '4px',
+              fontSize: '12px',
+              fontFamily: 'monospace',
+              fontWeight: 700,
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+              border: '1px solid #49cc90',
+              whiteSpace: 'nowrap',
+              animation: 'fadeIn 0.2s ease-out',
+              zIndex: 1000001,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {message}
+          </div>
+        )}
+
+        {/* Collapsed Trigger Pill Button (Swagger UI Styling with Position Flip) */}
+        {!isOpen ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {/* Dock Position Flip Button (Top <-> Bottom) */}
+            <button
+              onClick={toggleDockPosition}
+              title={`Docked to ${dockPosition}. Click to flip to ${dockPosition === 'bottom' ? 'top' : 'bottom'}`}
+              style={{
+                backgroundColor: '#1b1b1b',
+                color: '#49cc90',
+                border: '1px solid #49cc90',
+                borderRadius: '4px',
+                padding: isMobile ? '7px 8px' : '9px 10px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: 800,
+                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.35)',
+                lineHeight: 1,
+              }}
+            >
+              ↕
+            </button>
+
+            {/* Main Open Console Button */}
+            <button
+              onClick={() => setIsOpen(true)}
+              title="Open Developer API Dashboard"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: isMobile ? '6px' : '10px',
+                backgroundColor: '#1b1b1b',
+                color: '#ffffff',
+                padding: isMobile ? '7px 12px' : '9px 16px',
+                borderRadius: '4px',
+                border: '2px solid #49cc90',
+                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.4)',
+                cursor: 'pointer',
+                fontSize: isMobile ? '11px' : '12px',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                transition: 'transform 0.15s ease',
+              }}
+            >
               <span
                 style={{
                   backgroundColor: '#49cc90',
                   color: '#ffffff',
-                  padding: '3px 6px',
+                  padding: '2px 5px',
                   borderRadius: '3px',
-                  fontSize: '11px',
+                  fontSize: '10px',
                   fontFamily: 'monospace',
                   fontWeight: 900,
                 }}
               >
                 {'{...}'}
               </span>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontWeight: 800, fontSize: '14px', letterSpacing: '0.02em', color: '#49cc90' }}>
-                    SparkDuo
-                  </span>
-                  <span style={{ fontWeight: 600, fontSize: '13px', color: '#ffffff' }}>
-                    Dev Dashboard
-                  </span>
-                  <span
+              <span style={{ color: '#49cc90', fontWeight: 800 }}>DEV</span>
+              {!isMobile && <span style={{ color: '#ebebeb' }}>CONSOLE</span>}
+              <span
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: statusData?.status === 'online' ? '#49cc90' : '#49cc90',
+                  boxShadow: '0 0 6px #49cc90',
+                }}
+              />
+            </button>
+          </div>
+        ) : (
+          /* Expanded Dashboard Modal (Responsive Bottom-Sheet on Mobile / Floating Card on Desktop) */
+          <div
+            style={
+              isMobile
+                ? {
+                    width: '100%',
+                    maxWidth: '100vw',
+                    height: '84vh',
+                    maxHeight: '84vh',
+                    backgroundColor: '#ffffff',
+                    color: '#3b4151',
+                    borderRadius: '16px 16px 0 0',
+                    borderTop: '3px solid #49cc90',
+                    boxShadow: '0 -10px 40px rgba(0, 0, 0, 0.45)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                  }
+                : {
+                    width: '460px',
+                    maxWidth: 'calc(100vw - 32px)',
+                    height: '620px',
+                    maxHeight: '85vh',
+                    backgroundColor: '#ffffff',
+                    color: '#3b4151',
+                    borderRadius: '6px',
+                    border: '1px solid #d9d9d9',
+                    boxShadow: '0 20px 45px rgba(0, 0, 0, 0.4)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                  }
+            }
+          >
+            {/* Header Bar */}
+            <div
+              style={{
+                backgroundColor: '#1b1b1b',
+                color: '#ffffff',
+                padding: isMobile ? '10px 14px' : '12px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderBottom: '3px solid #49cc90',
+                flexShrink: 0,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    backgroundColor: '#49cc90',
+                    color: '#ffffff',
+                    padding: '3px 6px',
+                    borderRadius: '3px',
+                    fontSize: '11px',
+                    fontFamily: 'monospace',
+                    fontWeight: 900,
+                  }}
+                >
+                  {'{...}'}
+                </span>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontWeight: 800, fontSize: isMobile ? '13px' : '14px', letterSpacing: '0.02em', color: '#49cc90' }}>
+                      SparkDuo
+                    </span>
+                    <span style={{ fontWeight: 600, fontSize: isMobile ? '12px' : '13px', color: '#ffffff' }}>
+                      Dev Dashboard
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '9px',
+                        fontWeight: 700,
+                        backgroundColor: '#3b4151',
+                        color: '#61affe',
+                        padding: '1px 5px',
+                        borderRadius: '3px',
+                        fontFamily: 'monospace',
+                      }}
+                    >
+                      {isMobile ? 'DEV' : 'API EXPLORER / DEV'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '10px', color: '#888888', fontFamily: 'monospace' }}>
+                    [ Base URL: http://localhost:5000/api ]
+                  </div>
+                </div>
+              </div>
+
+              {/* Header Action Buttons (Dock Flip + Close) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {!isMobile && (
+                  <button
+                    onClick={toggleDockPosition}
+                    title={`Docked to ${dockPosition}. Click to dock to ${dockPosition === 'bottom' ? 'top' : 'bottom'}`}
                     style={{
-                      fontSize: '9px',
-                      fontWeight: 700,
-                      backgroundColor: '#3b4151',
-                      color: '#61affe',
-                      padding: '1px 5px',
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      border: '1px solid #444',
+                      color: '#49cc90',
                       borderRadius: '3px',
+                      cursor: 'pointer',
+                      fontSize: '10px',
+                      padding: '3px 7px',
+                      fontWeight: 700,
                       fontFamily: 'monospace',
                     }}
                   >
-                    API EXPLORER / DEV
-                  </span>
-                </div>
-                <div style={{ fontSize: '10.5px', color: '#888888', fontFamily: 'monospace' }}>
-                  [ Base URL: http://localhost:5000/api ]
-                </div>
+                    ↕ {dockPosition.toUpperCase()}
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsOpen(false)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#aaaaaa',
+                    cursor: 'pointer',
+                    fontSize: '18px',
+                    lineHeight: 1,
+                    padding: '4px',
+                  }}
+                  title="Close panel"
+                >
+                  ✕
+                </button>
               </div>
             </div>
-
-            <button
-              onClick={() => setIsOpen(false)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#aaaaaa',
-                cursor: 'pointer',
-                fontSize: '18px',
-                lineHeight: 1,
-                padding: '4px',
-              }}
-              title="Close panel"
-            >
-              ✕
-            </button>
-          </div>
 
           {/* Subheader: Active Persona Status Bar */}
           <div
@@ -1182,6 +1316,7 @@ export default function DevDashboard() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

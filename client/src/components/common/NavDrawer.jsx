@@ -65,6 +65,33 @@ export default function NavDrawer({
   const [installPrompt, setInstallPrompt] = React.useState(null);
   const [isInstalled, setIsInstalled] = React.useState(false);
 
+  // Developer Console controls for development mode
+  const isDev = import.meta.env.VITE_ENABLE_DEV_CONSOLE === 'true' || import.meta.env.DEV;
+  const [devButtonVisible, setDevButtonVisible] = React.useState(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('sparkduo_dev_button_visible');
+    return saved !== null ? saved === 'true' : true;
+  });
+
+  const handleToggleDevButton = () => {
+    const nextVal = !devButtonVisible;
+    setDevButtonVisible(nextVal);
+    try {
+      localStorage.setItem('sparkduo_dev_button_visible', String(nextVal));
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent('sparkduo:toggle_dev_button', { detail: { visible: nextVal } }));
+  };
+
+  useEffect(() => {
+    const handleSync = (e) => {
+      if (typeof e.detail?.visible === 'boolean') {
+        setDevButtonVisible(e.detail.visible);
+      }
+    };
+    window.addEventListener('sparkduo:toggle_dev_button', handleSync);
+    return () => window.removeEventListener('sparkduo:toggle_dev_button', handleSync);
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
@@ -690,6 +717,137 @@ export default function NavDrawer({
                 </div>
                 <ChevronRight size={16} color="var(--muted)" />
               </button>
+
+              {/* Developer Console Controls (Visible in Development Mode) */}
+              {isDev && (
+                <div
+                  style={{
+                    borderTop: '1px solid var(--border)',
+                    paddingTop: '14px',
+                    marginTop: '8px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: '#2e7d32',
+                      paddingLeft: '4px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <span style={{ fontFamily: 'monospace' }}>{'{...}'}</span>
+                    <span>Developer Tools</span>
+                  </div>
+
+                  {/* Toggle Floating Console Button ON / OFF */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
+                      backgroundColor: 'var(--tint)',
+                      border: '1px solid var(--border)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '8px',
+                          backgroundColor: devButtonVisible ? 'rgba(73, 204, 144, 0.2)' : 'var(--surface)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: devButtonVisible ? '#2e7d32' : 'var(--muted)',
+                          fontFamily: 'monospace',
+                          fontWeight: 800,
+                          fontSize: '12px',
+                        }}
+                      >
+                        {'{ }'}
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>Floating Dev Pill</div>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
+                          {devButtonVisible ? 'Visible on screen' : 'Hidden from screen'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleToggleDevButton}
+                      style={{
+                        padding: '5px 12px',
+                        borderRadius: 'var(--r-pill)',
+                        border: '1px solid var(--border)',
+                        backgroundColor: devButtonVisible ? '#49cc90' : 'var(--surface)',
+                        color: devButtonVisible ? '#ffffff' : 'var(--muted)',
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {devButtonVisible ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
+
+                  {/* Direct Launch Button */}
+                  <button
+                    onClick={() => {
+                      window.dispatchEvent(new CustomEvent('sparkduo:open_dev_console'));
+                      onClose();
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
+                      border: '1px solid #49cc90',
+                      backgroundColor: 'rgba(73, 204, 144, 0.1)',
+                      color: 'var(--ink)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '8px',
+                          backgroundColor: '#49cc90',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#ffffff',
+                          fontWeight: 800,
+                          fontSize: '12px',
+                        }}
+                      >
+                        ⚡
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1b5e20' }}>Open Dev Console</div>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>API explorer & persona switch</div>
+                      </div>
+                    </div>
+                    <ChevronRight size={16} color="#1b5e20" />
+                  </button>
+                </div>
+              )}
 
               {/* Logout Option (if logged in) */}
               {user && (

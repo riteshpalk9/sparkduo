@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 /**
  * SafetyPage — Dating Safety Guidelines
  * Dedicated protocols for first dates, in-app calls, red flags, and personal protection.
  */
 export default function SafetyPage({ onNavigate }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [activeStep, setActiveStep] = useState(0);
 
   const steps = [

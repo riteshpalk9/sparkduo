@@ -7,6 +7,12 @@ import React, { useState, useEffect } from 'react';
  * live network ping diagnostics and auto-reconnect listeners.
  */
 export default function OfflinePage({ onReconnect, onDismissSimulation, isSimulated = false }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [checking, setChecking] = useState(false);
   const [lastCheckResult, setLastCheckResult] = useState(null);
   const [crackPhase, setCrackPhase] = useState('cracked'); // 'intact' -> 'cracking' -> 'cracked'

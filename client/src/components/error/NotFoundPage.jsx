@@ -6,6 +6,12 @@ import React, { useState, useEffect, useRef } from 'react';
  * audio blip synthesis via Web Audio API, and helpful navigation options.
  */
 export default function NotFoundPage({ currentPath = '', onReturnHome, onNavigate }) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, []);
+
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [bpm, setBpm] = useState(74);
   const [copied, setCopied] = useState(false);
