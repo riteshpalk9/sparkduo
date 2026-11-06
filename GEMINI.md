@@ -2,6 +2,7 @@
 
 ## Git & Deployment Rules
 - **NEVER PUSH (`git push`) UNLESS EXPLICITLY ASKED**: Never execute `git push` under any circumstances unless the user explicitly requests to push to the remote repository. Making commits or code changes must never trigger an automatic push.
+- **DETAILED PUSH DESCRIPTION REQUIRED**: Whenever executing a `git push` upon the user's explicit request, always provide a comprehensive, structured description of everything achieved, solved, and delivered in that push (files modified, UI/UX behaviors changed, backend/security fixes, and verification results).
 
 ## Analytical Problem-Solving & Communication Principles
 - **Analyze Delta Before Acting**:

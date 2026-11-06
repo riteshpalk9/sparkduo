@@ -9,8 +9,8 @@ const userSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true, default: () => 'usr_' + Date.now() },
   email: { 
     type: String, 
+    required: [true, 'Email is required for registration'],
     unique: true, 
-    sparse: true, 
     lowercase: true, 
     trim: true,
     index: true 
@@ -246,9 +246,27 @@ export const userRepo = {
         await user.save();
         db.updateUser(user.toJSON(), user.id);
         return user;
-      } catch (e) {}
+      } catch (e) {
+        if (e.code === 11000) {
+          const duplicateError = new Error('An account with this email already exists.');
+          duplicateError.status = 409;
+          duplicateError.code = 'DUPLICATE_EMAIL';
+          throw duplicateError;
+        }
+        throw e;
+      }
     }
     // Fallback: create in memory store
+    if (userData.email) {
+      const cleanEmail = userData.email.toLowerCase().trim();
+      const existing = db.findUserByEmail(cleanEmail);
+      if (existing && existing.isEmailVerified) {
+        const duplicateError = new Error('An account with this email already exists.');
+        duplicateError.status = 409;
+        duplicateError.code = 'DUPLICATE_EMAIL';
+        throw duplicateError;
+      }
+    }
     const salt = bcrypt.genSaltSync(10);
     const hashedPassword = bcrypt.hashSync(userData.password, salt);
     const memoryUser = {

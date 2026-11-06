@@ -109,9 +109,29 @@ if (config.enableSwagger) {
 // Database Initialization
 initExternalDatabase();
 
-// API Health Check
+// Root & API Health Checks (guarantees Render/Cloud platform health checks always succeed)
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'online',
+    platform: 'SparkDuo Full-Stack API',
+    version: '1.0.0',
+    environment: config.env,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'online',
+    platform: 'SparkDuo Full-Stack API',
+    version: '1.0.0',
+    environment: config.env,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/health', (req, res) => {
-  res.json({
+  res.status(200).json({
     status: 'online',
     platform: 'SparkDuo Full-Stack API',
     version: '1.0.0',
@@ -142,17 +162,17 @@ initSocketService(httpServer);
 httpServer.listen(PORT, () => {
   if (config.isDev) {
     console.log(`
-╔══════════════════════════════════════════════════════════════╗
-║               ✨ SPARKDUO API SERVER [DEVELOPMENT]           ║
-╠══════════════════════════════════════════════════════════════╣
-║  • Mode:            DEVELOPMENT                              ║
+╔══════════════════════════════════════════════════════════════════╗
+║                 SPARKDUO API SERVER [DEVELOPMENT]                ║
+╠══════════════════════════════════════════════════════════════════╣
+║  • Mode:            DEVELOPMENT                                  ║
 ║  • Local API:       http://localhost:${PORT}                     ║
 ║  • Health Check:    http://localhost:${PORT}/api/health          ║
 ║  • Swagger UI:      http://localhost:${PORT}/api/docs            ║
 ║  • Dev Diagnostics: http://localhost:${PORT}/api/dev/status      ║
 ║  • Dev Token Mint:  http://localhost:${PORT}/api/dev/token       ║
-║  • Test Account:    john.doe@sparkduo.app (Password: Demo@123) ║
-╚══════════════════════════════════════════════════════════════╝`);
+║  • Test Account:    john.doe@sparkduo.app (Password: Demo@123)   ║
+╚══════════════════════════════════════════════════════════════════╝`);
   } else {
     console.log(`[SparkDuo API] Server listening on port ${PORT} [PRODUCTION MODE]`);
   }

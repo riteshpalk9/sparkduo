@@ -147,6 +147,9 @@ router.post('/register', authLimiter, validateRequest(registerSchema), async (re
       message: 'Account created! Please enter the 6-digit verification code sent to your email.'
     });
   } catch (err) {
+    if (err.status === 409 || err.code === 11000 || err.code === 'DUPLICATE_EMAIL') {
+      return res.status(409).json({ error: 'An account with this email already exists. Please log in.' });
+    }
     console.error('Registration Error:', err);
     res.status(500).json({ error: err.message || 'Registration failed' });
   }

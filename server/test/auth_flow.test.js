@@ -106,6 +106,21 @@ test('Auth Suite: Complete Zero-Trust Authentication & Dual-Token Flow', async (
     refreshCookie = setCookie.split(';')[0];
   });
 
+  await t.test('4b. Registration with already existing verified email returns 409 Conflict', async () => {
+    const res = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: testEmail,
+        password: strongPassword,
+        name: 'Imposter User'
+      })
+    });
+    assert.equal(res.status, 409);
+    const data = await res.json();
+    assert.match(data.error, /already exists/);
+  });
+
   await t.test('5. Verified user can access requireVerified protected endpoint', async () => {
     const res = await fetch(`${baseUrl}/api/protected/verified-only`, {
       headers: { 'Authorization': `Bearer ${userAccessToken}` }
