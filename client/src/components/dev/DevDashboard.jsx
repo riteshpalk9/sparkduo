@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector, useDispatch, useStore } from 'react-redux';
 import { setUser } from '../../slices/authSlice';
 
 export default function DevDashboard() {
@@ -22,7 +22,8 @@ export default function DevDashboard() {
   const [activeEndpoint, setActiveEndpoint] = useState('switchPersona');
 
   const dispatch = useDispatch();
-  const reduxState = useSelector((state) => state);
+  const store = useStore();
+  const reduxState = activeTab === 'state' ? store.getState() : {};
   const { user, token, isAuthenticated } = useSelector((state) => state.auth);
 
   useEffect(() => {

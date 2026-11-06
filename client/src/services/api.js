@@ -135,7 +135,10 @@ async function request(endpoint, options = {}, isRetry = false) {
     }
     return data;
   } catch (err) {
-    logger.error(`API Error on ${endpoint}:`, err);
+    // Silent refresh on initial load for guests is expected; suppress noisy error stack
+    if (endpoint !== '/auth/refresh' || err.status !== 401) {
+      logger.error(`API Error on ${endpoint}:`, err);
+    }
     throw err;
   }
 }
