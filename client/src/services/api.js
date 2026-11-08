@@ -87,6 +87,10 @@ async function request(endpoint, options = {}, isRetry = false) {
 
   const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
 
+  const timeoutMs = options.timeout || (endpoint === '/auth/refresh' ? 6000 : 15000);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   const config = {
     credentials: 'include', // Ensure httpOnly cookies (sparkduo_rt) are always transmitted
     headers: {
@@ -94,6 +98,7 @@ async function request(endpoint, options = {}, isRetry = false) {
       ...authHeaders,
       ...options.headers,
     },
+    signal: options.signal || controller.signal,
     ...options,
   };
 
@@ -135,11 +140,16 @@ async function request(endpoint, options = {}, isRetry = false) {
     }
     return data;
   } catch (err) {
+    if (err.name === 'AbortError') {
+      err.message = `Request to ${endpoint} timed out. Please check backend connectivity.`;
+    }
     // Silent refresh on initial load for guests is expected; suppress noisy error stack
     if (endpoint !== '/auth/refresh' || err.status !== 401) {
       logger.error(`API Error on ${endpoint}:`, err);
     }
     throw err;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

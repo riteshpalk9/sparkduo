@@ -114,7 +114,7 @@ const config = {
   enableConsoleLogger: getEnv('ENABLE_CONSOLE_LOGGER', isProduction ? 'false' : 'true') === 'true',
   enableSwagger: getEnv('ENABLE_SWAGGER', isProduction ? 'false' : 'true') === 'true',
   enableDevRoutes: getEnv('ENABLE_DEV_ROUTES', isProduction ? 'false' : 'true') === 'true',
-  allowDemoLogin: getEnv('ALLOW_DEMO_LOGIN', isProduction ? 'false' : 'true') === 'true',
+  allowDemoLogin: getEnv('ALLOW_DEMO_LOGIN', 'true') === 'true',
 };
 
 // Synchronize resolved config back to process.env for third-party libraries

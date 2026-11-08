@@ -9,8 +9,8 @@ const userSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true, default: () => 'usr_' + Date.now() },
   email: { 
     type: String, 
-    required: [true, 'Email is required for registration'],
     unique: true, 
+    sparse: true, 
     lowercase: true, 
     trim: true,
     index: true 

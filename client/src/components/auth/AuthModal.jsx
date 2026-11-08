@@ -32,6 +32,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
   } = useAuth();
 
   // Mode: 'login' | 'register' | 'verify_otp' | 'forgot_password'
+  const getErrorMessage = (err, fallback) => {
+    if (!err) return fallback;
+    if (typeof err === 'string') return err;
+    return err.message || err.error || fallback;
+  };
   const [mode, setMode] = useState(initialIsRegister ? 'register' : 'login');
 
   useEffect(() => {
@@ -122,7 +127,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
         }
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please check your credentials.');
+      setError(getErrorMessage(err, 'Authentication failed. Please check your credentials.'));
     } finally {
       setLoading(false);
     }
@@ -147,7 +152,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
         onClose();
       }
     } catch (err) {
-      setError(err.message || 'Verification failed. Please check the code.');
+      setError(getErrorMessage(err, 'Verification failed. Please check the code.'));
     } finally {
       setLoading(false);
     }
@@ -164,7 +169,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
       setResendCooldown(30);
       setSuccessInfo('A fresh 6-digit code has been dispatched.');
     } catch (err) {
-      setError(err.message || 'Could not resend verification code');
+      setError(getErrorMessage(err, 'Could not resend verification code'));
     } finally {
       setLoading(false);
     }
@@ -198,7 +203,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
       setResetStep(2);
       setSuccessInfo('If an account exists, a 6-digit reset code has been sent.');
     } catch (err) {
-      setError(err.message || 'Failed to request password reset');
+      setError(getErrorMessage(err, 'Failed to request password reset'));
     } finally {
       setLoading(false);
     }
@@ -242,7 +247,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
         onClose();
       }
     } catch (err) {
-      setError('Demo login failed: ' + err.message);
+      setError(getErrorMessage(err, 'Demo login failed'));
     } finally {
       setLoading(false);
     }
