@@ -7,6 +7,7 @@ export const login = createAsyncThunk('auth/login', async ({ email, password }, 
     if (data.token) {
       setAccessToken(data.token);
       localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
+      localStorage.setItem('sparkduo_has_session', '1');
     }
     return data;
   } catch (err) {
@@ -20,6 +21,7 @@ export const demoLogin = createAsyncThunk('auth/demoLogin', async (_, { rejectWi
     if (data.token) {
       setAccessToken(data.token);
       localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
+      localStorage.setItem('sparkduo_has_session', '1');
     }
     return data;
   } catch (err) {
@@ -42,6 +44,7 @@ export const verifyOtp = createAsyncThunk('auth/verifyOtp', async ({ email, otp 
     if (data.token) {
       setAccessToken(data.token);
       localStorage.setItem('sparkduo_user', JSON.stringify(data.user));
+      localStorage.setItem('sparkduo_has_session', '1');
     }
     return data;
   } catch (err) {
@@ -103,32 +106,16 @@ export const logout = createAsyncThunk('auth/logout', async () => {
   setAccessToken(null);
   localStorage.removeItem('sparkduo_token');
   localStorage.removeItem('sparkduo_user');
+  localStorage.removeItem('sparkduo_has_session');
   return null;
 });
 
-const getInitialAuth = () => {
-  if (typeof window === 'undefined') {
-    return { token: null, user: null, isAuthenticated: false };
-  }
-  const token = localStorage.getItem('sparkduo_token');
-  if (!token) {
-    return { token: null, user: null, isAuthenticated: false };
-  }
-  try {
-    const saved = localStorage.getItem('sparkduo_user');
-    const user = saved ? JSON.parse(saved) : null;
-    return { token, user, isAuthenticated: Boolean(user) };
-  } catch {
-    return { token, user: null, isAuthenticated: false };
-  }
-};
-
-const initialAuth = getInitialAuth();
-
+// Zero-Trust Boot State: never treat unverified localStorage user data as authenticated
+// until the backend verifies the active token/session.
 const initialState = {
-  user: initialAuth.user,
-  token: initialAuth.token,
-  isAuthenticated: initialAuth.isAuthenticated,
+  user: null,
+  token: null,
+  isAuthenticated: false,
   pendingVerificationEmail: null,
   requiresVerification: false,
   loading: false,
@@ -140,6 +127,12 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser(state, action) {
+      if (!action.payload) {
+        state.user = null;
+        state.token = null;
+        state.isAuthenticated = false;
+        return;
+      }
       state.user = action.payload;
       const currentToken = state.token || (typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null);
       state.token = currentToken;
@@ -231,12 +224,14 @@ const authSlice = createSlice({
           state.token = action.payload.token;
           state.user = action.payload.user;
           state.isAuthenticated = true;
+          localStorage.setItem('sparkduo_has_session', '1');
         }
       })
       .addCase(silentRefresh.rejected, (state) => {
         state.token = null;
         state.user = null;
         state.isAuthenticated = false;
+        localStorage.removeItem('sparkduo_has_session');
       })
       // getMe
       .addCase(getMe.fulfilled, (state, action) => {

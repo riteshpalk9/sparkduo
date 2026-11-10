@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sparkduo-v1';
+const CACHE_NAME = 'sparkduo-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -32,9 +32,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
 
-  // Do not intercept API, Vite dev internals, or hot-reload modules
+  // Do not intercept API, Socket.IO polling, cross-origin requests, or Vite dev internals
   if (
+    !url.startsWith(self.location.origin) ||
     url.includes('/api/') ||
+    url.includes('/socket.io/') ||
     url.includes('/@vite/') ||
     url.includes('/@react-refresh') ||
     url.includes('hot-update') ||

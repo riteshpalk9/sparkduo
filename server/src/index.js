@@ -30,6 +30,9 @@ import errorHandler from './middlewares/errorHandler.js';
 const app = express();
 const PORT = config.port;
 
+// Trust first reverse proxy (Render, Vercel, Cloudflare) for accurate client IP & rate limiting
+app.set('trust proxy', 1);
+
 // Security Headers
 app.use(helmet({
   contentSecurityPolicy: false, // Ensure dev server & inline assets remain unblocked

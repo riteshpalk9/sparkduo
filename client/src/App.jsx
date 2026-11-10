@@ -1,29 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import Navbar from './components/common/Navbar';
-import DuoComparisonView from './components/duo/DuoComparisonView';
-import SwipeDeck from './components/deck/SwipeDeck';
-import MatchesView from './components/matches/MatchesView';
-import ProfileView from './components/profile/ProfileView';
-import OnboardingWizard from './components/onboarding/OnboardingWizard';
-import AuthModal from './components/auth/AuthModal';
 import Homepage from './components/home/Homepage';
-import NotFoundPage from './components/error/NotFoundPage';
-import OfflinePage from './components/error/OfflinePage';
-import EditorialPage from './components/pages/EditorialPage';
-import TermsPage from './components/pages/TermsPage';
-import PrivacyPage from './components/pages/PrivacyPage';
-import SafetyPage from './components/pages/SafetyPage';
-import CookiePolicyPage from './components/pages/CookiePolicyPage';
-import SupportPage from './components/pages/SupportPage';
 
 import { useSelector, useDispatch } from 'react-redux';
-import { login, getMe, logout, setUser } from './slices/authSlice'; // Deprecated, using Redux
-import IncomingCallModal from './components/call/IncomingCallModal';
-import ActiveCallModal from './components/call/ActiveCallModal';
-import DevDashboard from './components/dev/DevDashboard';
-import { api } from './services/api';
-import { disconnectSocket } from './services/socket';
-import { Sparkles, Layers, MessageSquare, User, Info, ShieldCheck, Heart, Compass } from '@/icons';
+import { setUser } from './slices/authSlice';
+import { api, setAccessToken, clearStoredAuthSession } from './services/api';
+import { ShieldCheck } from '@/icons';
+
+// Lazy-load non-initial views, modals, and secondary pages to minimize first-paint JS
+const DuoComparisonView = lazy(() => import('./components/duo/DuoComparisonView'));
+const SwipeDeck = lazy(() => import('./components/deck/SwipeDeck'));
+const MatchesView = lazy(() => import('./components/matches/MatchesView'));
+const ProfileView = lazy(() => import('./components/profile/ProfileView'));
+const OnboardingWizard = lazy(() => import('./components/onboarding/OnboardingWizard'));
+const AuthModal = lazy(() => import('./components/auth/AuthModal'));
+const NotFoundPage = lazy(() => import('./components/error/NotFoundPage'));
+const OfflinePage = lazy(() => import('./components/error/OfflinePage'));
+const EditorialPage = lazy(() => import('./components/pages/EditorialPage'));
+const TermsPage = lazy(() => import('./components/pages/TermsPage'));
+const PrivacyPage = lazy(() => import('./components/pages/PrivacyPage'));
+const SafetyPage = lazy(() => import('./components/pages/SafetyPage'));
+const CookiePolicyPage = lazy(() => import('./components/pages/CookiePolicyPage'));
+const SupportPage = lazy(() => import('./components/pages/SupportPage'));
+const IncomingCallModal = lazy(() => import('./components/call/IncomingCallModal'));
+const ActiveCallModal = lazy(() => import('./components/call/ActiveCallModal'));
+const DevDashboard = lazy(() => import('./components/dev/DevDashboard'));
+
+const SHOW_DEV_CONSOLE = import.meta.env.VITE_ENABLE_DEV_CONSOLE === 'true' || import.meta.env.DEV;
 
 const VALID_TABS = [
   'home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding',
@@ -112,19 +115,42 @@ function checkRouteValidity() {
   return { isWrongUrl: false, tab: null, badPath: '' };
 }
 
+function hasStoredSessionHint() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    localStorage.getItem('sparkduo_token') ||
+    localStorage.getItem('sparkduo_has_session') === '1'
+  );
+}
+
 export default function App() {
   const [routeInfo, setRouteInfo] = useState(() => checkRouteValidity());
   const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
   const [isSimulatedOffline, setIsSimulatedOffline] = useState(false);
 
+  const [initialRedirectToAuth] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const initialRoute = checkRouteValidity();
+    return Boolean(
+      !initialRoute.isWrongUrl &&
+      initialRoute.tab &&
+      !PUBLIC_TABS.includes(initialRoute.tab) &&
+      !hasStoredSessionHint()
+    );
+  });
+
   const [activeTab, setActiveTabState] = useState(() => {
     if (typeof window !== 'undefined') {
       const initialRoute = checkRouteValidity();
-      if (initialRoute.tab) return initialRoute.tab;
+      if (initialRoute.tab) {
+        if (!PUBLIC_TABS.includes(initialRoute.tab) && !hasStoredSessionHint()) {
+          return 'home';
+        }
+        return initialRoute.tab;
+      }
 
-      const hasToken = Boolean(localStorage.getItem('sparkduo_token'));
       // Unauthenticated visitors strictly default to 'home'
-      if (!hasToken) {
+      if (!hasStoredSessionHint()) {
         return 'home';
       }
 
@@ -142,14 +168,19 @@ export default function App() {
   });
   const [mode, setMode] = useState('hybrid'); // 'hybrid' | 'duo_only'
   const dispatch = useDispatch();
-  const { user, token, isAuthenticated, loading: authLoading } = useSelector(state => state.auth);
+  const { user, token } = useSelector(state => state.auth);
+  const verifiedUserRef = useRef(user);
+  verifiedUserRef.current = user;
 
+  // Never block public pages on auth checking; only gate protected routes when verifying a stored session
   const [authChecking, setAuthChecking] = useState(() => {
-    return typeof window !== 'undefined' && Boolean(localStorage.getItem('sparkduo_token'));
+    if (typeof window === 'undefined') return false;
+    const isPublicOrError = routeInfo.isWrongUrl || PUBLIC_TABS.includes(activeTab);
+    return hasStoredSessionHint() && !isPublicOrError;
   });
   const [unreadMatchesCount, setUnreadMatchesCount] = useState(0);
   const [toastMessage, setToastMessage] = useState(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(() => initialRedirectToAuth);
   const [isRegisterInitial, setIsRegisterInitial] = useState(false);
   const [isChatOpenOnMobile, setIsChatOpenOnMobile] = useState(false);
   const [chatResetTrigger, setChatResetTrigger] = useState(0);
@@ -176,11 +207,11 @@ export default function App() {
     // Navigating explicitly clears wrong URL error state
     setRouteInfo({ isWrongUrl: false, tab, badPath: '' });
 
-    const hasToken = Boolean(typeof window !== 'undefined' && localStorage.getItem('sparkduo_token'));
     const cleanTab = tab === 'chat' ? 'matches' : tab;
+    const isVerifiedAuth = Boolean(user && (token || (typeof window !== 'undefined' && localStorage.getItem('sparkduo_token'))));
 
-    // Strict Route Guard: Guests cannot navigate to authenticated app views, but can visit all public pages
-    if (!hasToken && !PUBLIC_TABS.includes(cleanTab)) {
+    // Strict Route Guard: Unverified/guest visitors cannot enter protected app views, but can visit all public pages
+    if (!isVerifiedAuth && !PUBLIC_TABS.includes(cleanTab)) {
       setIsRegisterInitial(false);
       setIsAuthModalOpen(true);
       return;
@@ -248,11 +279,11 @@ export default function App() {
       const evaluation = checkRouteValidity();
       setRouteInfo(evaluation);
 
-      const hasToken = Boolean(localStorage.getItem('sparkduo_token'));
+      const isVerifiedAuth = Boolean(verifiedUserRef.current && localStorage.getItem('sparkduo_token'));
 
       if (!evaluation.isWrongUrl && evaluation.tab) {
         // If visitor is unauthenticated and tries to access a protected route
-        if (!hasToken && !PUBLIC_TABS.includes(evaluation.tab)) {
+        if (!isVerifiedAuth && !PUBLIC_TABS.includes(evaluation.tab)) {
           setActiveTabState('home');
           window.location.hash = 'home';
           setIsRegisterInitial(false);
@@ -316,60 +347,62 @@ export default function App() {
   }, []);
 
   const loadUserData = async () => {
-    let token = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
+    const storedToken = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
+    const hasSessionHint = typeof window !== 'undefined' && localStorage.getItem('sparkduo_has_session') === '1';
+
+    // No stored token or session marker: remain guest immediately without unnecessary /auth/refresh calls
+    if (!storedToken && !hasSessionHint) {
+      dispatch(setUser(null));
+      setAuthChecking(false);
+      return;
+    }
 
     try {
-      setAuthChecking(true);
-      // Attempt silent refresh via httpOnly cookie if token is absent
-      if (!token) {
-        try {
-          const refreshRes = await api.refresh();
-          if (refreshRes?.token) {
-            token = refreshRes.token;
-            if (refreshRes.user) {
-              dispatch(setUser(refreshRes.user));
-              if (refreshRes.user.mode) setMode(refreshRes.user.mode);
-              loadMatchesCount();
-              return;
-            }
-          }
-        } catch (e) {
-          dispatch(setUser(null));
-          return;
+      let verifiedUser = null;
+
+      if (storedToken) {
+        setAccessToken(storedToken);
+        const res = await api.getMe();
+        verifiedUser = res?.user || null;
+      } else if (hasSessionHint) {
+        const refreshRes = await api.refresh();
+        if (refreshRes?.token && refreshRes?.user) {
+          setAccessToken(refreshRes.token);
+          verifiedUser = refreshRes.user;
         }
       }
 
-      const res = await api.getMe();
-      if (res?.user) {
-        dispatch(setUser(res.user));
+      if (verifiedUser) {
+        dispatch(setUser(verifiedUser));
         try {
-          localStorage.setItem('sparkduo_user', JSON.stringify(res.user));
+          localStorage.setItem('sparkduo_user', JSON.stringify(verifiedUser));
+          localStorage.setItem('sparkduo_has_session', '1');
         } catch (e) { }
-        if (res.user.mode) setMode(res.user.mode);
+        if (verifiedUser.mode) setMode(verifiedUser.mode);
         loadMatchesCount();
       } else {
-        localStorage.removeItem('sparkduo_token');
-        localStorage.removeItem('sparkduo_user');
+        clearStoredAuthSession();
         localStorage.removeItem('sparkduo_active_tab');
         dispatch(setUser(null));
-        setActiveTabState('home');
+        setActiveTabState((prev) => (PUBLIC_TABS.includes(prev) ? prev : 'home'));
       }
     } catch (err) {
-      localStorage.removeItem('sparkduo_token');
-      localStorage.removeItem('sparkduo_user');
+      clearStoredAuthSession();
       localStorage.removeItem('sparkduo_active_tab');
       dispatch(setUser(null));
-      setActiveTabState('home');
+      setActiveTabState((prev) => (PUBLIC_TABS.includes(prev) ? prev : 'home'));
     } finally {
       setAuthChecking(false);
     }
   };
 
-  const handleAuthSuccess = (authUser, token) => {
+  const handleAuthSuccess = (authUser, authToken) => {
+    if (authToken) setAccessToken(authToken);
     dispatch(setUser(authUser));
     try {
       localStorage.setItem('sparkduo_user', JSON.stringify(authUser));
-      if (token) localStorage.setItem('sparkduo_token', token);
+      if (authToken) localStorage.setItem('sparkduo_token', authToken);
+      localStorage.setItem('sparkduo_has_session', '1');
     } catch (e) { }
     setIsAuthModalOpen(false);
     showToast(`Welcome back, ${authUser.name}!`);
@@ -382,13 +415,14 @@ export default function App() {
     try {
       await api.logout();
     } catch (e) { }
-    localStorage.removeItem('sparkduo_token');
-    localStorage.removeItem('sparkduo_user');
+    clearStoredAuthSession();
     localStorage.removeItem('sparkduo_active_tab');
     window.location.hash = '';
     dispatch(setUser(null));
     setActiveTabState('home');
-    disconnectSocket();
+    import('./services/socket')
+      .then(({ disconnectSocket }) => disconnectSocket())
+      .catch(() => {});
     showToast('Signed out of SparkDuo.');
   };
 
@@ -396,7 +430,7 @@ export default function App() {
     try {
       const res = await api.demoLogin();
       if (res.token) {
-        localStorage.setItem('sparkduo_token', res.token);
+        setAccessToken(res.token);
         handleAuthSuccess(res.user, res.token);
         showToast('Logged in as John Doe (Demo Account)');
       }
@@ -531,174 +565,176 @@ export default function App() {
 
       {/* Main Content Area */}
       <main style={{ flex: 1, paddingBottom: (user && activeTab !== 'home' && !isChatOpenOnMobile && !routeInfo.isWrongUrl && !isOffline && !isSimulatedOffline) ? '60px' : '0' }}>
-        {/* Priority 1: Offline / No Internet Connection View with Heart Crack */}
-        {(isOffline || isSimulatedOffline) ? (
-          <OfflinePage
-            isSimulated={isSimulatedOffline}
-            onReconnect={() => {
-              setIsOffline(false);
-              setIsSimulatedOffline(false);
-              showToast('Connection verified! Welcome back online.');
-            }}
-            onDismissSimulation={() => setIsSimulatedOffline(false)}
-          />
-        ) : routeInfo.isWrongUrl ? (
-          /* Priority 2: Wrong URL / 404 View with Heart Beeping */
-          <NotFoundPage
-            currentPath={routeInfo.badPath}
-            onReturnHome={() => setActiveTab('home')}
-            onNavigate={(tab) => setActiveTab(tab)}
-          />
-        ) : activeTab === 'editorial' ? (
-          <EditorialPage
-            onNavigate={setActiveTab}
-            onOpenAuth={(isReg) => {
-              setIsRegisterInitial(Boolean(isReg));
-              setIsAuthModalOpen(true);
-            }}
-          />
-        ) : activeTab === 'terms' ? (
-          <TermsPage onNavigate={setActiveTab} />
-        ) : activeTab === 'privacy' ? (
-          <PrivacyPage onNavigate={setActiveTab} />
-        ) : activeTab === 'safety' ? (
-          <SafetyPage onNavigate={setActiveTab} />
-        ) : activeTab === 'cookies' ? (
-          <CookiePolicyPage onNavigate={setActiveTab} />
-        ) : activeTab === 'support' ? (
-          <SupportPage onNavigate={setActiveTab} />
-        ) : !user ? (
-          <Homepage
-            onOpenAuth={(isReg) => {
-              setIsRegisterInitial(Boolean(isReg));
-              setIsAuthModalOpen(true);
-            }}
-            onDemoLogin={handleDemoLogin}
-            user={null}
-            onGoToApp={() => {
-              setIsRegisterInitial(false);
-              setIsAuthModalOpen(true);
-            }}
-            theme={theme}
-            toggleTheme={handleToggleTheme}
-          />
-        ) : (
-          <>
-            {activeTab === 'home' && (
-              <Homepage
-                onOpenAuth={(isReg) => {
-                  setIsRegisterInitial(Boolean(isReg));
-                  setIsAuthModalOpen(true);
-                }}
-                onDemoLogin={handleDemoLogin}
-                user={user}
-                onGoToApp={() => setActiveTab('duo')}
-                theme={theme}
-                toggleTheme={handleToggleTheme}
-              />
-            )}
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          {/* Priority 1: Offline / No Internet Connection View with Heart Crack */}
+          {(isOffline || isSimulatedOffline) ? (
+            <OfflinePage
+              isSimulated={isSimulatedOffline}
+              onReconnect={() => {
+                setIsOffline(false);
+                setIsSimulatedOffline(false);
+                showToast('Connection verified! Welcome back online.');
+              }}
+              onDismissSimulation={() => setIsSimulatedOffline(false)}
+            />
+          ) : routeInfo.isWrongUrl ? (
+            /* Priority 2: Wrong URL / 404 View with Heart Beeping */
+            <NotFoundPage
+              currentPath={routeInfo.badPath}
+              onReturnHome={() => setActiveTab('home')}
+              onNavigate={(tab) => setActiveTab(tab)}
+            />
+          ) : activeTab === 'editorial' ? (
+            <EditorialPage
+              onNavigate={setActiveTab}
+              onOpenAuth={(isReg) => {
+                setIsRegisterInitial(Boolean(isReg));
+                setIsAuthModalOpen(true);
+              }}
+            />
+          ) : activeTab === 'terms' ? (
+            <TermsPage onNavigate={setActiveTab} />
+          ) : activeTab === 'privacy' ? (
+            <PrivacyPage onNavigate={setActiveTab} />
+          ) : activeTab === 'safety' ? (
+            <SafetyPage onNavigate={setActiveTab} />
+          ) : activeTab === 'cookies' ? (
+            <CookiePolicyPage onNavigate={setActiveTab} />
+          ) : activeTab === 'support' ? (
+            <SupportPage onNavigate={setActiveTab} />
+          ) : !user ? (
+            <Homepage
+              onOpenAuth={(isReg) => {
+                setIsRegisterInitial(Boolean(isReg));
+                setIsAuthModalOpen(true);
+              }}
+              onDemoLogin={handleDemoLogin}
+              user={null}
+              onGoToApp={() => {
+                setIsRegisterInitial(false);
+                setIsAuthModalOpen(true);
+              }}
+              theme={theme}
+              toggleTheme={handleToggleTheme}
+            />
+          ) : (
+            <>
+              {activeTab === 'home' && (
+                <Homepage
+                  onOpenAuth={(isReg) => {
+                    setIsRegisterInitial(Boolean(isReg));
+                    setIsAuthModalOpen(true);
+                  }}
+                  onDemoLogin={handleDemoLogin}
+                  user={user}
+                  onGoToApp={() => setActiveTab('duo')}
+                  theme={theme}
+                  toggleTheme={handleToggleTheme}
+                />
+              )}
 
-            {activeTab === 'duo' && (
-              <DuoComparisonView
-                onNavigateToMatches={() => setActiveTab('matches')}
-              />
-            )}
+              {activeTab === 'duo' && (
+                <DuoComparisonView
+                  onNavigateToMatches={() => setActiveTab('matches')}
+                />
+              )}
 
-            {activeTab === 'deck' && (
-              <div>
-                {mode === 'duo_only' ? (
-                  <div
-                    style={{
-                      maxWidth: '540px',
-                      margin: '60px auto',
-                      padding: '36px',
-                      backgroundColor: '#FFFFFF',
-                      borderRadius: '24px',
-                      textAlign: 'center',
-                      border: '1px solid #E5DFD5',
-                    }}
-                  >
+              {activeTab === 'deck' && (
+                <div>
+                  {mode === 'duo_only' ? (
                     <div
                       style={{
-                        width: '56px',
-                        height: '56px',
-                        borderRadius: '50%',
-                        backgroundColor: 'rgba(80, 114, 85, 0.1)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        margin: '0 auto 16px',
-                        color: '#507255',
+                        maxWidth: '540px',
+                        margin: '60px auto',
+                        padding: '36px',
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: '24px',
+                        textAlign: 'center',
+                        border: '1px solid #E5DFD5',
                       }}
                     >
-                      <ShieldCheck size={28} />
+                      <div
+                        style={{
+                          width: '56px',
+                          height: '56px',
+                          borderRadius: '50%',
+                          backgroundColor: 'rgba(80, 114, 85, 0.1)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          margin: '0 auto 16px',
+                          color: '#507255',
+                        }}
+                      >
+                        <ShieldCheck size={28} />
+                      </div>
+                      <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.5rem', color: '#1A1B20' }}>
+                        Swipe Deck is Paused
+                      </h3>
+                      <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
+                        You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. You can change your operating mode at any time in your Profile settings.
+                      </p>
+                      <button
+                        onClick={() => setActiveTab('profile')}
+                        style={{
+                          marginTop: '20px',
+                          padding: '12px 24px',
+                          borderRadius: 'var(--r-pill)',
+                          backgroundColor: 'var(--lemon)',
+                          color: 'var(--ink)',
+                          border: 'none',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          boxShadow: 'var(--shadow-lemon)',
+                        }}
+                      >
+                        Manage in Profile
+                      </button>
                     </div>
-                    <h3 style={{ fontFamily: 'Fraunces, serif', fontSize: '1.5rem', color: '#1A1B20' }}>
-                      Swipe Deck is Paused
-                    </h3>
-                    <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '8px', lineHeight: 1.5 }}>
-                      You are currently in <strong>Duo-Only Focus Mode</strong> to eliminate swipe fatigue. You can change your operating mode at any time in your Profile settings.
-                    </p>
-                    <button
-                      onClick={() => setActiveTab('profile')}
-                      style={{
-                        marginTop: '20px',
-                        padding: '12px 24px',
-                        borderRadius: 'var(--r-pill)',
-                        backgroundColor: 'var(--lemon)',
-                        color: 'var(--ink)',
-                        border: 'none',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        boxShadow: 'var(--shadow-lemon)',
-                      }}
-                    >
-                      Manage in Profile
-                    </button>
-                  </div>
-                ) : (
-                  <SwipeDeck
-                    onNavigateToMatches={() => setActiveTab('matches')}
-                    onNavigateToDuo={() => setActiveTab('duo')}
-                  />
-                )}
-              </div>
-            )}
+                  ) : (
+                    <SwipeDeck
+                      onNavigateToMatches={() => setActiveTab('matches')}
+                      onNavigateToDuo={() => setActiveTab('duo')}
+                    />
+                  )}
+                </div>
+              )}
 
-            {(activeTab === 'matches' || activeTab === 'chat') && (
-              <MatchesView
-                onNavigateToDuo={() => setActiveTab('duo')}
-                onNavigateToDeck={() => setActiveTab('deck')}
-                resetTrigger={chatResetTrigger}
-                onChatOpenChange={setIsChatOpenOnMobile}
-                currentUser={user}
-              />
-            )}
+              {(activeTab === 'matches' || activeTab === 'chat') && (
+                <MatchesView
+                  onNavigateToDuo={() => setActiveTab('duo')}
+                  onNavigateToDeck={() => setActiveTab('deck')}
+                  resetTrigger={chatResetTrigger}
+                  onChatOpenChange={setIsChatOpenOnMobile}
+                  currentUser={user}
+                />
+              )}
 
-            {activeTab === 'profile' && (
-              <ProfileView
-                mode={mode}
-                onToggleMode={handleToggleMode}
-                user={user}
-                onUserUpdate={(updatedUser) => {
-                  setUser(updatedUser);
-                  try {
-                    localStorage.setItem('sparkduo_user', JSON.stringify(updatedUser));
-                  } catch (e) { }
-                }}
-              />
-            )}
+              {activeTab === 'profile' && (
+                <ProfileView
+                  mode={mode}
+                  onToggleMode={handleToggleMode}
+                  user={user}
+                  onUserUpdate={(updatedUser) => {
+                    dispatch(setUser(updatedUser));
+                    try {
+                      localStorage.setItem('sparkduo_user', JSON.stringify(updatedUser));
+                    } catch (e) { }
+                  }}
+                />
+              )}
 
-            {activeTab === 'onboarding' && (
-              <OnboardingWizard
-                onComplete={() => {
-                  setActiveTab('duo');
-                  loadUserData();
-                }}
-              />
-            )}
-          </>
-        )}
+              {activeTab === 'onboarding' && (
+                <OnboardingWizard
+                  onComplete={() => {
+                    setActiveTab('duo');
+                    loadUserData();
+                  }}
+                />
+              )}
+            </>
+          )}
+        </Suspense>
       </main>
 
       {/* Footer: Redesigned based on Formulo-style layout with Brand Logo, Tagline, Socials, Multi-Column Links, Copyright & Location */}
@@ -1202,20 +1238,32 @@ export default function App() {
       )}
 
       {/* Authentication Modal (Sign In / Register / Demo) */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        canClose={true}
-        onClose={() => setIsAuthModalOpen(false)}
-        onAuthSuccess={handleAuthSuccess}
-        initialIsRegister={isRegisterInitial}
-      />
+      {isAuthModalOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            canClose={true}
+            onClose={() => setIsAuthModalOpen(false)}
+            onAuthSuccess={handleAuthSuccess}
+            initialIsRegister={isRegisterInitial}
+          />
+        </Suspense>
+      )}
 
-      {/* Global In-App Video & Voice Calling Modals */}
-      <IncomingCallModal />
-      <ActiveCallModal />
+      {/* Global In-App Video & Voice Calling Modals (Authenticated Users Only) */}
+      {user && (
+        <Suspense fallback={null}>
+          <IncomingCallModal />
+          <ActiveCallModal />
+        </Suspense>
+      )}
 
       {/* Developer Testing Toolbar (Only active in Development Mode) */}
-      <DevDashboard />
+      {SHOW_DEV_CONSOLE && (
+        <Suspense fallback={null}>
+          <DevDashboard />
+        </Suspense>
+      )}
     </div>
 
   );

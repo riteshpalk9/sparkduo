@@ -4,19 +4,22 @@
  */
 import logger from '../utils/logger.js';
 
+const isCapacitorEnv = () => typeof window !== 'undefined' && (
+  window.Capacitor?.isNativePlatform?.() ||
+  window.location.protocol === 'capacitor:' ||
+  (window.location.hostname === 'localhost' && !window.location.port)
+);
+
 // Dynamically determine the backend API base URL based on platform & environment
 const getApiBaseUrl = () => {
   // 1. Running inside native Android / iOS Capacitor APK wrapper
-  const isCapacitor = typeof window !== 'undefined' && (
-    window.Capacitor?.isNativePlatform?.() ||
-    window.location.protocol === 'capacitor:' ||
-    (window.location.hostname === 'localhost' && !window.location.port)
-  );
-
-  if (isCapacitor) {
+  if (isCapacitorEnv()) {
     // In production, target the live API domain
     if (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL.startsWith('http')) {
       return import.meta.env.VITE_API_URL;
+    }
+    if (import.meta.env.VITE_SOCKET_URL && import.meta.env.VITE_SOCKET_URL.startsWith('https://')) {
+      return `${import.meta.env.VITE_SOCKET_URL.replace(/\/$/, '')}/api`;
     }
     // In local development, connect to dev machine over Wi-Fi
     if (import.meta.env.VITE_MOBILE_DEV_URL) {
@@ -36,6 +39,7 @@ const getApiBaseUrl = () => {
 const API_BASE_URL = getApiBaseUrl();
 
 let inMemoryAccessToken = typeof window !== 'undefined' ? localStorage.getItem('sparkduo_token') : null;
+let inFlightRefreshPromise = null;
 
 export function getAccessToken() {
   return inMemoryAccessToken;
@@ -46,9 +50,19 @@ export function setAccessToken(token) {
   if (typeof window !== 'undefined') {
     if (token) {
       localStorage.setItem('sparkduo_token', token);
+      localStorage.setItem('sparkduo_has_session', '1');
     } else {
       localStorage.removeItem('sparkduo_token');
     }
+  }
+}
+
+export function clearStoredAuthSession() {
+  inMemoryAccessToken = null;
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('sparkduo_token');
+    localStorage.removeItem('sparkduo_user');
+    localStorage.removeItem('sparkduo_has_session');
   }
 }
 
@@ -87,7 +101,7 @@ async function request(endpoint, options = {}, isRetry = false) {
 
   const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-  const timeoutMs = options.timeout || (endpoint === '/auth/refresh' ? 6000 : 15000);
+  const timeoutMs = options.timeout || (endpoint === '/auth/refresh' ? 12000 : 35000);
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -109,7 +123,10 @@ async function request(endpoint, options = {}, isRetry = false) {
     if (!contentType.includes('application/json')) {
       const errorHtml = await res.text().catch(() => '');
       logger.error(`Non-JSON response from ${API_BASE_URL}${endpoint}:`, errorHtml.slice(0, 150));
-      throw new Error(`Cannot reach backend at ${API_BASE_URL}. Ensure your phone and PC are on the same Wi-Fi.`);
+      const hint = (isCapacitorEnv() && import.meta.env.DEV)
+        ? `Cannot reach backend at ${API_BASE_URL}. Ensure your phone and PC are on the same Wi-Fi.`
+        : 'Unable to reach SparkDuo servers right now. Please try again in a moment.';
+      throw new Error(hint);
     }
 
     const data = await res.json();
@@ -117,17 +134,13 @@ async function request(endpoint, options = {}, isRetry = false) {
     // Automatic Silent Refresh Interceptor on 401 Token Expiration
     if (res.status === 401 && !isRetry && !isPublicEndpoint(endpoint) && endpoint !== '/auth/refresh') {
       try {
-        const refreshData = await request('/auth/refresh', { method: 'POST' }, true);
+        const refreshData = await api.refresh();
         if (refreshData?.token) {
           setAccessToken(refreshData.token);
           return request(endpoint, options, true);
         }
       } catch (refreshErr) {
-        setAccessToken(null);
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem('sparkduo_token');
-          localStorage.removeItem('sparkduo_user');
-        }
+        clearStoredAuthSession();
       }
     }
 
@@ -266,9 +279,24 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(payload),
   }),
-  refresh: () => request('/auth/refresh', {
-    method: 'POST',
-  }),
+  refresh: () => {
+    if (inFlightRefreshPromise) {
+      return inFlightRefreshPromise;
+    }
+    inFlightRefreshPromise = request('/auth/refresh', {
+      method: 'POST',
+    }, true)
+      .then((data) => {
+        if (data?.token) {
+          setAccessToken(data.token);
+        }
+        return data;
+      })
+      .finally(() => {
+        inFlightRefreshPromise = null;
+      });
+    return inFlightRefreshPromise;
+  },
   getSessions: () => request('/auth/sessions'),
   logoutAll: () => request('/auth/logout-all', {
     method: 'POST',
@@ -280,9 +308,7 @@ export const api = {
   getMe: () => request('/auth/me'),
   logout: () => {
     try {
-      setAccessToken(null);
-      localStorage.removeItem('sparkduo_token');
-      localStorage.removeItem('sparkduo_user');
+      clearStoredAuthSession();
     } catch (e) {}
     return request('/auth/logout', { method: 'POST' }).catch(() => ({}));
   },

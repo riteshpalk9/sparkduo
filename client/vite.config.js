@@ -18,6 +18,15 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-redux', '@reduxjs/toolkit'],
+          },
+        },
+      },
+    },
     server: {
       host: true,
       allowedHosts: ['localhost', '127.0.0.1', '.local'],

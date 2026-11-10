@@ -19,6 +19,9 @@ import {
 } from '@/icons';
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = true, initialIsRegister = false }) {
+  const showDevHelpers = import.meta.env.VITE_ENABLE_DEV_CONSOLE === 'true' || import.meta.env.DEV;
+  const showDemoAccess = showDevHelpers || import.meta.env.VITE_ALLOW_DEMO_LOGIN === 'true';
+
   const { 
     login, 
     demoLogin, 
@@ -504,21 +507,23 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                       color: 'var(--ink)',
                     }}
                   />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                    <button
-                      type="button"
-                      onClick={handleAutoFillDevOtp}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--partner)',
-                        fontSize: '0.75rem',
-                        cursor: 'pointer',
-                        textDecoration: 'underline',
-                      }}
-                    >
-                      ⚡ Auto-fill Dev Code
-                    </button>
+                  <div style={{ display: 'flex', justifyContent: showDevHelpers ? 'space-between' : 'flex-end', alignItems: 'center', marginTop: '8px' }}>
+                    {showDevHelpers && (
+                      <button
+                        type="button"
+                        onClick={handleAutoFillDevOtp}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: 'var(--partner)',
+                          fontSize: '0.75rem',
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        ⚡ Auto-fill Dev Code
+                      </button>
+                    )}
                     <span style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>
                       Valid for 10 minutes
                     </span>
@@ -695,21 +700,23 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                           color: 'var(--ink)',
                         }}
                       />
-                      <button
-                        type="button"
-                        onClick={handleAutoFillDevOtp}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--partner)',
-                          fontSize: '0.72rem',
-                          cursor: 'pointer',
-                          textDecoration: 'underline',
-                          marginTop: '4px',
-                        }}
-                      >
-                        ⚡ Auto-fill Dev Reset Code
-                      </button>
+                      {showDevHelpers && (
+                        <button
+                          type="button"
+                          onClick={handleAutoFillDevOtp}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            color: 'var(--partner)',
+                            fontSize: '0.72rem',
+                            cursor: 'pointer',
+                            textDecoration: 'underline',
+                            marginTop: '4px',
+                          }}
+                        >
+                          ⚡ Auto-fill Dev Reset Code
+                        </button>
+                      )}
                     </div>
 
                     <div>
@@ -984,74 +991,76 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
             )}
           </div>
 
-          {/* Quick Demo Login Option (Available in all views for easy testing) */}
-          <div
-            style={{
-              padding: '14px 24px 20px',
-              backgroundColor: 'var(--bg)',
-              borderTop: '1px solid var(--border)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              marginTop: 'auto',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
-              <span style={{ height: '1px', flex: 1, backgroundColor: 'var(--border)' }} />
-              <span style={{ fontSize: '0.72rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Instant Demo Access
-              </span>
-              <span style={{ height: '1px', flex: 1, backgroundColor: 'var(--border)' }} />
-            </div>
+          {/* Quick Demo Login Option (Only enabled when dev helpers or VITE_ALLOW_DEMO_LOGIN=true) */}
+          {showDemoAccess && (
+            <div
+              style={{
+                padding: '14px 24px 20px',
+                backgroundColor: 'var(--bg)',
+                borderTop: '1px solid var(--border)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                marginTop: 'auto',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'center' }}>
+                <span style={{ height: '1px', flex: 1, backgroundColor: 'var(--border)' }} />
+                <span style={{ fontSize: '0.72rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Instant Demo Access
+                </span>
+                <span style={{ height: '1px', flex: 1, backgroundColor: 'var(--border)' }} />
+              </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setEmail('john.doe@sparkduo.app');
-                  setPassword('Demo@123');
-                }}
-                style={{
-                  flex: 1,
-                  padding: '9px 12px',
-                  borderRadius: '9999px',
-                  border: '1px solid var(--border)',
-                  backgroundColor: 'var(--surface)',
-                  color: 'var(--ink)',
-                  fontWeight: 600,
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                }}
-              >
-                Fill Demo Email
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setEmail('john.doe@sparkduo.app');
+                    setPassword('Demo@123');
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '9px 12px',
+                    borderRadius: '9999px',
+                    border: '1px solid var(--border)',
+                    backgroundColor: 'var(--surface)',
+                    color: 'var(--ink)',
+                    fontWeight: 600,
+                    fontSize: '0.8rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Fill Demo Email
+                </button>
 
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={loading}
-                style={{
-                  flex: 1.4,
-                  padding: '9px 14px',
-                  borderRadius: '9999px',
-                  border: '1.5px solid var(--partner)',
-                  backgroundColor: 'var(--lemon-tint)',
-                  color: 'var(--partner)',
-                  fontWeight: 700,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '5px',
-                }}
-              >
-                <ShieldCheck size={15} />
-                <span>1-Click as John Doe</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleDemoLogin}
+                  disabled={loading}
+                  style={{
+                    flex: 1.4,
+                    padding: '9px 14px',
+                    borderRadius: '9999px',
+                    border: '1.5px solid var(--partner)',
+                    backgroundColor: 'var(--lemon-tint)',
+                    color: 'var(--partner)',
+                    fontWeight: 700,
+                    fontSize: '0.82rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  <ShieldCheck size={15} />
+                  <span>1-Click as John Doe</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
