@@ -13,7 +13,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://sparkduo-server.onrender.com/api/:path*"
+      "destination": "https://sparkduo.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",

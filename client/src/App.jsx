@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setUser } from './slices/authSlice';
 import { api, setAccessToken, clearStoredAuthSession } from './services/api';
 import { ShieldCheck } from '@/icons';
+import { Analytics } from "@vercel/analytics/react";
 
 // Lazy-load non-initial views, modals, and secondary pages to minimize first-paint JS
 const DuoComparisonView = lazy(() => import('./components/duo/DuoComparisonView'));
@@ -27,6 +28,22 @@ const ActiveCallModal = lazy(() => import('./components/call/ActiveCallModal'));
 const DevDashboard = lazy(() => import('./components/dev/DevDashboard'));
 
 const SHOW_DEV_CONSOLE = import.meta.env.VITE_ENABLE_DEV_CONSOLE === 'true' || import.meta.env.DEV;
+const IS_CAPACITOR_ENV = typeof window !== 'undefined' && (
+  window.Capacitor?.isNativePlatform?.() ||
+  window.location.protocol === 'capacitor:'
+);
+
+function sanitizeAnalyticsEvent(event) {
+  if (!event?.url) return event;
+  try {
+    const parsed = new URL(event.url);
+    parsed.search = '';
+    parsed.hash = '';
+    return { ...event, url: parsed.toString() };
+  } catch {
+    return event;
+  }
+}
 
 const VALID_TABS = [
   'home', 'chat', 'matches', 'duo', 'deck', 'profile', 'onboarding',
@@ -422,7 +439,7 @@ export default function App() {
     setActiveTabState('home');
     import('./services/socket')
       .then(({ disconnectSocket }) => disconnectSocket())
-      .catch(() => {});
+      .catch(() => { });
     showToast('Signed out of SparkDuo.');
   };
 
@@ -1263,6 +1280,11 @@ export default function App() {
         <Suspense fallback={null}>
           <DevDashboard />
         </Suspense>
+      )}
+
+      {/* Vercel Web Analytics (Production web builds only; strips query/hash metadata) */}
+      {import.meta.env.PROD && !IS_CAPACITOR_ENV && (
+        <Analytics mode="production" beforeSend={sanitizeAnalyticsEvent} />
       )}
     </div>
 
