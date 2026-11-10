@@ -1613,161 +1613,83 @@
       "unreadCount": 1
     },
     {
-      "$__": {
-        "activePaths": {
-          "paths": {
-            "candidate": "require",
-            "id": "require",
-            "userId": "init",
-            "source": "init",
-            "status": "init",
-            "unreadCount": "init",
-            "dateRankings.userRankings": "init",
-            "dateRankings.hasConsensus": "init",
-            "_id": "init",
-            "candidateId": "init",
-            "createdAt": "init",
-            "matchedAt": "init",
-            "expiresAt": "require"
-          },
-          "states": {
-            "require": {
-              "expiresAt": true,
-              "candidate": true,
-              "id": true
-            },
-            "default": {},
-            "init": {
-              "_id": true,
-              "userId": true,
-              "candidateId": true,
-              "createdAt": true,
-              "dateRankings.hasConsensus": true,
-              "dateRankings.userRankings": true,
-              "matchedAt": true,
-              "source": true,
-              "status": true,
-              "unreadCount": true
-            },
-            "modify": {}
-          }
-        },
-        "skipId": true,
-        "op": null,
-        "saving": null,
-        "$versionError": null,
-        "saveOptions": null,
-        "validating": null,
-        "cachedRequired": {},
-        "inserting": false,
-        "modifiedPaths": [
-          "expiresAt",
-          "updatedAt"
-        ],
-        "backup": {
-          "activePaths": {
-            "modify": {
-              "expiresAt": true,
-              "updatedAt": true
-            },
-            "default": {}
-          },
-          "validationError": null
-        },
-        "savedState": {}
+      "dateRankings": {
+        "hasConsensus": false,
+        "userRankings": []
       },
-      "$isNew": false,
-      "_doc": {
-        "dateRankings": {
-          "hasConsensus": false,
-          "userRankings": []
-        },
-        "_id": "6ae3464e881808363f968510",
-        "id": "match_john_rit",
-        "userId": "usr_john_doe",
-        "candidate": {
-          "id": "usr_1792843734001",
-          "name": "Rit",
-          "age": 28,
-          "profession": "Software Developer",
-          "location": "Chicago, IL",
-          "verified": true,
-          "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-          "archetype": "Curious Analytical",
-          "tags": [
-            "Software Engineering",
-            "Open Source",
-            "Specialty Coffee",
-            "Tactile Tech"
-          ],
-          "bio": "Building thoughtful digital spaces by day, exploring city acoustics and coffee spots by weekend. Looking for intentional conversation.",
-          "traits": {
-            "weekend": "active_nature",
-            "conflict": "direct_discussion",
-            "anchor": "creative_autonomy",
-            "energyVibe": "grounded_creative",
-            "intentTier4": "serious_connection"
-          },
-          "compatibility": {
-            "overall": 96,
-            "tier1": 98,
-            "tier2": 95,
-            "tier3": 94,
-            "tier4": 97
-          },
-          "dateActivities": [
-            {
-              "id": "date_rit_1",
-              "title": "Artisanal Pour-Over & Tech Philosophy Walk",
-              "tag": "Low-Pressure • High Conversation",
-              "icon": "☕",
-              "description": "Grab single-origin pour-overs at Wormhole Coffee and discuss creative projects along the 606 trail.",
-              "matchNote": "Matches your shared creative autonomy and direct communication style."
-            },
-            {
-              "id": "date_rit_2",
-              "title": "Architectural Light Walk & Skyline Sunset",
-              "tag": "Visual Exploration • Relaxed Pace",
-              "icon": "📸",
-              "description": "Explore golden hour shadows along the Chicago Riverwalk, finishing with casual craft drinks.",
-              "matchNote": "Blends visual curiosity with unhurried conversation."
-            },
-            {
-              "id": "date_rit_3",
-              "title": "Acoustic Jazz & Casual Japanese Tapas",
-              "tag": "Evening Vibe • Unhurried",
-              "icon": "🎷",
-              "description": "An intimate evening with analog jazz acoustics and small plates in West Loop.",
-              "matchNote": "Zero everyday distractions, pure intentional connection."
-            }
-          ],
-          "icebreakers": [
-            "Saw your background in software and photography—what project are you most passionate about right now?",
-            "We both value direct, same-day discussion when things come up. Huge green flag!",
-            "Coffee walk or evening acoustic jazz lounge for a first meetup?"
-          ]
-        },
-        "candidateId": "usr_1792843734001",
-        "createdAt": "2026-10-29T13:12:45.660Z",
-        "expiresAt": "2026-11-06T13:12:45.660Z",
-        "matchedAt": "2026-10-29T13:12:45.660Z",
-        "source": "Mutual Intentional Spark (96% Sync)",
-        "status": "active",
-        "unreadCount": 1,
-        "updatedAt": "2026-10-30T13:11:14.998Z"
-      },
-      "extended": true,
-      "userId": "usr_john_doe"
-    },
-    {
-      "id": "match_test_secure_123",
+      "_id": "6ae3464e881808363f968510",
+      "id": "match_john_rit",
       "userId": "usr_john_doe",
-      "candidateId": "cand_maya",
-      "userIds": [
-        "usr_john_doe",
-        "cand_maya"
-      ],
-      "timestamp": "2026-11-06T00:15:19.854Z"
+      "candidate": {
+        "id": "usr_1792843734001",
+        "name": "Rit",
+        "age": 28,
+        "profession": "Software Developer",
+        "location": "Chicago, IL",
+        "verified": true,
+        "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+        "archetype": "Curious Analytical",
+        "tags": [
+          "Software Engineering",
+          "Open Source",
+          "Specialty Coffee",
+          "Tactile Tech"
+        ],
+        "bio": "Building thoughtful digital spaces by day, exploring city acoustics and coffee spots by weekend. Looking for intentional conversation.",
+        "traits": {
+          "weekend": "active_nature",
+          "conflict": "direct_discussion",
+          "anchor": "creative_autonomy",
+          "energyVibe": "grounded_creative",
+          "intentTier4": "serious_connection"
+        },
+        "compatibility": {
+          "overall": 96,
+          "tier1": 98,
+          "tier2": 95,
+          "tier3": 94,
+          "tier4": 97
+        },
+        "dateActivities": [
+          {
+            "id": "date_rit_1",
+            "title": "Artisanal Pour-Over & Tech Philosophy Walk",
+            "tag": "Low-Pressure • High Conversation",
+            "icon": "☕",
+            "description": "Grab single-origin pour-overs at Wormhole Coffee and discuss creative projects along the 606 trail.",
+            "matchNote": "Matches your shared creative autonomy and direct communication style."
+          },
+          {
+            "id": "date_rit_2",
+            "title": "Architectural Light Walk & Skyline Sunset",
+            "tag": "Visual Exploration • Relaxed Pace",
+            "icon": "📸",
+            "description": "Explore golden hour shadows along the Chicago Riverwalk, finishing with casual craft drinks.",
+            "matchNote": "Blends visual curiosity with unhurried conversation."
+          },
+          {
+            "id": "date_rit_3",
+            "title": "Acoustic Jazz & Casual Japanese Tapas",
+            "tag": "Evening Vibe • Unhurried",
+            "icon": "🎷",
+            "description": "An intimate evening with analog jazz acoustics and small plates in West Loop.",
+            "matchNote": "Zero everyday distractions, pure intentional connection."
+          }
+        ],
+        "icebreakers": [
+          "Saw your background in software and photography—what project are you most passionate about right now?",
+          "We both value direct, same-day discussion when things come up. Huge green flag!",
+          "Coffee walk or evening acoustic jazz lounge for a first meetup?"
+        ]
+      },
+      "candidateId": "usr_1792843734001",
+      "createdAt": "2026-10-29T13:12:45.660Z",
+      "expiresAt": "2026-11-06T13:12:45.660Z",
+      "matchedAt": "2026-10-29T13:12:45.660Z",
+      "source": "Mutual Intentional Spark (96% Sync)",
+      "status": "active",
+      "unreadCount": 1,
+      "updatedAt": "2026-10-30T13:11:14.998Z"
     }
   ],
   "messages": {

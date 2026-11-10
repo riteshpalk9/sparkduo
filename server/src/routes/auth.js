@@ -303,8 +303,8 @@ router.post('/login', authLimiter, validateRequest(loginSchema), async (req, res
     const cleanEmail = email.toLowerCase().trim();
     let user = await userRepo.findByEmail(cleanEmail, { selectSensitive: true });
 
-    // Support fallback demo account in dev / local store
-    if (!user) {
+    // Support fallback demo account only in non-production or when demo login is explicitly enabled
+    if (!user && (!config.isProd || config.allowDemoLogin)) {
       const fallbackUser = db.getUser();
       if (cleanEmail === 'john.doe@sparkduo.app' || cleanEmail === 'demo@sparkduo.app' || cleanEmail === 'demo@sparkduo.com') {
         user = fallbackUser;
@@ -331,7 +331,7 @@ router.post('/login', authLimiter, validateRequest(loginSchema), async (req, res
     let isMatch = false;
     if (typeof user.comparePassword === 'function') {
       isMatch = await user.comparePassword(password);
-    } else {
+    } else if (!config.isProd || config.allowDemoLogin) {
       isMatch = bcrypt.compareSync(password, DEMO_PASSWORD_HASH);
     }
 

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import config from '../config/index.js';
 import { db } from '../config/db.js';
 
 // Disable command buffering so offline/test fallback activates instantly without timeouts
@@ -166,14 +167,14 @@ export const userRepo = {
     if (!email) return null;
     const cleanEmail = email.toLowerCase().trim();
     if (mongoose.connection.readyState === 1) {
-      try {
-        let q = User.findOne({ email: cleanEmail });
-        if (selectSensitive) {
-          q = q.select('+password +otpHash +otpExpiresAt +otpAttempts +passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetAttempts +failedLoginAttempts +lockUntil');
-        }
-        const user = await q.exec();
-        if (user) return user;
-      } catch (e) {}
+      let q = User.findOne({ email: cleanEmail });
+      if (selectSensitive) {
+        q = q.select('+password +otpHash +otpExpiresAt +otpAttempts +passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetAttempts +failedLoginAttempts +lockUntil');
+      }
+      return await q.exec();
+    }
+    if (config.isProd) {
+      return null;
     }
     const memUser = db.findUserByEmail(cleanEmail);
     if (memUser && typeof memUser.comparePassword !== 'function') {
@@ -204,14 +205,14 @@ export const userRepo = {
   async findById(userId, { selectSensitive = false } = {}) {
     if (!userId) return null;
     if (mongoose.connection.readyState === 1) {
-      try {
-        let q = User.findOne({ id: userId });
-        if (selectSensitive) {
-          q = q.select('+password +otpHash +otpExpiresAt +otpAttempts +passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetAttempts +failedLoginAttempts +lockUntil');
-        }
-        const user = await q.exec();
-        if (user) return user;
-      } catch (e) {}
+      let q = User.findOne({ id: userId });
+      if (selectSensitive) {
+        q = q.select('+password +otpHash +otpExpiresAt +otpAttempts +passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetAttempts +failedLoginAttempts +lockUntil');
+      }
+      return await q.exec();
+    }
+    if (config.isProd) {
+      return null;
     }
     const memUser = db.getUser(userId);
     if (memUser && typeof memUser.comparePassword !== 'function') {
@@ -256,7 +257,10 @@ export const userRepo = {
         throw e;
       }
     }
-    // Fallback: create in memory store
+    if (config.isProd) {
+      throw new Error('Database connection unavailable in production mode.');
+    }
+    // Fallback: create in memory store (non-production only)
     if (userData.email) {
       const cleanEmail = userData.email.toLowerCase().trim();
       const existing = db.findUserByEmail(cleanEmail);

@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import config from '../config/index.js';
 import { User } from './User.js';
 import { Candidate } from './Candidate.js';
 import { Match } from './Match.js';
@@ -8,34 +10,57 @@ import { Swipe } from './Swipe.js';
 import { Session } from './Session.js';
 import { SEED_CANDIDATES } from '../data/seedCandidates.js';
 
-// Disable command buffering so offline/local fallback activates instantly without 30s connection timeout
+// Disable command buffering so offline/local fallback activates instantly without timeouts
 mongoose.set('bufferCommands', false);
 
 export { User, Candidate, Match, Message, DuoDrop, Swipe, Session };
 
+function sanitizeSeedMatches(rawMatches = []) {
+  const valid = [];
+  for (const item of rawMatches) {
+    const raw = item?._doc
+      ? { ...item._doc, userId: item.userId || item._doc.userId }
+      : item;
+    if (!raw || typeof raw.id !== 'string' || !raw.candidate || !raw.expiresAt) {
+      continue;
+    }
+    const { _id, __v, ...cleanMatch } = raw;
+    valid.push(cleanMatch);
+  }
+  return valid;
+}
+
 /**
- * Initializes and auto-seeds MongoDB on first connection
- * Copies existing pre-seeded data so user state and candidates are instantly ready.
+ * Initializes and auto-seeds MongoDB on first connection.
+ * In production (with demo login disabled), only public Candidate archetypes are seeded —
+ * never demo accounts with known passwords or local dev fixtures.
  */
 export async function seedMongoIfEmpty(dbFallbackData = null) {
   try {
     const candidateCount = await Candidate.countDocuments();
     if (candidateCount === 0) {
       console.log('⚡ MongoDB: Seeding initial candidate archetypes...');
-      const candidatesToSeed = dbFallbackData?.candidates?.length
+      const candidatesToSeed = (!config.isProd && dbFallbackData?.candidates?.length)
         ? dbFallbackData.candidates
         : SEED_CANDIDATES;
       await Candidate.insertMany(candidatesToSeed);
       console.log(`✓ MongoDB: Successfully seeded ${candidatesToSeed.length} candidates.`);
     }
 
+    // Security Guard: Never seed test accounts (Demo@123) or local dev match/message data into production
+    if (config.isProd && !config.allowDemoLogin) {
+      return;
+    }
+
     const userCount = await User.countDocuments();
     if (userCount === 0 && dbFallbackData?.user) {
+      const hashedDemoPassword = await bcrypt.hash('Demo@123', 10);
+      const { _id, __v, createdAt, updatedAt, ...cleanDefaultUser } = dbFallbackData.user;
       const initialUsers = [
         {
-          ...dbFallbackData.user,
+          ...cleanDefaultUser,
           email: dbFallbackData.user.email || 'john.doe@sparkduo.app',
-          password: 'Demo@123',
+          password: hashedDemoPassword,
           role: 'USER',
           isEmailVerified: true
         },
@@ -43,7 +68,7 @@ export async function seedMongoIfEmpty(dbFallbackData = null) {
           id: 'cand_maya',
           name: 'Maya Lin',
           email: 'maya@sparkduo.app',
-          password: 'Demo@123',
+          password: hashedDemoPassword,
           role: 'USER',
           isEmailVerified: true,
           age: 26,
@@ -56,7 +81,7 @@ export async function seedMongoIfEmpty(dbFallbackData = null) {
           id: 'cand_elena',
           name: 'Elena Rostova',
           email: 'elena@sparkduo.app',
-          password: 'Demo@123',
+          password: hashedDemoPassword,
           role: 'USER',
           isEmailVerified: true,
           age: 27,
@@ -69,10 +94,9 @@ export async function seedMongoIfEmpty(dbFallbackData = null) {
           id: 'cand_marcus',
           name: 'Marcus Chen',
           email: 'marcus@sparkduo.app',
-          password: 'Demo@123',
+          password: hashedDemoPassword,
           role: 'USER',
           isEmailVerified: true,
-          password: 'Demo@123',
           age: 29,
           profession: 'Industrial Designer',
           location: 'Chicago, IL',
@@ -86,8 +110,11 @@ export async function seedMongoIfEmpty(dbFallbackData = null) {
 
     const matchCount = await Match.countDocuments();
     if (matchCount === 0 && dbFallbackData?.matches?.length) {
-      await Match.insertMany(dbFallbackData.matches);
-      console.log(`✓ MongoDB: Seeded ${dbFallbackData.matches.length} active sparks.`);
+      const validMatches = sanitizeSeedMatches(dbFallbackData.matches);
+      if (validMatches.length > 0) {
+        await Match.insertMany(validMatches);
+        console.log(`✓ MongoDB: Seeded ${validMatches.length} active sparks.`);
+      }
     }
 
     const messageCount = await Message.countDocuments();
@@ -95,7 +122,9 @@ export async function seedMongoIfEmpty(dbFallbackData = null) {
       const allMsgs = [];
       for (const [matchId, msgs] of Object.entries(dbFallbackData.messages)) {
         for (const m of msgs) {
-          allMsgs.push({ ...m, matchId });
+          if (m && typeof m.id === 'string' && typeof m.text === 'string') {
+            allMsgs.push({ ...m, matchId });
+          }
         }
       }
       if (allMsgs.length > 0) {

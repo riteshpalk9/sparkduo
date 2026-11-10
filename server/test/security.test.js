@@ -125,6 +125,28 @@ test('Security Suite: Authentication & Password Verification', async (t) => {
     const data = await res.json();
     assert.ok(data.token);
   });
+
+  await t.test('Production mode blocks fallback demo credentials when allowDemoLogin is false', async () => {
+    const { default: config } = await import('../src/config/index.js');
+    const prevIsProd = config.isProd;
+    const prevAllowDemo = config.allowDemoLogin;
+    config.isProd = true;
+    config.allowDemoLogin = false;
+    try {
+      const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'demo@sparkduo.app', password: 'Demo@123' })
+      });
+      assert.equal(loginRes.status, 401, 'Demo fallback email must fail with 401 in production');
+
+      const demoRes = await fetch(`${baseUrl}/api/auth/demo-login`, { method: 'POST' });
+      assert.equal(demoRes.status, 403, 'Demo login endpoint must return 403 in production');
+    } finally {
+      config.isProd = prevIsProd;
+      config.allowDemoLogin = prevAllowDemo;
+    }
+  });
 });
 
 test('Security Suite: CORS Origin Whitelist and Anti-Bypass Protection (CWE-346)', async (t) => {
