@@ -43,6 +43,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
   const [mode, setMode] = useState(initialIsRegister ? 'register' : 'login');
 
   useEffect(() => {
+    setError(null);
+    setSuccessInfo(null);
+    setResetStep(1);
+    setOtpCode('');
+    setNewPassword('');
     if (reduxRequiresVerification && reduxPendingEmail) {
       setMode('verify_otp');
       setEmail(reduxPendingEmail);
@@ -97,6 +102,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
 
   if (!isOpen) return null;
 
+  const isStrongPassword = (val) => typeof val === 'string' && val.length >= 8 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /\d/.test(val);
+
   // Handle Login & Register submission
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -107,7 +114,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
     try {
       if (mode === 'register') {
         if (!name.trim()) throw new Error('Please enter your full name');
-        if (password.length < 8) throw new Error('Password must be at least 8 characters long with uppercase, lowercase, and numbers');
+        if (!isStrongPassword(password)) throw new Error('Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, and a number');
         
         const res = await register({ email, password, name, age: Number(age), profession, location }).unwrap();
         if (res.requiresVerification) {
@@ -219,22 +226,24 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
       setError('Please enter the 6-digit reset code');
       return;
     }
-    if (newPassword.length < 8) {
-      setError('New password must be at least 8 characters long');
+    if (!isStrongPassword(newPassword)) {
+      setError('New password must be at least 8 characters long and include an uppercase letter, a lowercase letter, and a number');
       return;
     }
 
     setError(null);
+    setSuccessInfo(null);
     setLoading(true);
     try {
-      const res = await resetPassword({ email, otp: otpCode.trim(), newPassword }).unwrap();
+      const res = await resetPassword({ email: email.trim(), otp: otpCode.trim(), newPassword }).unwrap();
       setSuccessInfo(res.message || 'Password reset! You may now sign in.');
       setMode('login');
       setPassword(newPassword);
+      setNewPassword('');
       setResetStep(1);
       setOtpCode('');
     } catch (err) {
-      setError(err.message || 'Password reset failed');
+      setError(getErrorMessage(err, 'Password reset failed'));
     } finally {
       setLoading(false);
     }
@@ -373,7 +382,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
             >
               <button
                 type="button"
-                onClick={() => { setMode('login'); setError(null); }}
+                onClick={() => { setMode('login'); setError(null); setSuccessInfo(null); }}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
@@ -392,7 +401,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
               </button>
               <button
                 type="button"
-                onClick={() => { setMode('register'); setError(null); }}
+                onClick={() => { setMode('register'); setError(null); setSuccessInfo(null); }}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
@@ -721,7 +730,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
 
                     <div>
                       <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink)', marginBottom: '6px' }}>
-                        New Password (min. 8 characters)
+                        New Password <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(8+ chars, A-Z, a-z, 0-9)</span>
                       </label>
                       <div style={{ position: 'relative' }}>
                         <Lock size={16} color="var(--muted)" style={{ position: 'absolute', left: '12px', top: '12px' }} />
@@ -742,6 +751,23 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                             color: 'var(--ink)',
                           }}
                         />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          style={{
+                            position: 'absolute',
+                            right: '10px',
+                            top: '10px',
+                            background: 'transparent',
+                            border: 'none',
+                            color: 'var(--muted)',
+                            cursor: 'pointer',
+                            padding: 0,
+                          }}
+                        >
+                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
                       </div>
                     </div>
 
@@ -760,6 +786,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                       }}
                     >
                       {loading ? 'Updating...' : 'Update Password & Sign In'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => { setResetStep(1); setOtpCode(''); setError(null); setSuccessInfo(null); }}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--muted)',
+                        fontSize: '0.8rem',
+                        cursor: 'pointer',
+                        textAlign: 'center',
+                      }}
+                    >
+                      ← Use Different Email / Resend Code
                     </button>
                   </form>
                 )}
@@ -903,12 +944,19 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, canClose = t
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--ink)' }}>
-                      Password {isRegister && <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(min. 8 characters)</span>}
+                      Password {isRegister && <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(8+ chars, A-Z, a-z, 0-9)</span>}
                     </label>
                     {!isRegister && (
                       <button
                         type="button"
-                        onClick={() => { setMode('forgot_password'); setError(null); }}
+                        onClick={() => {
+                          setMode('forgot_password');
+                          setResetStep(1);
+                          setOtpCode('');
+                          setNewPassword('');
+                          setError(null);
+                          setSuccessInfo(null);
+                        }}
                         style={{
                           background: 'transparent',
                           border: 'none',

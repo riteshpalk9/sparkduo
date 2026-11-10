@@ -99,11 +99,13 @@ const config = {
     isProduction ? null : 'sparkduo_dev_refresh_secret_key_2026_test_only'
   ),
   cookieSecret: getEnv('COOKIE_SECRET', 'sparkduo_cookie_secret_dev_2026'),
+  brevoApiKey: getEnv('BREVO_API_KEY', null),
   gmailUser: getEnv('GMAIL_USER', getEnv('SMTP_USER', null)),
   gmailAppPassword: getEnv('GMAIL_APP_PASSWORD', getEnv('SMTP_PASS', null))
     ? getEnv('GMAIL_APP_PASSWORD', getEnv('SMTP_PASS', null)).replace(/\s+/g, '')
     : null,
   emailFrom: getEnv('EMAIL_FROM', 'SparkDuo <hello.sparkduo@gmail.com>'),
+  disableEmailDelivery: getEnv('DISABLE_EMAIL_DELIVERY', 'false') === 'true',
   jwtExpiresIn: getEnv('JWT_EXPIRES_IN', '15m'),
   jwtRefreshExpiresIn: getEnv('JWT_REFRESH_EXPIRES_IN', '7d'),
   allowedOrigins: getEnv('ALLOWED_ORIGINS')

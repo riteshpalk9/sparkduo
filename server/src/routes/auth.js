@@ -132,11 +132,26 @@ router.post('/register', authLimiter, validateRequest(registerSchema), async (re
       swipesCount: 0
     });
 
-    // Sync to in-memory fallback
-    db.updateUser(newUser.toJSON(), newUser.id);
+    // Sync to in-memory fallback (non-production only)
+    if (!config.isProd) {
+      db.updateUser(newUser.toJSON(), newUser.id);
+    }
 
-    // Send email or console OTP
-    await sendOtpEmail({ email: cleanEmail, otp, type: 'verification' });
+    // Send email or console OTP; roll back newly created unverified account if delivery fails
+    try {
+      await sendOtpEmail({ email: cleanEmail, otp, type: 'verification' });
+    } catch (emailErr) {
+      try {
+        if (typeof newUser.deleteOne === 'function') {
+          await newUser.deleteOne();
+        }
+        if (!config.isProd && db.data?.users?.[newUser.id]) {
+          delete db.data.users[newUser.id];
+          db.save();
+        }
+      } catch {}
+      throw emailErr;
+    }
 
     logSecurityEvent('AUTH_REGISTER_PENDING_OTP', { userId, email: cleanEmail, ip: req.ip });
 
@@ -151,7 +166,7 @@ router.post('/register', authLimiter, validateRequest(registerSchema), async (re
       return res.status(409).json({ error: 'An account with this email already exists. Please log in.' });
     }
     console.error('Registration Error:', err);
-    res.status(500).json({ error: err.message || 'Registration failed' });
+    res.status(err.status || 500).json({ error: err.message || 'Registration failed' });
   }
 });
 
@@ -213,7 +228,9 @@ router.post('/verify-otp', authLimiter, validateRequest(verifyOtpSchema), async 
     user.otpExpiresAt = undefined;
     user.otpAttempts = 0;
     await user.save();
-    if (typeof user.toJSON === 'function') db.updateUser(user.toJSON(), user.id);
+    if (!config.isProd && typeof user.toJSON === 'function') {
+      db.updateUser(user.toJSON(), user.id);
+    }
 
     // Create persistent session
     const rawRefreshToken = generateRefreshToken();
@@ -284,7 +301,8 @@ router.post('/resend-otp', otpLimiter, validateRequest(resendOtpSchema), async (
       message: 'A fresh 6-digit verification code has been dispatched to your email.'
     });
   } catch (err) {
-    res.status(500).json({ error: 'Could not resend verification code' });
+    console.error('Resend OTP Error:', err);
+    res.status(err.status || 500).json({ error: err.message || 'Could not resend verification code' });
   }
 });
 
@@ -399,7 +417,7 @@ router.post('/login', authLimiter, validateRequest(loginSchema), async (req, res
     });
   } catch (err) {
     console.error('Login Error:', err);
-    res.status(500).json({ error: 'Login failed' });
+    res.status(err.status || 500).json({ error: err.status ? err.message : 'Login failed' });
   }
 });
 
@@ -554,7 +572,7 @@ router.post('/forgot-password', otpLimiter, validateRequest(forgotPasswordSchema
     });
   } catch (err) {
     console.error('Forgot Password Error:', err);
-    res.status(500).json({ error: 'Failed to process request' });
+    res.status(err.status || 500).json({ error: err.status ? err.message : 'Failed to process request' });
   }
 });
 
@@ -587,7 +605,7 @@ router.post('/reset-password', authLimiter, validateRequest(resetPasswordSchema)
       return res.status(429).json({ error: 'Too many invalid attempts. Please request a new reset code.' });
     }
 
-    if (new Date() > user.passwordResetOtpExpiresAt) {
+    if (!user.passwordResetOtpExpiresAt || new Date() > user.passwordResetOtpExpiresAt) {
       return res.status(400).json({ error: 'Reset code has expired. Please request a new code.' });
     }
 
@@ -613,7 +631,9 @@ router.post('/reset-password', authLimiter, validateRequest(resetPasswordSchema)
     user.failedLoginAttempts = 0;
     user.lockUntil = undefined;
     await user.save();
-    if (typeof user.toJSON === 'function') db.updateUser(user.toJSON(), user.id);
+    if (!config.isProd && typeof user.toJSON === 'function') {
+      db.updateUser(user.toJSON(), user.id);
+    }
 
     // Revoke ALL existing sessions for security
     await sessionRepo.revokeAllUserSessions(user.id);

@@ -5,7 +5,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import authRouter from '../src/routes/auth.js';
 import { requireAuth, requireVerified, requireRole } from '../src/middleware/auth.js';
-import { getLastConsoleOtp } from '../src/services/emailService.js';
+import { sendOtpEmail, parseSender, getLastConsoleOtp } from '../src/services/emailService.js';
 import { sessionRepo } from '../src/models/Session.js';
 
 test('Auth Suite: Complete Zero-Trust Authentication & Dual-Token Flow', async (t) => {
@@ -216,6 +216,138 @@ test('Auth Suite: Complete Zero-Trust Authentication & Dual-Token Flow', async (
     assert.equal(loginRes.status, 200);
     const loginData = await loginRes.json();
     assert.ok(loginData.token);
+  });
+});
+
+test('Email Service Suite: Brevo HTTPS Delivery, Test-Domain Guard, and Production Fail-Closed', async (t) => {
+  const { default: config } = await import('../src/config/index.js');
+
+  await t.test('parseSender extracts display name and address cleanly', () => {
+    assert.deepEqual(parseSender('"SparkDuo" <hello.sparkduo@gmail.com>'), {
+      name: 'SparkDuo',
+      email: 'hello.sparkduo@gmail.com',
+    });
+    assert.deepEqual(parseSender('support@sparkduo.in'), {
+      name: 'SparkDuo',
+      email: 'support@sparkduo.in',
+    });
+  });
+
+  await t.test('Brevo HTTPS API sends OTP payload over port 443 when BREVO_API_KEY is configured', async () => {
+    const origFetch = global.fetch;
+    const prevKey = config.brevoApiKey;
+    const prevDisable = config.disableEmailDelivery;
+    const prevEnvDisable = process.env.DISABLE_EMAIL_DELIVERY;
+    const prevIsProd = config.isProd;
+
+    let capturedUrl = null;
+    let capturedOptions = null;
+
+    global.fetch = async (url, options) => {
+      capturedUrl = url;
+      capturedOptions = options;
+      return new Response(JSON.stringify({ messageId: '<msg_test_123>' }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+
+    config.brevoApiKey = 'xkeysib_test_mock_key';
+    config.disableEmailDelivery = false;
+    process.env.DISABLE_EMAIL_DELIVERY = 'false';
+    config.isProd = true;
+
+    try {
+      const result = await sendOtpEmail({
+        email: 'ritesh@sparkduo.in',
+        otp: '654321',
+        type: 'password_reset',
+      });
+      assert.deepEqual(result, { delivered: true, provider: 'brevo' });
+      assert.equal(capturedUrl, 'https://api.brevo.com/v3/smtp/email');
+      assert.equal(capturedOptions.method, 'POST');
+      assert.equal(capturedOptions.headers['api-key'], 'xkeysib_test_mock_key');
+      const body = JSON.parse(capturedOptions.body);
+      assert.equal(body.to[0].email, 'ritesh@sparkduo.in');
+      assert.match(body.subject, /Password Reset/);
+      assert.match(body.htmlContent, /654321/);
+    } finally {
+      global.fetch = origFetch;
+      config.brevoApiKey = prevKey;
+      config.disableEmailDelivery = prevDisable;
+      if (prevEnvDisable === undefined) delete process.env.DISABLE_EMAIL_DELIVERY;
+      else process.env.DISABLE_EMAIL_DELIVERY = prevEnvDisable;
+      config.isProd = prevIsProd;
+    }
+  });
+
+  await t.test('Reserved test domain (@example.com) never dispatches external emails', async () => {
+    const origFetch = global.fetch;
+    const prevKey = config.brevoApiKey;
+    const prevDisable = config.disableEmailDelivery;
+    const prevEnvDisable = process.env.DISABLE_EMAIL_DELIVERY;
+    const prevIsProd = config.isProd;
+
+    let fetchCalled = false;
+    global.fetch = async () => {
+      fetchCalled = true;
+      return new Response('{}', { status: 200 });
+    };
+
+    config.brevoApiKey = 'xkeysib_test_mock_key';
+    config.disableEmailDelivery = false;
+    process.env.DISABLE_EMAIL_DELIVERY = 'false';
+    config.isProd = false;
+
+    try {
+      const result = await sendOtpEmail({
+        email: 'synthetic_user@example.com',
+        otp: '123456',
+        type: 'verification',
+      });
+      assert.equal(fetchCalled, false, 'Must never hit external email API for @example.com');
+      assert.equal(result.provider, 'console');
+    } finally {
+      global.fetch = origFetch;
+      config.brevoApiKey = prevKey;
+      config.disableEmailDelivery = prevDisable;
+      if (prevEnvDisable === undefined) delete process.env.DISABLE_EMAIL_DELIVERY;
+      else process.env.DISABLE_EMAIL_DELIVERY = prevEnvDisable;
+      config.isProd = prevIsProd;
+    }
+  });
+
+  await t.test('Production mode fails closed (502 EMAIL_DELIVERY_FAILED) when email delivery fails', async () => {
+    const origFetch = global.fetch;
+    const prevKey = config.brevoApiKey;
+    const prevGmailUser = config.gmailUser;
+    const prevGmailPass = config.gmailAppPassword;
+    const prevDisable = config.disableEmailDelivery;
+    const prevEnvDisable = process.env.DISABLE_EMAIL_DELIVERY;
+    const prevIsProd = config.isProd;
+
+    config.brevoApiKey = null;
+    config.gmailUser = null;
+    config.gmailAppPassword = null;
+    config.disableEmailDelivery = false;
+    process.env.DISABLE_EMAIL_DELIVERY = 'false';
+    config.isProd = true;
+
+    try {
+      await assert.rejects(
+        () => sendOtpEmail({ email: 'user@sparkduo.in', otp: '999888', type: 'verification' }),
+        (err) => err.status === 502 && err.code === 'EMAIL_DELIVERY_FAILED'
+      );
+    } finally {
+      global.fetch = origFetch;
+      config.brevoApiKey = prevKey;
+      config.gmailUser = prevGmailUser;
+      config.gmailAppPassword = prevGmailPass;
+      config.disableEmailDelivery = prevDisable;
+      if (prevEnvDisable === undefined) delete process.env.DISABLE_EMAIL_DELIVERY;
+      else process.env.DISABLE_EMAIL_DELIVERY = prevEnvDisable;
+      config.isProd = prevIsProd;
+    }
   });
 });
 

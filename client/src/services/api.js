@@ -154,7 +154,11 @@ async function request(endpoint, options = {}, isRetry = false) {
     return data;
   } catch (err) {
     if (err.name === 'AbortError') {
-      err.message = `Request to ${endpoint} timed out. Please check backend connectivity.`;
+      const timeoutErr = new Error(`Request to ${endpoint} timed out. Please check backend connectivity.`);
+      timeoutErr.name = 'TimeoutError';
+      timeoutErr.status = 408;
+      logger.error(`API Timeout on ${endpoint}:`, timeoutErr);
+      throw timeoutErr;
     }
     // Silent refresh on initial load for guests is expected; suppress noisy error stack
     if (endpoint !== '/auth/refresh' || err.status !== 401) {
