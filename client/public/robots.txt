@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://sparkduo.in/sitemap.xml
+Sitemap: https://www.sparkduo.in/sitemap.xml
 

@@ -57,6 +57,77 @@ const VALID_HOMEPAGE_ANCHORS = [
   'stats', 'reviews', 'security', 'terms', 'privacy', 'guidelines', 'contact'
 ];
 
+const CANONICAL_ORIGIN = 'https://www.sparkduo.in';
+
+const PUBLIC_SEO_META = {
+  home: {
+    path: '/',
+    title: 'SparkDuo — Intentional 2-Choice & Hybrid Dating',
+    description: 'SparkDuo — Intentional 2-Choice & Hybrid Dating Platform. Two curated introductions every Sunday, one calm week at a time without endless swiping.',
+  },
+  editorial: {
+    path: '/editorial',
+    title: 'The Spark Journal (Editorial) — SparkDuo',
+    description: 'Essays on slow romance, intentional dating psychology, N=2 match science, and mindful weekly Sunday rituals from SparkDuo.',
+  },
+  safety: {
+    path: '/safety',
+    title: 'Dating Safety Guidelines — SparkDuo',
+    description: 'SparkDuo dating safety protocols: pre-date audio/video check-ins, public first-date venues, independent transit, trusted allies, and zero-tolerance protection.',
+  },
+  privacy: {
+    path: '/privacy',
+    title: 'Privacy Policy for Intimate Data — SparkDuo',
+    description: 'SparkDuo Privacy Policy: zero ad brokering, fuzzy neighborhood cloaking, encrypted peer-to-peer WebRTC calls, and instant account deletion.',
+  },
+  terms: {
+    path: '/terms',
+    title: 'Terms of Mutual Intention & Respect — SparkDuo',
+    description: 'SparkDuo Terms of Service: the intentional dating covenant, N=2 Sunday Drop 7-day cycle, community conduct, and transparent pricing.',
+  },
+  cookies: {
+    path: '/cookies',
+    title: 'Cookie & Session Transparency — SparkDuo',
+    description: 'SparkDuo Cookie Policy: httpOnly authentication tokens, local UI theme preferences, and zero third-party advertising trackers.',
+  },
+  support: {
+    path: '/support',
+    title: 'Member Concierge & Help Center — SparkDuo',
+    description: 'Get help with SparkDuo Sunday Drops, Duo-Only vs Hybrid Mode, date scheduling, in-app WebRTC calling, and member concierge support.',
+  },
+};
+
+const PRIVATE_TAB_TITLES = {
+  duo: 'My Sunday Duo — SparkDuo',
+  deck: 'Calibration Deck — SparkDuo',
+  matches: 'Active Chats & Sparks — SparkDuo',
+  chat: 'Active Chats & Sparks — SparkDuo',
+  profile: 'Profile & Settings — SparkDuo',
+  onboarding: 'Onboarding & Preferences — SparkDuo',
+};
+
+function upsertHeadMeta(attrKey, attrValue, content) {
+  if (typeof document === 'undefined' || !document.head) return;
+  let el = document.head.querySelector(`meta[${attrKey}="${attrValue}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attrKey, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function upsertCanonicalLink(href) {
+  if (typeof document === 'undefined' || !document.head) return;
+  let el = document.head.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
 function checkRouteValidity() {
   if (typeof window === 'undefined') {
     return { isWrongUrl: false, tab: 'home', badPath: '' };
@@ -215,6 +286,53 @@ export default function App() {
       localStorage.setItem('sparkduo_theme', theme);
     } catch (e) { }
   }, [theme]);
+
+  // Keep document title, canonical URL, Open Graph, and robots metadata synchronized per view
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+
+    const effectivePrivateRoute = routeInfo.tab && !PUBLIC_TABS.includes(routeInfo.tab)
+      ? routeInfo.tab
+      : (!PUBLIC_TABS.includes(activeTab) ? activeTab : null);
+
+    let title;
+    let description;
+    let canonicalUrl;
+    let robots = 'index, follow';
+
+    if (isOffline || isSimulatedOffline) {
+      title = 'Offline — SparkDuo';
+      description = PUBLIC_SEO_META.home.description;
+      canonicalUrl = `${CANONICAL_ORIGIN}/`;
+      robots = 'noindex, nofollow';
+    } else if (routeInfo.isWrongUrl) {
+      title = 'Page Not Found (404) — SparkDuo';
+      description = 'The requested SparkDuo page could not be found. Return to the SparkDuo homepage to explore intentional 2-choice dating.';
+      canonicalUrl = `${CANONICAL_ORIGIN}/`;
+      robots = 'noindex, nofollow';
+    } else if (effectivePrivateRoute) {
+      title = PRIVATE_TAB_TITLES[effectivePrivateRoute] || 'SparkDuo Member App';
+      description = PUBLIC_SEO_META.home.description;
+      canonicalUrl = `${CANONICAL_ORIGIN}/`;
+      robots = 'noindex, nofollow';
+    } else {
+      const seo = PUBLIC_SEO_META[activeTab] || PUBLIC_SEO_META.home;
+      title = seo.title;
+      description = seo.description;
+      canonicalUrl = `${CANONICAL_ORIGIN}${seo.path}`;
+      robots = 'index, follow';
+    }
+
+    document.title = title;
+    upsertHeadMeta('name', 'description', description);
+    upsertHeadMeta('name', 'robots', robots);
+    upsertCanonicalLink(canonicalUrl);
+    upsertHeadMeta('property', 'og:title', title);
+    upsertHeadMeta('property', 'og:description', description);
+    upsertHeadMeta('property', 'og:url', canonicalUrl);
+    upsertHeadMeta('name', 'twitter:title', title);
+    upsertHeadMeta('name', 'twitter:description', description);
+  }, [activeTab, routeInfo.isWrongUrl, routeInfo.tab, isOffline, isSimulatedOffline]);
 
   const handleToggleTheme = () => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
@@ -1038,8 +1156,10 @@ export default function App() {
                   <a
                     href="/editorial"
                     onClick={(e) => {
-                      e.preventDefault();
-                      setActiveTab('editorial');
+                      if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                        e.preventDefault();
+                        setActiveTab('editorial');
+                      }
                     }}
                     style={{ color: 'var(--partner)', fontWeight: 600, textDecoration: 'none', fontSize: '15px', transition: 'color 140ms ease' }}
                   >
@@ -1071,7 +1191,7 @@ export default function App() {
                     About & Legal
                   </span>
                   <a
-                    href="/terms.html"
+                    href="/terms"
                     onClick={(e) => {
                       if (!e.ctrlKey && !e.metaKey && e.button === 0) {
                         e.preventDefault();
@@ -1085,7 +1205,7 @@ export default function App() {
                     Terms & Conditions
                   </a>
                   <a
-                    href="/privacy.html"
+                    href="/privacy"
                     onClick={(e) => {
                       if (!e.ctrlKey && !e.metaKey && e.button === 0) {
                         e.preventDefault();
@@ -1099,7 +1219,7 @@ export default function App() {
                     Privacy Policy
                   </a>
                   <a
-                    href="/safety.html"
+                    href="/safety"
                     onClick={(e) => {
                       if (!e.ctrlKey && !e.metaKey && e.button === 0) {
                         e.preventDefault();
@@ -1113,7 +1233,7 @@ export default function App() {
                     Safety Guidelines
                   </a>
                   <a
-                    href="/cookies.html"
+                    href="/cookies"
                     onClick={(e) => {
                       if (!e.ctrlKey && !e.metaKey && e.button === 0) {
                         e.preventDefault();
@@ -1127,7 +1247,7 @@ export default function App() {
                     Cookie Policy
                   </a>
                   <a
-                    href="mailto:support@sparkduo.com"
+                    href="/support"
                     onClick={(e) => {
                       if (!e.ctrlKey && !e.metaKey && e.button === 0) {
                         e.preventDefault();
