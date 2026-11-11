@@ -46,5 +46,6 @@ This document tracks upcoming features, architectural improvements, and backlog 
 ## 📋 Future Backlog (Ideas & Proposals)
 <!-- Add new feature requests below with `- [ ]` checkboxes -->
 
-- [ ] *(Add future proposals here)*
+- [ ] **different access for different roles user, dev, admin, superadmin**
+  - [ ] **we will have a check based features which will be turned on and off on superadmin**
 

@@ -32,45 +32,131 @@ export function parseSender(emailFrom, fallbackEmail = 'hello.sparkduo@gmail.com
 
 /**
  * Build branded OTP email HTML and plain-text payloads
+ * Inspired by classic editorial & warm correspondence platforms (Pottermore style),
+ * tailored specifically for SparkDuo's intentional, high-signal dating brand.
  */
 function buildOtpEmailContent({ otp, isPasswordReset }) {
   const subject = isPasswordReset
-    ? 'SparkDuo: Password Reset Verification Code'
-    : 'SparkDuo: Verify Your Dating Account';
+    ? `${otp} is your SparkDuo Password Reset code`
+    : `${otp} is your SparkDuo Verification Code`;
+
+  const headingText = isPasswordReset
+    ? 'Reset your SparkDuo password...'
+    : "We're so glad you could join us...";
+
+  const introText = isPasswordReset
+    ? 'We received a request to reset the password for your <strong style="color: #1A1B20;">sparkduo.in</strong> dating account.'
+    : 'Thank you for registering on <strong style="color: #1A1B20;">sparkduo.in</strong>, where intentional human connection, verified 5-dimension compatibility, and 2-choice daily pairings await.';
+
+  const actionText = isPasswordReset
+    ? 'To continue, please enter this security confirmation code to set your new password:'
+    : 'To continue, please enter this confirmation code in the app to verify your address:';
 
   const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; background: #ffffff; border: 1px solid #f0e6e6; border-radius: 16px;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <h1 style="color: #e11d48; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0;">SparkDuo</h1>
-        <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Intentional, High-Signal Dating</p>
-      </div>
-      
-      <div style="background: #fff1f2; border: 1px solid #ffe4e6; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px;">
-        <p style="color: #881337; font-size: 15px; font-weight: 600; margin: 0 0 12px 0;">
-          ${isPasswordReset ? 'Your Password Reset Code' : 'Your Verification Code'}
-        </p>
-        <div style="font-size: 38px; font-weight: 900; letter-spacing: 6px; color: #e11d48; padding: 12px 0; background: #ffffff; border-radius: 8px; border: 1px dashed #fda4af;">
-          ${otp}
-        </div>
-        <p style="color: #9f1239; font-size: 13px; margin: 12px 0 0 0;">
-          Expires in 10 minutes. Do not share this code with anyone.
-        </p>
-      </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #EFECE6; -webkit-font-smoothing: antialiased; word-break: break-word;">
+  <!-- Outer Canvas Table -->
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #EFECE6; padding: 40px 12px;">
+    <tr>
+      <td align="center">
+        <!-- Main Card Container -->
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 580px; background-color: #FFFFFF; border-radius: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden;">
+          
+          <!-- Top Deep Terracotta Header with Logo & Brand Name -->
+          <tr>
+            <td style="background-color: #8C2B1D; padding: 28px 40px; text-align: center;">
+              <table role="presentation" align="center" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="vertical-align: middle; padding-right: 12px;">
+                    <img src="https://sparkduo.in/logo/sparkduo_logo.png" width="36" height="36" alt="SparkDuo" style="display: block; border-radius: 8px; border: 0;">
+                  </td>
+                  <td style="vertical-align: middle; text-align: left;">
+                    <div style="font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; line-height: 1;">
+                      SparkDuo
+                    </div>
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #F5D3CE; margin-top: 5px;">
+                      Intentional Dating
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-      <p style="color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
-        ${isPasswordReset
-          ? 'You requested to reset your password. If you did not initiate this request, you can safely ignore this email.'
-          : 'Welcome to SparkDuo! Enter this code in your browser or phone app to verify your identity and unlock your daily Duo drops.'}
-      </p>
+          <!-- Main Editorial Body -->
+          <tr>
+            <td style="padding: 44px 48px 36px 48px;">
+              <h1 style="margin: 0 0 24px 0; font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-size: 26px; font-weight: normal; color: #1A1B20; line-height: 1.3;">
+                ${headingText}
+              </h1>
 
-      <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;" />
-      <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0;">
-        &copy; ${new Date().getFullYear()} SparkDuo Inc. All rights reserved.
-      </p>
-    </div>
-  `;
+              <p style="margin: 0 0 16px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #2C2D35;">
+                Hello,
+              </p>
 
-  const text = `Your SparkDuo ${isPasswordReset ? 'password reset' : 'verification'} code is: ${otp}. Valid for 10 minutes.`;
+              <p style="margin: 0 0 24px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.65; color: #40414A;">
+                ${introText}
+              </p>
+
+              <p style="margin: 0 0 20px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #40414A;">
+                ${actionText}
+              </p>
+
+              <!-- Central Warm Highlight OTP Block -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 28px 0;">
+                <tr>
+                  <td align="center" style="background-color: #FAF8F5; border: 1.5px solid #E5DFD5; border-radius: 8px; padding: 24px 16px;">
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: #8C2B1D; margin-bottom: 8px;">
+                      ${isPasswordReset ? 'Password Reset Code' : 'Verification Code'}
+                    </div>
+                    <div style="font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace; font-size: 40px; font-weight: 800; letter-spacing: 12px; color: #1A1B20; line-height: 1; padding: 6px 0 6px 12px;">
+                      ${otp}
+                    </div>
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; color: #7B7C85; margin-top: 10px;">
+                      Expires in 10 minutes &bull; Do not share this code with anyone
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #52535E;">
+                We hope you enjoy what you discover.
+              </p>
+
+              <p style="margin: 0 0 24px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #8E8F99;">
+                This is an automatically generated email, please do not reply.
+              </p>
+
+              <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #2C2D35;">
+                Warmest wishes,<br>
+                <strong style="color: #1A1B20;">The SparkDuo team</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #FAF9F6; border-top: 1px solid #ECE7DE; padding: 20px 48px; text-align: center;">
+              <span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; color: #9A9AA4;">
+                &copy; ${new Date().getFullYear()} SparkDuo Inc. All rights reserved. &bull; <a href="https://sparkduo.in" style="color: #8C2B1D; text-decoration: none;">sparkduo.in</a>
+              </span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  const text = `Your SparkDuo ${isPasswordReset ? 'password reset' : 'verification'} code is: ${otp}\n\nThis code will expire in 10 minutes. If you did not initiate this request, you can safely ignore this message.\n\nSparkDuo - Intentional, High-Signal Dating`;
   return { subject, html, text };
 }
 
@@ -142,7 +228,7 @@ export async function sendViaBrevo({ apiKey, sender, toEmail, subject, html, tex
     try {
       const parsed = JSON.parse(errText);
       detail = parsed.message || parsed.code || errText;
-    } catch {}
+    } catch { }
     throw new Error(`Brevo API error (${res.status}): ${detail || res.statusText}`);
   }
 
